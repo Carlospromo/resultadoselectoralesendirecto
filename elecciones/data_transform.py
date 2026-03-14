@@ -1,0 +1,520 @@
+"""Transform raw CSV data from the electoral API into dashboard-ready structures.
+
+The CSV format from the Junta uses semicolon-separated fields.
+This module maps those fields into the JSON structure the frontend expects.
+"""
+
+import logging
+from datetime import datetime
+
+import config
+from demo_data import PARTIES, dhondt
+
+logger = logging.getLogger(__name__)
+
+# Map party codes/siglas we receive from the API to our known party definitions
+PARTY_LOOKUP = {p["siglas"].upper(): p for p in PARTIES}
+PARTY_BY_CODE = {p["code"]: p for p in PARTIES}
+
+
+def _safe_int(val, default=0):
+    """Safely convert a value to int."""
+    if val is None or val == "":
+        return default
+    try:
+        return int(str(val).replace(".", "").replace(",", "").strip())
+    except (ValueError, TypeError):
+        return default
+
+
+def _safe_float(val, default=0.0):
+    """Safely convert a value to float."""
+    if val is None or val == "":
+        return default
+    try:
+        return float(str(val).replace(",", ".").strip())
+    except (ValueError, TypeError):
+        return default
+
+
+def _find_field(row, *candidates):
+    """Find a field value trying multiple possible column names."""
+    for name in candidates:
+        if name in row:
+            return row[name]
+        # Try case-insensitive
+        for key in row:
+            if key.strip().upper() == name.upper():
+                return row[key]
+    return None
+
+
+def transform_escrutinio(rows, is_2022=False):
+    """Transform escrutinio CSV rows into the structured format.
+
+    The CSV typically contains one row per party per territorial unit,
+    with columns for votes, percentage, seats, etc.
+
+    Returns dict with community totals and province breakdowns.
+    """
+    if not rows:
+        return None
+
+    # Log column names for debugging on first call
+    if rows:
+        logger.info("Escrutinio CSV columns: %s", list(rows[0].keys()))
+
+    provinces = {}
+    community_parties = {}
+
+    for row in rows:
+        # Try to identify the territorial level and province
+        prov_code = _find_field(
+            row,
+            "CODIGO_PROVINCIA", "COD_PROVINCIA", "CodProvincia",
+            "cod_provincia", "CODPROVINCIA", "Provincia"
+        )
+        if prov_code is not None:
+            prov_code = str(prov_code).strip().zfill(2)
+
+        # Skip rows that don't correspond to our provinces
+        # (community-level aggregations might have prov_code "00" or empty)
+        is_community = prov_code in (None, "", "00", "0")
+
+        # Extract party info
+        party_siglas = _find_field(
+            row,
+            "SIGLAS", "Siglas", "siglas", "PARTIDO", "Partido",
+            "DENOMINACION", "Denominacion"
+        )
+        party_code = _find_field(
+            row,
+            "CODIGO_CANDIDATURA", "COD_CANDIDATURA", "CodCandidatura",
+            "cod_candidatura", "CODCANDIDATURA"
+        )
+
+        votes = _safe_int(_find_field(
+            row,
+            "VOTOS", "Votos", "votos", "VOTOS_CANDIDATURA",
+            "VotosCandidatura"
+        ))
+        pct_raw = _safe_float(_find_field(
+            row,
+            "PORCENTAJE", "Porcentaje", "porcentaje", "PCT",
+            "PORCENTAJE_VOTOS", "PorcentajeVotos"
+        ))
+        seats = _safe_int(_find_field(
+            row,
+            "ESCANOS", "Escanos", "escanos", "ELECTOS",
+            "Electos", "electos", "NUM_ELECTOS"
+        ))
+
+        # Extract general data (census, participation, etc.)
+        census = _safe_int(_find_field(
+            row,
+            "CENSO", "Censo", "censo", "CENSO_ELECTORAL",
+            "CensoElectoral"
+        ))
+        total_voters = _safe_int(_find_field(
+            row,
+            "VOTANTES", "Votantes", "votantes",
+            "TOTAL_VOTANTES", "TotalVotantes"
+        ))
+        scrutiny_pct = _safe_float(_find_field(
+            row,
+            "PORCENTAJE_ESCRUTADO", "PorcentajeEscrutado",
+            "porcentaje_escrutado", "PCT_ESCRUTADO", "Escrutado"
+        ))
+        blancos = _safe_int(_find_field(
+            row,
+            "VOTOS_BLANCOS", "VotosBlancos", "votos_blancos",
+            "BLANCOS", "Blancos"
+        ))
+        nulos = _safe_int(_find_field(
+            row,
+            "VOTOS_NULOS", "VotosNulos", "votos_nulos",
+            "NULOS", "Nulos"
+        ))
+
+        if party_siglas is None and party_code is None:
+            continue
+
+        party_siglas = str(party_siglas or "").strip().upper()
+
+        # Find matching party definition
+        party_def = None
+        if party_siglas:
+            party_def = PARTY_LOOKUP.get(party_siglas)
+            if not party_def:
+                # Try partial matching
+                for key, p in PARTY_LOOKUP.items():
+                    if party_siglas in key or key in party_siglas:
+                        party_def = p
+                        break
+
+        if party_def is None and party_code:
+            party_def = PARTY_BY_CODE.get(str(party_code).strip().zfill(4))
+
+        # Build party color from definition or use default
+        color = party_def["color"] if party_def else "#666666"
+        siglas_display = party_def["siglas"] if party_def else party_siglas
+        code_display = party_def["code"] if party_def else (party_code or "9999")
+
+        # pct as integer with 2 decimal places (e.g. 42.35% = 4235)
+        pct = round(pct_raw * 100) if pct_raw > 0 else 0
+
+        party_entry = {
+            "code": code_display,
+            "siglas": siglas_display,
+            "votes": votes,
+            "pct": pct,
+            "seats": seats,
+            "color": color,
+        }
+
+        if not is_community and prov_code in config.PROVINCES:
+            if prov_code not in provinces:
+                provinces[prov_code] = {
+                    "province_code": prov_code,
+                    "province_name": config.PROVINCES[prov_code],
+                    "census": census,
+                    "censo_escrutado": 0,
+                    "scrutiny_pct": round(scrutiny_pct * 100),
+                    "total_voters": total_voters,
+                    "participation_pct": (
+                        round(total_voters / census * 10000) if census > 0 else 0
+                    ),
+                    "abstention": census - total_voters if census > 0 else 0,
+                    "abstention_pct": (
+                        round((census - total_voters) / census * 10000)
+                        if census > 0
+                        else 0
+                    ),
+                    "blancos": blancos,
+                    "blancos_pct": 0,
+                    "nulos": nulos,
+                    "nulos_pct": 0,
+                    "total_seats": config.SEATS_PER_PROVINCE.get(prov_code, 0),
+                    "parties": [],
+                }
+                # Update census/voters if this row has them
+                if census > 0:
+                    p = provinces[prov_code]
+                    valid = total_voters - nulos if total_voters > 0 else 0
+                    p["blancos_pct"] = (
+                        round(blancos / valid * 10000) if valid > 0 else 0
+                    )
+                    p["nulos_pct"] = (
+                        round(nulos / total_voters * 10000) if total_voters > 0 else 0
+                    )
+                    p["censo_escrutado"] = round(census * scrutiny_pct / 100)
+
+            provinces[prov_code]["parties"].append(party_entry)
+
+        # Accumulate for community totals
+        key = siglas_display
+        if key not in community_parties:
+            community_parties[key] = {
+                "code": code_display,
+                "siglas": siglas_display,
+                "votes": 0,
+                "seats": 0,
+                "color": color,
+            }
+        community_parties[key]["votes"] += votes
+        community_parties[key]["seats"] += seats
+
+    # Sort parties by votes in each province
+    for prov in provinces.values():
+        prov["parties"].sort(key=lambda p: -p["votes"])
+
+    # Build community totals
+    total_census = sum(p.get("census", 0) for p in provinces.values())
+    total_voters = sum(p.get("total_voters", 0) for p in provinces.values())
+    total_blancos = sum(p.get("blancos", 0) for p in provinces.values())
+    total_nulos = sum(p.get("nulos", 0) for p in provinces.values())
+    total_abstention = sum(p.get("abstention", 0) for p in provinces.values())
+    total_escrutado = sum(p.get("censo_escrutado", 0) for p in provinces.values())
+    valid_votes = total_voters - total_nulos
+
+    community_party_list = []
+    for data in community_parties.values():
+        pct = round(data["votes"] / valid_votes * 10000) if valid_votes > 0 else 0
+        community_party_list.append({
+            "code": data["code"],
+            "siglas": data["siglas"],
+            "votes": data["votes"],
+            "pct": pct,
+            "seats": data["seats"],
+            "color": data["color"],
+        })
+    community_party_list.sort(key=lambda p: -p["votes"])
+
+    community = {
+        "census": total_census,
+        "censo_escrutado": total_escrutado,
+        "scrutiny_pct": (
+            round(total_escrutado / total_census * 10000) if total_census > 0 else 0
+        ),
+        "total_voters": total_voters,
+        "participation_pct": (
+            round(total_voters / total_census * 10000) if total_census > 0 else 0
+        ),
+        "abstention": total_abstention,
+        "abstention_pct": (
+            round(total_abstention / total_census * 10000) if total_census > 0 else 0
+        ),
+        "blancos": total_blancos,
+        "blancos_pct": (
+            round(total_blancos / valid_votes * 10000) if valid_votes > 0 else 0
+        ),
+        "nulos": total_nulos,
+        "nulos_pct": (
+            round(total_nulos / total_voters * 10000) if total_voters > 0 else 0
+        ),
+        "total_seats": config.TOTAL_SEATS,
+        "parties": community_party_list,
+    }
+
+    return {
+        "community": community,
+        "provinces": provinces,
+    }
+
+
+def transform_municipios(rows, prov_code):
+    """Transform municipality CSV rows into structured data."""
+    if not rows:
+        return []
+
+    if rows:
+        logger.info("Municipality CSV columns: %s", list(rows[0].keys()))
+
+    # Group rows by municipality
+    munis = {}
+    for row in rows:
+        muni_code = _find_field(
+            row,
+            "CODIGO_MUNICIPIO", "COD_MUNICIPIO", "CodMunicipio",
+            "cod_municipio", "CODMUNICIPIO"
+        )
+        muni_name = _find_field(
+            row,
+            "NOMBRE_MUNICIPIO", "MUNICIPIO", "Municipio",
+            "NombreMunicipio", "municipio"
+        )
+        if muni_code is None:
+            continue
+
+        muni_code = str(muni_code).strip()
+        muni_name = str(muni_name or "").strip()
+
+        if muni_code not in munis:
+            census = _safe_int(_find_field(
+                row, "CENSO", "Censo", "censo", "CENSO_ELECTORAL"
+            ))
+            total_voters = _safe_int(_find_field(
+                row, "VOTANTES", "Votantes", "votantes", "TOTAL_VOTANTES"
+            ))
+            blancos = _safe_int(_find_field(
+                row, "VOTOS_BLANCOS", "VotosBlancos", "BLANCOS"
+            ))
+            nulos = _safe_int(_find_field(
+                row, "VOTOS_NULOS", "VotosNulos", "NULOS"
+            ))
+            scrutiny_pct = _safe_float(_find_field(
+                row, "PORCENTAJE_ESCRUTADO", "PorcentajeEscrutado", "Escrutado"
+            ))
+
+            munis[muni_code] = {
+                "province_code": prov_code,
+                "municipality_code": muni_code,
+                "municipality_name": muni_name,
+                "census": census,
+                "total_voters": total_voters,
+                "participation_pct": (
+                    round(total_voters / census * 10000) if census > 0 else 0
+                ),
+                "blancos": blancos,
+                "nulos": nulos,
+                "scrutiny_pct": round(scrutiny_pct * 100),
+                "winner": "",
+                "winner_color": "#666",
+                "parties": [],
+            }
+
+        # Party data
+        party_siglas = _find_field(
+            row, "SIGLAS", "Siglas", "siglas", "PARTIDO", "DENOMINACION"
+        )
+        votes = _safe_int(_find_field(
+            row, "VOTOS", "Votos", "votos", "VOTOS_CANDIDATURA"
+        ))
+        pct_raw = _safe_float(_find_field(
+            row, "PORCENTAJE", "Porcentaje", "porcentaje"
+        ))
+
+        party_siglas_str = str(party_siglas or "").strip().upper()
+        party_def = PARTY_LOOKUP.get(party_siglas_str)
+        if not party_def:
+            for key, p in PARTY_LOOKUP.items():
+                if party_siglas_str in key or key in party_siglas_str:
+                    party_def = p
+                    break
+
+        color = party_def["color"] if party_def else "#666666"
+        siglas_display = party_def["siglas"] if party_def else party_siglas_str
+
+        munis[muni_code]["parties"].append({
+            "code": party_def["code"] if party_def else "9999",
+            "siglas": siglas_display,
+            "votes": votes,
+            "pct": round(pct_raw * 100) if pct_raw > 0 else 0,
+            "color": color,
+        })
+
+    # Set winner for each municipality
+    result = []
+    for muni in munis.values():
+        muni["parties"].sort(key=lambda p: -p["votes"])
+        if muni["parties"]:
+            muni["winner"] = muni["parties"][0]["siglas"]
+            muni["winner_color"] = muni["parties"][0]["color"]
+        result.append(muni)
+
+    return result
+
+
+def transform_avances(rows):
+    """Transform participation advance CSV rows."""
+    if not rows:
+        return []
+
+    if rows:
+        logger.info("Avances CSV columns: %s", list(rows[0].keys()))
+
+    phases = []
+    # Group by phase/hour
+    phase_data = {}
+    for row in rows:
+        hour = _find_field(
+            row, "HORA", "Hora", "hora", "FASE", "Fase", "fase"
+        )
+        prov_code = _find_field(
+            row,
+            "CODIGO_PROVINCIA", "COD_PROVINCIA", "CodProvincia", "Provincia"
+        )
+        census = _safe_int(_find_field(
+            row, "CENSO", "Censo", "censo"
+        ))
+        participation = _safe_int(_find_field(
+            row, "VOTANTES", "Votantes", "votantes",
+            "PARTICIPACION", "Participacion"
+        ))
+        pct = _safe_float(_find_field(
+            row, "PORCENTAJE", "Porcentaje", "porcentaje"
+        ))
+
+        hour_str = str(hour or "").strip()
+        if hour_str not in phase_data:
+            phase_data[hour_str] = {"provinces": {}, "total_census": 0, "total_part": 0}
+
+        if prov_code:
+            prov_code = str(prov_code).strip().zfill(2)
+            phase_data[hour_str]["provinces"][prov_code] = {
+                "province_code": prov_code,
+                "province_name": config.PROVINCES.get(prov_code, ""),
+                "census": census,
+                "participation_count": participation,
+                "participation_pct": round(pct * 100),
+            }
+            phase_data[hour_str]["total_census"] += census
+            phase_data[hour_str]["total_part"] += participation
+
+    for i, (hour, data) in enumerate(sorted(phase_data.items()), 1):
+        total_pct = (
+            round(data["total_part"] / data["total_census"] * 10000)
+            if data["total_census"] > 0
+            else 0
+        )
+        phases.append({
+            "phase": i,
+            "hour": hour,
+            "community_pct": total_pct,
+            "provinces": data["provinces"],
+        })
+
+    return phases
+
+
+def compute_last_seat(provinces):
+    """Compute last seat analysis per province."""
+    analysis = []
+    for prov_code, prov in provinces.items():
+        seats = config.SEATS_PER_PROVINCE.get(prov_code, 0)
+        if seats == 0:
+            continue
+
+        votes = {p["siglas"]: p["votes"] for p in prov["parties"]}
+        total_v = sum(votes.values())
+        eligible = {
+            k: v for k, v in votes.items() if total_v > 0 and v / total_v >= 0.03
+        }
+        if not eligible or seats <= 1:
+            continue
+
+        current = dhondt(votes, seats)
+        reduced = dhondt(votes, seats - 1)
+
+        last_winner = None
+        for party, s in current.items():
+            if s > reduced.get(party, 0):
+                last_winner = party
+                break
+        if not last_winner:
+            last_winner = max(current, key=current.get)
+
+        last_winner_q = (
+            votes.get(last_winner, 0) / current[last_winner]
+            if current.get(last_winner, 0) > 0
+            else 0
+        )
+
+        closest = None
+        min_diff = float("inf")
+        for party, v in eligible.items():
+            if party == last_winner:
+                continue
+            quotient = v / (current.get(party, 0) + 1)
+            diff = last_winner_q - quotient
+            if 0 < diff < min_diff:
+                min_diff = diff
+                closest = party
+
+        votes_needed = (
+            int(min_diff * (current.get(closest, 0) + 1)) + 1
+            if closest and min_diff != float("inf")
+            else 0
+        )
+
+        winner_color = next(
+            (p["color"] for p in PARTIES if p["siglas"] == last_winner), "#666"
+        )
+        closest_color = (
+            next((p["color"] for p in PARTIES if p["siglas"] == closest), "#666")
+            if closest
+            else "#666"
+        )
+
+        analysis.append({
+            "province_code": prov_code,
+            "province_name": config.PROVINCES[prov_code],
+            "seats": seats,
+            "last_seat_winner": last_winner,
+            "last_seat_winner_color": winner_color,
+            "closest_competitor": closest or "\u2014",
+            "closest_competitor_color": closest_color,
+            "votes_difference": votes_needed,
+        })
+
+    return analysis

@@ -342,9 +342,11 @@
             attributionControl: true,
         });
 
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/{z}/{x}/{y}?access_token=" + APP_CONFIG.mapbox_token, {
             maxZoom: 18,
-            attribution: '\u00a9 CARTO \u00a9 OSM'
+            tileSize: 512,
+            zoomOffset: -1,
+            attribution: '\u00a9 <a href="https://www.mapbox.com/">Mapbox</a> \u00a9 <a href="https://www.openstreetmap.org/">OSM</a>'
         }).addTo(state.map);
 
         try {
@@ -684,18 +686,35 @@
         var p22 = d.provinces_2022 ? d.provinces_2022[code] : null;
         if (!p) return;
 
+        // KPIs with 2022 comparison
+        var partComp = "";
+        if (p22) {
+            var partDiff = ((p.participation_pct - p22.participation_pct) / 100).toFixed(1);
+            var partCls = partDiff > 0 ? "var(--positive)" : partDiff < 0 ? "var(--negative)" : "var(--text-muted)";
+            partComp = '<div class="province-kpi"><div class="province-kpi-val" style="font-size:13px;color:' + partCls + '">' + signF(parseFloat(partDiff)) + partDiff + ' pp</div><div class="province-kpi-label">vs 2022</div></div>';
+        }
+
         var html = '<div class="province-kpis">' +
             '<div class="province-kpi"><div class="province-kpi-val">' + pct(p.scrutiny_pct) + '%</div><div class="province-kpi-label">Escrutado</div></div>' +
             '<div class="province-kpi"><div class="province-kpi-val">' + fmt(p.census) + '</div><div class="province-kpi-label">Censo</div></div>' +
             '<div class="province-kpi"><div class="province-kpi-val">' + pct(p.participation_pct) + '%</div><div class="province-kpi-label">Participaci\u00f3n</div></div>' +
+            partComp +
             '<div class="province-kpi"><div class="province-kpi-val">' + p.total_seats + '</div><div class="province-kpi-label">Esca\u00f1os</div></div>' +
             '</div>';
 
+        // Full comparison table with votes and %
         html += '<table class="province-mini-table"><thead><tr>' +
-            '<th>Candidatura</th><th style="text-align:right">Votos</th><th style="text-align:right">%</th>' +
-            '<th style="text-align:right">Esc.</th>' +
-            (p22 ? '<th style="text-align:right">2022 %</th><th style="text-align:right">Var.</th>' : '') +
-            '</tr></thead><tbody>';
+            '<th>Candidatura</th>' +
+            '<th style="text-align:right">Votos 2026</th>' +
+            '<th style="text-align:right">% 2026</th>' +
+            '<th style="text-align:right">Esc.</th>';
+        if (p22) {
+            html += '<th style="text-align:right">Votos 2022</th>' +
+                '<th style="text-align:right">% 2022</th>' +
+                '<th style="text-align:right">Var. votos</th>' +
+                '<th style="text-align:right">Var. pp</th>';
+        }
+        html += '</tr></thead><tbody>';
 
         for (var i = 0; i < p.parties.length; i++) {
             var party = p.parties[i];
@@ -707,7 +726,9 @@
                 }
             }
             var varPP = old ? ((party.pct - old.pct) / 100).toFixed(1) : null;
-            var varCls = varPP > 0 ? "var-positive" : varPP < 0 ? "var-negative" : "var-neutral";
+            var varVotes = old ? party.votes - old.votes : null;
+            var varPPCls = varPP > 0 ? "var-positive" : varPP < 0 ? "var-negative" : "var-neutral";
+            var varVCls = varVotes > 0 ? "var-positive" : varVotes < 0 ? "var-negative" : "var-neutral";
 
             html += '<tr>' +
                 '<td><div class="party-cell"><span class="party-dot" style="background:' + party.color + '"></span>' + party.siglas + '</div></td>' +
@@ -715,8 +736,10 @@
                 '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + pct(party.pct) + '%</td>' +
                 '<td style="text-align:right;font-weight:' + (party.seats > 0 ? '700' : '400') + ';color:' + (party.seats > 0 ? 'var(--text-accent)' : 'var(--text-muted)') + ';font-family:var(--font-mono);">' + (party.seats > 0 ? party.seats : '\u2014') + '</td>';
             if (p22) {
-                html += '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + (old ? pct(old.pct) + '%' : '\u2014') + '</td>' +
-                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;" class="' + varCls + '">' + (varPP != null ? signF(parseFloat(varPP)) + varPP + ' pp' : '\u2014') + '</td>';
+                html += '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + (old ? fmt(old.votes) : '\u2014') + '</td>' +
+                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + (old ? pct(old.pct) + '%' : '\u2014') + '</td>' +
+                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;" class="' + varVCls + '">' + (varVotes != null ? signF(varVotes) + fmt(varVotes) : '\u2014') + '</td>' +
+                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;" class="' + varPPCls + '">' + (varPP != null ? signF(parseFloat(varPP)) + varPP : '\u2014') + '</td>';
             }
             html += '</tr>';
         }

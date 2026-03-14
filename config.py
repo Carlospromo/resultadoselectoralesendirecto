@@ -11,6 +11,12 @@ ELECTORAL_BASE_URL = os.getenv(
 ELECTORAL_API_USER = os.getenv("ELECTORAL_API_USER", "cyluser124")
 ELECTORAL_API_PASSWORD = os.getenv("ELECTORAL_API_PASSWORD", "aeve6ezi")
 
+# Mapbox access token (set via environment variable in production)
+MAPBOX_TOKEN = os.getenv(
+    "MAPBOX_TOKEN",
+    "pk.eyJ1IjoicmVzdWx0YWRvc2VsZWN0b3JhbGVzIiwiYSI6ImNtODl5OGRkMzBhYmEya3B3ZXJ3NHR1OW4ifQ.placeholder",
+)
+
 # Election code for Castilla y León 2026
 ELECTION_CODE = "508"
 

@@ -93,12 +93,38 @@ def get_avances_totales(envio):
 
 
 def get_historico_2022():
-    """Get 2022 election results for comparison.
+    """Get 2022 election results (totals by province) for comparison.
 
     Returns the raw parsed CSV rows (list of dicts).
     """
     raw = _get(
         f"/descargas/csv/fijos/getEscrutinioTotales/ANT/{_code}/{_prev}"
+    )
+    if raw is None:
+        return None
+    return _parse_csv(raw)
+
+
+def get_historico_municipios_2022(prov_code):
+    """Get 2022 election results per municipality for a province.
+
+    Returns the raw parsed CSV rows (list of dicts).
+    """
+    raw = _get(
+        f"/descargas/csv/fijos/getEscrutinioMunicipios/ANT/{_code}/{prov_code}/{_prev}"
+    )
+    if raw is None:
+        return None
+    return _parse_csv(raw)
+
+
+def get_candidaturas_2022():
+    """Get 2022 party/candidacy list.
+
+    Returns the raw parsed CSV rows (list of dicts).
+    """
+    raw = _get(
+        f"/descargas/csv/fijos/getCandidaturas/ANT/{_code}/{_prev}"
     )
     if raw is None:
         return None
@@ -116,13 +142,19 @@ def fetch_all():
 
     escrutinio = get_escrutinio_totales(envio)
     historico = get_historico_2022()
+    candidaturas_2022 = get_candidaturas_2022()
 
-    # Fetch municipality data for all provinces
+    # Fetch municipality data for all provinces (2026 and 2022)
     municipios = {}
+    municipios_2022 = {}
     for prov_code in config.PROVINCES:
         muni_data = get_escrutinio_municipios(prov_code, envio)
         if muni_data is not None:
             municipios[prov_code] = muni_data
+
+        muni_hist = get_historico_municipios_2022(prov_code)
+        if muni_hist is not None:
+            municipios_2022[prov_code] = muni_hist
 
     avances = get_avances_totales(envio)
 
@@ -130,6 +162,8 @@ def fetch_all():
         "envio": envio,
         "escrutinio": escrutinio,
         "historico": historico,
+        "candidaturas_2022": candidaturas_2022,
         "municipios": municipios,
+        "municipios_2022": municipios_2022,
         "avances": avances,
     }

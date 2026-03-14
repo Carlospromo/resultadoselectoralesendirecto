@@ -20,5 +20,8 @@ node_modules/
 Thumbs.db
 Desktop.ini
 
+# Django
+db.sqlite3
+
 # Scripts auxiliares (no subir)
 setup_git.sh

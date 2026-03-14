@@ -1,4 +1,5 @@
 """Electoral Dashboard - FastAPI Backend for Castilla y León 2026."""
+
 import os
 import json
 import httpx
@@ -53,16 +54,19 @@ async def fetch_electoral(path: str, client: httpx.AsyncClient):
 # --- Routes ---
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "config": {
-            "refresh_interval": config.REFRESH_INTERVAL,
-            "demo_mode": config.DEMO_MODE,
-            "total_seats": config.TOTAL_SEATS,
-            "provinces": config.PROVINCES,
-            "seats_per_province": config.SEATS_PER_PROVINCE,
-        }
-    })
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "config": {
+                "refresh_interval": config.REFRESH_INTERVAL,
+                "demo_mode": config.DEMO_MODE,
+                "total_seats": config.TOTAL_SEATS,
+                "provinces": config.PROVINCES,
+                "seats_per_province": config.SEATS_PER_PROVINCE,
+            },
+        },
+    )
 
 
 @app.get("/api/envio")
@@ -71,15 +75,15 @@ async def get_envio(request: Request):
     if config.DEMO_MODE:
         data = generate_full_demo_data()
         return {"envio": data["envio"], "demo": True}
-    
+
     raw = await fetch_electoral(
         f"/descargas/csv/data/getEnvio/{config.ELECTION_CODE}",
-        request.app.state.http_client
+        request.app.state.http_client,
     )
     if raw is None:
         data = generate_full_demo_data()
         return {"envio": data["envio"], "demo": True, "fallback": True}
-    
+
     return {"envio": int(raw.strip()), "demo": False}
 
 
@@ -89,17 +93,17 @@ async def get_data(request: Request, scrutiny: float = Query(85.0, ge=0, le=100)
     if config.DEMO_MODE:
         data = generate_full_demo_data(scrutiny_target=scrutiny)
         return JSONResponse(content={"data": data, "demo": True})
-    
+
     # Try live data
     client = request.app.state.http_client
     envio_raw = await fetch_electoral(
         f"/descargas/csv/data/getEnvio/{config.ELECTION_CODE}", client
     )
-    
+
     if envio_raw is None:
         data = generate_full_demo_data(scrutiny_target=scrutiny)
         return JSONResponse(content={"data": data, "demo": True, "fallback": True})
-    
+
     # Parse live data (would parse CSV here in production)
     # For now, return demo as fallback
     data = generate_full_demo_data(scrutiny_target=scrutiny)
@@ -118,7 +122,13 @@ async def get_municipalities(prov_code: str):
     """Get municipality results for a province."""
     data = generate_full_demo_data()
     munis = data["municipalities"].get(prov_code, [])
-    return JSONResponse(content={"municipalities": munis, "province": PROVINCES.get(prov_code, ""), "demo": True})
+    return JSONResponse(
+        content={
+            "municipalities": munis,
+            "province": PROVINCES.get(prov_code, ""),
+            "demo": True,
+        }
+    )
 
 
 @app.get("/api/config")
@@ -130,11 +140,20 @@ async def get_config():
         "total_seats": config.TOTAL_SEATS,
         "provinces": config.PROVINCES,
         "seats_per_province": config.SEATS_PER_PROVINCE,
-        "parties": [{"code": p["code"], "siglas": p["siglas"], "nombre": p["nombre"], "color": p["color"]} for p in PARTIES],
+        "parties": [
+            {
+                "code": p["code"],
+                "siglas": p["siglas"],
+                "nombre": p["nombre"],
+                "color": p["color"],
+            }
+            for p in PARTIES
+        ],
         "base_url": config.ELECTORAL_BASE_URL or None,
     }
 
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run("app:app", host=config.HOST, port=config.PORT, reload=True)

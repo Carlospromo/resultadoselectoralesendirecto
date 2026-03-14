@@ -18,6 +18,7 @@ def dashboard(request):
         "total_seats": config.TOTAL_SEATS,
         "provinces": config.PROVINCES,
         "seats_per_province": config.SEATS_PER_PROVINCE,
+        "mapbox_token": config.MAPBOX_TOKEN,
     }
     return render(request, "elecciones/dashboard.html", {
         "config_json": json.dumps(app_config),
@@ -46,9 +47,18 @@ def api_data(request):
     escrutinio_rows = api_client.get_escrutinio_totales(envio)
     result_2026 = data_transform.transform_escrutinio(escrutinio_rows)
 
-    # Fetch 2022 historical data
+    # Fetch 2022 historical data (totals + municipalities)
     historico_rows = api_client.get_historico_2022()
     result_2022 = data_transform.transform_escrutinio(historico_rows, is_2022=True)
+
+    # Fetch 2022 municipality data for province comparison
+    municipalities_2022 = {}
+    for prov_code in config.PROVINCES:
+        muni_rows = api_client.get_historico_municipios_2022(prov_code)
+        if muni_rows:
+            municipalities_2022[prov_code] = data_transform.transform_municipios(
+                muni_rows, prov_code
+            )
 
     if result_2026 is None:
         return JsonResponse(
@@ -71,6 +81,7 @@ def api_data(request):
         ),
         "provinces_2026": result_2026["provinces"],
         "provinces_2022": result_2022["provinces"] if result_2022 else {},
+        "municipalities_2022": municipalities_2022,
         "last_seat": last_seat,
         "parties": PARTIES,
     }

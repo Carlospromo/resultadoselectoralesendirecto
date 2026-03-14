@@ -2,7 +2,8 @@
 
 Two formats are used:
 - /data/ endpoints (live 2026): semicolon-separated CSV with headers
-- /fijos/ endpoints (historical 2022): fixed-width text, no headers
+- /fijos/ endpoints (historical 2022): semicolon-separated, no headers,
+  zero-padded values with implicit 2-decimal percentages
 """
 
 import csv
@@ -18,10 +19,6 @@ _auth = (config.ELECTORAL_API_USER, config.ELECTORAL_API_PASSWORD)
 _base = config.ELECTORAL_BASE_URL
 _code = config.ELECTION_CODE
 _prev = config.PREV_ELECTION_REF
-
-# Number of candidatura slots per line in fixed-width format
-_MAX_CANDIDATURAS = 50
-
 
 def _get(path):
     """Make authenticated GET request to the electoral API."""
@@ -43,38 +40,56 @@ def _parse_csv(raw):
     return list(reader)
 
 
-def _parse_fixed_escrutinio(raw):
-    """Parse fixed-width escrutinio format (getEscrutinioTotales / getEscrutinioMunicipios).
+def _fwpct(v):
+    """Convert zero-padded pct with implicit 2 decimals to decimal string.
 
-    Field layout per line (from Junta documentation):
-      Timestamp            10
-      CodComunidad          2
-      CodProvincia          2
-      Fijo "9"              1
-      CodMunicipio          3
-      Fijo "99"             2
-      NombreMunicipio      50
-      Fijo "99"             2
-      Fijo "99"             2
-      NumMesas              5
-      CensoTotal            8
-      CensoEscrutado        8
-      PctEscrutado          5  (with implicit 2 decimals, e.g. "06500" = 65.00%)
-      Votantes              8
-      PctVotantes           5
-      Abstencion            8
-      PctAbstencion         5
-      Blancos               8
-      PctBlancos            5
-      Nulos                 8
-      PctNulos              5
-      --- repeated 50 times: ---
-      CodCandidatura        4
-      SiglasCandidatura    55
-      VotosCandidatura      8
-      PctVotosCandidatura   5
+    E.g. "06500" → "65.00", "10000" → "100.00", "03139" → "31.39"
+    """
+    try:
+        return f"{int(v) / 100:.2f}"
+    except (ValueError, TypeError):
+        return "0.00"
 
-    Returns list of dicts with named fields matching what data_transform expects.
+
+def _parse_fijos_escrutinio(raw):
+    """Parse /fijos/ escrutinio format (semicolon-separated, no headers).
+
+    The /fijos/ endpoints return semicolon-delimited lines with zero-padded
+    values and NO header row. Each line has a fixed header section followed
+    by repeating 5-field candidatura blocks.
+
+    Header fields (by semicolon index):
+      0: Timestamp/code     e.g. "2202000000"
+      1: CodComunidad       e.g. "CM"
+      2: CodProvincia       e.g. "08", "47", "05"
+      3: CodMunicipio_hi    e.g. "99" (first 2 digits)
+      4: CodMunicipio_lo    e.g. "9"  (last digit) → combined = "999"
+      5: Nombre             e.g. "Castilla y León" (padded to 50 chars)
+      6: NumMesas
+      7: CensoTotal
+      8: CensoEscrutado
+      9: PctEscrutado       (implicit 2 decimals: "10000" = 100.00%)
+     10: Votantes
+     11: PctVotantes
+     12: Abstención
+     13: PctAbstención
+     14: Blancos
+     15: PctBlancos
+     16: Nulos
+     17: PctNulos
+     18: TotalEscaños
+     19: unknown (padding)
+     20: unknown (padding)
+     21: unknown (padding)
+
+    Then repeating candidatura blocks of 5 fields each:
+     22+5i: CodCandidatura
+     23+5i: Siglas (padded)
+     24+5i: Votos
+     25+5i: PctVotos
+     26+5i: Escaños
+
+    Returns list of dicts with keys matching what data_transform expects.
     """
     if not raw:
         return []
@@ -82,106 +97,87 @@ def _parse_fixed_escrutinio(raw):
     rows = []
     for line in raw.strip().split("\n"):
         line = line.rstrip("\r")
-        if len(line) < 106:
-            # Too short to contain the fixed header
+        if not line:
             continue
 
-        pos = 0
+        fields = line.split(";")
+        if len(fields) < 22:
+            logger.debug("Skipping short line (%d fields): %s", len(fields), line[:80])
+            continue
 
-        def take(n):
-            nonlocal pos
-            val = line[pos:pos + n]
-            pos += n
-            return val
+        cod_provincia = fields[2].strip()
 
-        timestamp = take(10)
-        cod_comunidad = take(2)
-        cod_provincia = take(2)
-        take(1)  # fijo "9"
-        cod_municipio = take(3)
-        take(2)  # fijo "99"
-        nombre_municipio = take(50).strip()
-        take(2)  # fijo "99"
-        take(2)  # fijo "99"
-        num_mesas = take(5)
-        censo_total = take(8)
-        censo_escrutado = take(8)
-        pct_escrutado = take(5)
-        votantes = take(8)
-        pct_votantes = take(5)
-        abstencion = take(8)
-        pct_abstencion = take(5)
-        blancos = take(8)
-        pct_blancos = take(5)
-        nulos = take(8)
-        pct_nulos = take(5)
+        # Skip community-aggregate lines (prov codes not in CyL provinces).
+        # Community totals are computed by summing province data in transform,
+        # so including the aggregate would cause double-counting.
+        if cod_provincia not in config.PROVINCES:
+            logger.debug(
+                "Skipping aggregate line (prov=%s, name=%s)",
+                cod_provincia, fields[5].strip()[:30],
+            )
+            continue
 
-        # Parse candidaturas
-        candidaturas = []
-        for _ in range(_MAX_CANDIDATURAS):
-            if pos + 72 > len(line):
-                break
-            cod_cand = take(4).strip()
-            siglas = take(55).strip()
-            votos = take(8)
-            pct_votos = take(5)
+        # Municipality code: combine fields 3 and 4 (e.g. "99"+"9"="999" for aggregate)
+        cod_municipio = (fields[3].strip() + fields[4].strip())[-3:]
+        nombre = fields[5].strip()
+        censo_total = fields[7].strip()
+        pct_escrutado = fields[9].strip()
+        votantes = fields[10].strip()
+        blancos = fields[14].strip()
+        nulos = fields[16].strip()
+        escanos_total = fields[18].strip()
+
+        pct_escrutado_dec = _fwpct(pct_escrutado)
+
+        # Parse candidatura blocks starting at field 22, 5 fields per party
+        cand_start = 22
+        remaining = fields[cand_start:]
+        i = 0
+        while i + 4 < len(remaining):
+            cod_cand = remaining[i].strip()
+            siglas = remaining[i + 1].strip()
+            votos = remaining[i + 2].strip()
+            pct_votos = remaining[i + 3].strip()
+            escanos = remaining[i + 4].strip()
+            i += 5
 
             if not cod_cand or cod_cand == "0000":
                 continue
             if not siglas:
                 continue
 
-            candidaturas.append({
-                "cod_candidatura": cod_cand,
-                "siglas": siglas,
-                "votos": votos.strip(),
-                "pct_votos": pct_votos.strip(),
-            })
-
-        # Emit one row per candidatura (same structure as the CSV format)
-        # Convert fixed-width percentages: "06500" = 65.00% → "65.00"
-        def fwpct(v):
-            """Convert fixed-width pct (implicit 2 decimals) to decimal string."""
-            try:
-                return f"{int(v) / 100:.2f}"
-            except (ValueError, TypeError):
-                return "0.00"
-
-        pct_escrutado_dec = fwpct(pct_escrutado)
-        pct_votantes_dec = fwpct(pct_votantes)
-        pct_blancos_dec = fwpct(pct_blancos)
-        pct_nulos_dec = fwpct(pct_nulos)
-
-        for cand in candidaturas:
             rows.append({
                 "CODIGO_PROVINCIA": cod_provincia,
                 "CODIGO_MUNICIPIO": cod_municipio,
-                "NOMBRE_MUNICIPIO": nombre_municipio,
-                "CENSO": censo_total.strip(),
+                "NOMBRE_MUNICIPIO": nombre,
+                "CENSO": censo_total,
                 "PORCENTAJE_ESCRUTADO": pct_escrutado_dec,
-                "VOTANTES": votantes.strip(),
-                "VOTOS_BLANCOS": blancos.strip(),
-                "VOTOS_NULOS": nulos.strip(),
-                "CODIGO_CANDIDATURA": cand["cod_candidatura"],
-                "SIGLAS": cand["siglas"],
-                "VOTOS": cand["votos"],
-                "PORCENTAJE": fwpct(cand["pct_votos"]),
-                "ESCANOS": "0",  # Historical data has no seat allocation in the file
+                "VOTANTES": votantes,
+                "VOTOS_BLANCOS": blancos,
+                "VOTOS_NULOS": nulos,
+                "CODIGO_CANDIDATURA": cod_cand,
+                "SIGLAS": siglas,
+                "VOTOS": votos,
+                "PORCENTAJE": _fwpct(pct_votos),
+                "ESCANOS": escanos,
             })
 
     if rows:
         logger.info(
-            "Parsed %d rows from fixed-width format (sample SIGLAS: %s)",
+            "Parsed %d rows from fijos format (provinces: %s, sample: %s)",
             len(rows),
-            [r["SIGLAS"] for r in rows[:5]],
+            sorted(set(r["CODIGO_PROVINCIA"] for r in rows)),
+            [(r["SIGLAS"], r["VOTOS"], r["PORCENTAJE"]) for r in rows[:3]],
         )
+    else:
+        logger.warning("Parsed 0 rows from fijos format. Raw[:300]: %r", (raw or "")[:300])
     return rows
 
 
-def _parse_fixed_candidaturas(raw):
-    """Parse fixed-width candidaturas format (getCandidaturas).
+def _parse_fijos_candidaturas(raw):
+    """Parse /fijos/ candidaturas format (semicolon-separated, no headers).
 
-    Simple format: CodCandidatura(4) + Siglas(55) + NombreCompleto(remaining)
+    Each line: CodCandidatura;Siglas;NombreCompleto
     """
     if not raw:
         return []
@@ -189,11 +185,14 @@ def _parse_fixed_candidaturas(raw):
     rows = []
     for line in raw.strip().split("\n"):
         line = line.rstrip("\r")
-        if len(line) < 59:
+        if not line:
             continue
-        cod = line[0:4].strip()
-        siglas = line[4:59].strip()
-        nombre = line[59:].strip() if len(line) > 59 else ""
+        fields = line.split(";")
+        if len(fields) < 2:
+            continue
+        cod = fields[0].strip()
+        siglas = fields[1].strip() if len(fields) > 1 else ""
+        nombre = fields[2].strip() if len(fields) > 2 else ""
         if cod and siglas:
             rows.append({
                 "cod_candidatura": cod,
@@ -267,13 +266,13 @@ def get_historico_2022():
     )
     if raw is None:
         return None
-    return _parse_fixed_escrutinio(raw)
+    return _parse_fijos_escrutinio(raw)
 
 
 def get_historico_municipios_2022(prov_code):
     """Get 2022 election results per municipality for a province.
 
-    Uses fixed-width format from /fijos/ endpoints.
+    Uses /fijos/ endpoints (semicolon-separated, no headers).
     Returns the parsed rows (list of dicts) compatible with data_transform.
     """
     raw = _get(
@@ -281,7 +280,7 @@ def get_historico_municipios_2022(prov_code):
     )
     if raw is None:
         return None
-    return _parse_fixed_escrutinio(raw)
+    return _parse_fijos_escrutinio(raw)
 
 
 def get_candidaturas_2022():
@@ -294,7 +293,7 @@ def get_candidaturas_2022():
     )
     if raw is None:
         return None
-    return _parse_fixed_candidaturas(raw)
+    return _parse_fijos_candidaturas(raw)
 
 
 def fetch_all():

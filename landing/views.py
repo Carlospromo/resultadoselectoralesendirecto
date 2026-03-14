@@ -14,3 +14,7 @@ def home(request):
         },
     ]
     return render(request, "landing/home.html", {"elections": elections})
+
+
+def data_sources(request):
+    return render(request, "landing/data_sources.html")

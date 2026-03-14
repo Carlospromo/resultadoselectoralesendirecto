@@ -16,9 +16,24 @@
     <nav class="nav">
         <div class="nav-inner">
             <a href="/" class="nav-logo">
-                <span class="nav-logo-icon">RE</span>
-                <span class="nav-logo-text">resultadoselectoralesendirecto<span class="nav-logo-tld">.com</span></span>
+                <svg class="nav-logo-icon-svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="14" width="24" height="20" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <path d="M12 14V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <rect x="14" y="18" width="12" height="2" rx="0.5" fill="currentColor" opacity="0.25"/>
+                    <path d="M22 4L18 11h8L22 4z" fill="url(#ballot-grad)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                    <line x1="20" y1="14" x2="20" y2="10" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+                    <defs>
+                        <linearGradient id="ballot-grad" x1="18" y1="4" x2="26" y2="11" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#4DC9E6"/>
+                            <stop offset="1" stop-color="#2A9BB5"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
             </a>
+            <div class="nav-menu">
+                <a href="{% url 'elecciones:castilla-y-leon-2026' %}" class="nav-menu-link">Elecciones CyL 2026</a>
+                <a href="{% url 'landing:como-se-obtienen-los-datos' %}" class="nav-menu-link">C&oacute;mo se obtienen los datos</a>
+            </div>
         </div>
     </nav>
 
@@ -177,7 +192,11 @@
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <span class="nav-logo-icon nav-logo-icon--sm">RE</span>
+                <svg class="nav-logo-icon-svg nav-logo-icon-svg--sm" width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="14" width="24" height="20" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <path d="M12 14V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <path d="M22 4L18 11h8L22 4z" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
                 <span>resultadoselectoralesendirecto.com</span>
             </div>
             <p class="footer-copy">Plataforma de seguimiento electoral en tiempo real &middot; Datos provisionales</p>

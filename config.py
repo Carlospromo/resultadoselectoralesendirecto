@@ -1,4 +1,5 @@
 """Configuration for the electoral dashboard."""
+
 import os
 
 # Base URL for the electoral data server
@@ -26,15 +27,15 @@ PROVINCES = {
 # Seats per province (81 total from circumscriptions + 1 = 81, actually 81 seats)
 # CyL has 81 seats distributed by province
 SEATS_PER_PROVINCE = {
-    "05": 3,   # Ávila
+    "05": 3,  # Ávila
     "09": 16,  # Burgos
     "24": 15,  # León
-    "34": 5,   # Palencia
+    "34": 5,  # Palencia
     "37": 12,  # Salamanca
-    "40": 5,   # Segovia
-    "42": 3,   # Soria
+    "40": 5,  # Segovia
+    "42": 3,  # Soria
     "47": 16,  # Valladolid
-    "49": 7,   # Zamora
+    "49": 7,  # Zamora
 }
 # Total: 82 seats (corrected)
 TOTAL_SEATS = 82

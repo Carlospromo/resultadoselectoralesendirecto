@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados Electorales en Directo &mdash; Sigue todas las elecciones de Espa&ntilde;a</title>
+    <meta name="description" content="La plataforma donde seguir en directo todos los procesos electorales de Espa&ntilde;a. Resultados, hemiciclo, mapas interactivos y an&aacute;lisis en tiempo real.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'landing/css/landing.css' %}">
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-logo">
+                <span class="nav-logo-icon">RE</span>
+                <span class="nav-logo-text">resultadoselectoralesendirecto<span class="nav-logo-tld">.com</span></span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg">
+            <div class="hero-grid"></div>
+            <div class="hero-glow hero-glow-1"></div>
+            <div class="hero-glow hero-glow-2"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">Plataforma electoral en tiempo real</div>
+            <h1 class="hero-title">
+                Todos los procesos electorales<br>
+                de <span class="hero-highlight">Espa&ntilde;a</span>, en directo
+            </h1>
+            <p class="hero-subtitle">
+                Sigue el recuento voto a voto. Hemiciclo parlamentario, mapas interactivos,
+                an&aacute;lisis por municipio y comparativas hist&oacute;ricas.
+                Todo actualizado en tiempo real.
+            </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-value">30s</span>
+                    <span class="hero-stat-label">Actualizaci&oacute;n</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value">82</span>
+                    <span class="hero-stat-label">Esca&ntilde;os CyL</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value">9</span>
+                    <span class="hero-stat-label">Provincias</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span>Elecciones activas</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 4V16M10 16L5 11M10 16L15 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ELECTIONS SECTION -->
+    <section class="elections-section" id="elecciones">
+        <div class="elections-inner">
+            <div class="section-header">
+                <h2 class="section-title">Procesos electorales</h2>
+                <p class="section-subtitle">Selecciona unas elecciones para acceder al dashboard en directo</p>
+            </div>
+
+            <div class="elections-grid">
+                {% for election in elections %}
+                <a href="{% url election.url_name %}" class="election-card {% if election.status == 'active' %}election-card--active{% endif %}">
+                    <div class="election-card-top">
+                        <div class="election-region-badge">{{ election.region_code }}</div>
+                        {% if election.status == 'active' %}
+                        <div class="election-live-badge">
+                            <span class="pulse-dot"></span>
+                            EN DIRECTO
+                        </div>
+                        {% endif %}
+                    </div>
+                    <h3 class="election-card-title">{{ election.title }}</h3>
+                    <p class="election-card-date">{{ election.date }}</p>
+                    <p class="election-card-desc">{{ election.description }}</p>
+                    <div class="election-card-meta">
+                        <span class="election-meta-item">{{ election.seats }} esca&ntilde;os</span>
+                        <span class="election-card-arrow">&rarr;</span>
+                    </div>
+                </a>
+                {% endfor %}
+
+                <!-- Placeholder cards for future elections -->
+                <div class="election-card election-card--upcoming">
+                    <div class="election-card-top">
+                        <div class="election-region-badge election-region-badge--muted">ESP</div>
+                        <div class="election-upcoming-badge">PR&Oacute;XIMAMENTE</div>
+                    </div>
+                    <h3 class="election-card-title election-card-title--muted">Elecciones Generales</h3>
+                    <p class="election-card-date">Fecha por confirmar</p>
+                    <p class="election-card-desc">Congreso de los Diputados y Senado. 350 esca&ntilde;os del Congreso y 208 del Senado.</p>
+                    <div class="election-card-meta">
+                        <span class="election-meta-item">350 + 208 esca&ntilde;os</span>
+                    </div>
+                </div>
+
+                <div class="election-card election-card--upcoming">
+                    <div class="election-card-top">
+                        <div class="election-region-badge election-region-badge--muted">EUR</div>
+                        <div class="election-upcoming-badge">PR&Oacute;XIMAMENTE</div>
+                    </div>
+                    <h3 class="election-card-title election-card-title--muted">Elecciones Europeas</h3>
+                    <p class="election-card-date">Fecha por confirmar</p>
+                    <p class="election-card-desc">Elecciones al Parlamento Europeo. Representaci&oacute;n espa&ntilde;ola en la Euroc&aacute;mara.</p>
+                    <div class="election-card-meta">
+                        <span class="election-meta-item">61 eurodiputados</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features-section">
+        <div class="features-inner">
+            <div class="section-header">
+                <h2 class="section-title">Qu&eacute; encontrar&aacute;s</h2>
+                <p class="section-subtitle">Herramientas de an&aacute;lisis electoral en tiempo real</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+                        </svg>
+                    </div>
+                    <h3>Mapa interactivo</h3>
+                    <p>Visualiza los resultados por provincias y municipios con mapas interactivos coloreados por partido ganador, participaci&oacute;n o escrutinio.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+                        </svg>
+                    </div>
+                    <h3>Resultados en directo</h3>
+                    <p>Datos actualizados cada 30 segundos con el recuento oficial. Votos, porcentajes y esca&ntilde;os de cada partido en tiempo real.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                    </div>
+                    <h3>Hemiciclo parlamentario</h3>
+                    <p>Visualizaci&oacute;n del hemiciclo con la composici&oacute;n del parlamento y an&aacute;lisis de posibles coaliciones y mayor&iacute;as.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+                        </svg>
+                    </div>
+                    <h3>Comparativas hist&oacute;ricas</h3>
+                    <p>Compara los resultados actuales con elecciones anteriores. Variaciones en votos, porcentajes y esca&ntilde;os por partido.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="nav-logo-icon nav-logo-icon--sm">RE</span>
+                <span>resultadoselectoralesendirecto.com</span>
+            </div>
+            <p class="footer-copy">Plataforma de seguimiento electoral en tiempo real &middot; Datos provisionales</p>
+        </div>
+    </footer>
+
+</body>
+</html>

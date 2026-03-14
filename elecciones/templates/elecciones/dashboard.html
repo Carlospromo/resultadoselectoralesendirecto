@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elecciones Cortes de Castilla y Le&oacute;n 2026 &mdash; Resultados en Directo</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}">
+</head>
+<body>
+    <!-- HEADER -->
+    <header id="header">
+        <div class="header-left">
+            <a href="/" class="logo-mark" style="text-decoration:none;color:var(--text-primary);" title="Volver a inicio">RE</a>
+            <div class="header-text">
+                <h1>Elecciones a las Cortes de Castilla y Le&oacute;n</h1>
+                <p class="subtitle">15 de marzo de 2026 &middot; Recuento provisional</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div id="demo-badge" class="badge badge-demo" style="display:none;">DEMO</div>
+            <div id="live-badge" class="badge badge-live" style="display:none;">
+                <span class="pulse"></span> EN DIRECTO
+            </div>
+            <div class="meta-info">
+                <span id="envio-label">Env&iacute;o: &mdash;</span>
+                <span id="timestamp-label">&mdash;</span>
+            </div>
+            <div class="refresh-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="auto-refresh-toggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label">Auto <span id="countdown">30s</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KPI STRIP -->
+    <section id="kpis" class="kpi-strip">
+        <div class="kpi" id="kpi-escrutado">
+            <div class="kpi-value"><span id="v-escrutado">&mdash;</span><small>%</small></div>
+            <div class="kpi-label">Escrutado</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" id="bar-escrutado"></div></div>
+        </div>
+        <div class="kpi" id="kpi-participacion">
+            <div class="kpi-value"><span id="v-participacion">&mdash;</span><small>%</small></div>
+            <div class="kpi-label">Participaci&oacute;n</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" id="bar-participacion"></div></div>
+        </div>
+        <div class="kpi" id="kpi-censo">
+            <div class="kpi-value"><span id="v-censo">&mdash;</span></div>
+            <div class="kpi-label">Censo electoral</div>
+        </div>
+        <div class="kpi" id="kpi-abstencion">
+            <div class="kpi-value"><span id="v-abstencion">&mdash;</span><small>%</small></div>
+            <div class="kpi-label">Abstenci&oacute;n</div>
+        </div>
+        <div class="kpi" id="kpi-nulos">
+            <div class="kpi-value"><span id="v-nulos">&mdash;</span><small>%</small></div>
+            <div class="kpi-label">Votos nulos</div>
+        </div>
+        <div class="kpi" id="kpi-blancos">
+            <div class="kpi-value"><span id="v-blancos">&mdash;</span><small>%</small></div>
+            <div class="kpi-label">Votos en blanco</div>
+        </div>
+    </section>
+
+    <!-- MAIN GRID -->
+    <main class="dashboard-grid">
+        <!-- LEFT: Results Table -->
+        <section class="panel panel-results">
+            <div class="panel-header">
+                <h2>Resultados por candidatura</h2>
+                <span class="panel-badge" id="total-seats-badge">82 esca&ntilde;os</span>
+            </div>
+            <div class="results-table-wrap">
+                <table id="results-table">
+                    <thead>
+                        <tr>
+                            <th class="col-party">Candidatura</th>
+                            <th class="col-votes">Votos</th>
+                            <th class="col-pct">%</th>
+                            <th class="col-bar">Distribuci&oacute;n</th>
+                            <th class="col-seats">Esca&ntilde;os</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RIGHT: Hemicycle -->
+        <section class="panel panel-hemicycle">
+            <div class="panel-header">
+                <h2>Hemiciclo parlamentario</h2>
+                <div id="majority-label" class="majority-info">Mayor&iacute;a absoluta: 42</div>
+            </div>
+            <div class="hemicycle-container">
+                <canvas id="hemicycle-canvas" width="520" height="300"></canvas>
+                <div id="hemicycle-legend" class="hemicycle-legend"></div>
+            </div>
+            <div id="pacts-bar" class="pacts-bar">
+                <div class="pact-check" id="pact-pp-vox"></div>
+            </div>
+        </section>
+
+        <!-- MAP -->
+        <section class="panel panel-map">
+            <div class="panel-header">
+                <h2>Mapa interactivo</h2>
+                <div class="map-controls">
+                    <select id="map-metric">
+                        <option value="winner">Partido ganador</option>
+                        <option value="participation">Participaci&oacute;n</option>
+                        <option value="scrutiny">% Escrutado</option>
+                    </select>
+                </div>
+            </div>
+            <div id="map" class="map-container"></div>
+        </section>
+
+        <!-- LAST SEAT TRACKER -->
+        <section class="panel panel-last-seat">
+            <div class="panel-header">
+                <h2>Seguimiento del &uacute;ltimo esca&ntilde;o</h2>
+            </div>
+            <div class="last-seat-grid" id="last-seat-grid"></div>
+        </section>
+
+        <!-- MUNICIPALITY SEARCH -->
+        <section class="panel panel-municipalities">
+            <div class="panel-header">
+                <h2>B&uacute;squeda por municipio</h2>
+            </div>
+            <div class="muni-controls">
+                <select id="muni-province">
+                    <option value="">Seleccionar provincia</option>
+                </select>
+                <input type="text" id="muni-search" placeholder="Buscar municipio..." disabled>
+            </div>
+            <div id="muni-results" class="muni-results"></div>
+        </section>
+
+        <!-- COMPARISON 2022 vs 2026 -->
+        <section class="panel panel-comparison">
+            <div class="panel-header">
+                <h2>Comparativa 2022 vs 2026</h2>
+            </div>
+            <div class="comparison-table-wrap">
+                <table id="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Candidatura</th>
+                            <th>2022 %</th>
+                            <th>2026 %</th>
+                            <th>Var. (pp)</th>
+                            <th>2022 Votos</th>
+                            <th>2026 Votos</th>
+                            <th>Var. Votos</th>
+                            <th>2022 Esc.</th>
+                            <th>2026 Esc.</th>
+                            <th>Var.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PROVINCE BREAKDOWN -->
+        <section class="panel panel-provinces">
+            <div class="panel-header">
+                <h2>Detalle por provincia</h2>
+                <select id="province-select">
+                    <option value="">Seleccionar provincia</option>
+                </select>
+            </div>
+            <div id="province-detail" class="province-detail"></div>
+        </section>
+
+        <!-- MESA ANALYSIS -->
+        <section class="panel panel-mesas" id="mesas-panel" style="display:none;">
+            <div class="panel-header">
+                <h2>An&aacute;lisis por mesas / secciones censales</h2>
+            </div>
+            <div id="mesas-content" class="mesas-content">
+                <p class="mesas-placeholder">Los datos a nivel de mesa estar&aacute;n disponibles una vez finalizado el recuento provisional.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            <a href="/" style="color:var(--text-muted);text-decoration:none;">resultadoselectoralesendirecto.com</a>
+            &middot; Elecciones a las Cortes de Castilla y Le&oacute;n 2026 &middot; Datos provisionales
+        </p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        const APP_CONFIG = {{ config_json|safe }};
+        const API_BASE = "/elecciones/castilla-y-leon-2026";
+        const GEOJSON_URL = "{% static 'elecciones/data/provinces.geojson' %}";
+    </script>
+    <script src="{% static 'elecciones/js/app.js' %}"></script>
+</body>
+</html>

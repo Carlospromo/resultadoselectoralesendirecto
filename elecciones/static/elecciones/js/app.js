@@ -54,16 +54,33 @@
         try {
             const resp = await fetch(API_BASE + "/api/data");
             const json = await resp.json();
+
+            if (json.error) {
+                showApiStatus("waiting", json.error);
+                return;
+            }
+
             state.data = json.data;
-
-            // Badges
-            $("#demo-badge").style.display = json.demo ? "" : "none";
-            $("#live-badge").style.display = json.demo ? "none" : "flex";
-
+            $("#live-badge").style.display = "flex";
+            hideApiStatus();
             renderAll();
         } catch (e) {
             console.error("Fetch error:", e);
+            showApiStatus("error", "Error de conexión con el servidor");
         }
+    }
+
+    function showApiStatus(type, message) {
+        var el = $("#api-status");
+        if (!el) return;
+        el.style.display = "flex";
+        el.className = "api-status api-status--" + type;
+        el.querySelector(".api-status-text").textContent = message;
+    }
+
+    function hideApiStatus() {
+        var el = $("#api-status");
+        if (el) el.style.display = "none";
     }
 
     // ── Render Orchestrator ──

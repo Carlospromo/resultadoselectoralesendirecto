@@ -823,6 +823,29 @@ header {
     border-color: var(--border-medium);
 }
 
+/* ---- API STATUS BANNER ---- */
+.api-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.api-status--waiting {
+    background: rgba(243, 156, 18, 0.08);
+    color: var(--warning);
+    border-bottom: 1px solid rgba(243, 156, 18, 0.2);
+}
+
+.api-status--error {
+    background: rgba(231, 76, 60, 0.08);
+    color: var(--negative);
+    border-bottom: 1px solid rgba(231, 76, 60, 0.2);
+}
+
 /* ---- FOOTER ---- */
 footer {
     padding: 20px 24px;

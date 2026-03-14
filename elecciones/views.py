@@ -7,7 +7,7 @@ from django.http import JsonResponse
 
 import config
 from demo_data import PARTIES
-from elecciones import api_client, data_transform
+from elecciones import api_client, cache, data_transform
 
 logger = logging.getLogger(__name__)
 
@@ -43,36 +43,28 @@ def api_data(request):
             status=503,
         )
 
-    # Fetch current scrutiny
+    # Fetch current 2026 scrutiny
     escrutinio_rows = api_client.get_escrutinio_totales(envio)
     result_2026 = data_transform.transform_escrutinio(escrutinio_rows)
-
-    # Fetch 2022 historical data (totals + municipalities)
-    historico_rows = api_client.get_historico_2022()
-    result_2022 = data_transform.transform_escrutinio(historico_rows, is_2022=True)
-
-    # Fetch municipality data for all provinces (2026 and 2022)
-    municipalities_2026 = {}
-    municipalities_2022 = {}
-    for prov_code in config.PROVINCES:
-        # 2026 current
-        muni_rows_26 = api_client.get_escrutinio_municipios(prov_code, envio)
-        if muni_rows_26:
-            municipalities_2026[prov_code] = data_transform.transform_municipios(
-                muni_rows_26, prov_code
-            )
-        # 2022 historical
-        muni_rows_22 = api_client.get_historico_municipios_2022(prov_code)
-        if muni_rows_22:
-            municipalities_2022[prov_code] = data_transform.transform_municipios(
-                muni_rows_22, prov_code
-            )
 
     if result_2026 is None:
         return JsonResponse(
             {"error": "No hay datos de escrutinio disponibles"},
             status=503,
         )
+
+    # 2022 historical data: read from cache (SQLite), fallback to live API
+    result_2022 = cache.get_2022_totals()
+    municipalities_2022 = cache.get_all_2022_municipalities()
+
+    # Fetch 2026 municipality data for all provinces
+    municipalities_2026 = {}
+    for prov_code in config.PROVINCES:
+        muni_rows = api_client.get_escrutinio_municipios(prov_code, envio)
+        if muni_rows:
+            municipalities_2026[prov_code] = data_transform.transform_municipios(
+                muni_rows, prov_code
+            )
 
     # Compute last seat analysis
     last_seat = data_transform.compute_last_seat(result_2026["provinces"])
@@ -85,7 +77,9 @@ def api_data(request):
         "phase": "escrutinio",
         "community_2026": result_2026["community"],
         "community_2022": (
-            result_2022["community"] if result_2022 else {"parties": [], "total_seats": config.TOTAL_SEATS}
+            result_2022["community"]
+            if result_2022
+            else {"parties": [], "total_seats": config.TOTAL_SEATS}
         ),
         "provinces_2026": result_2026["provinces"],
         "provinces_2022": result_2022["provinces"] if result_2022 else {},

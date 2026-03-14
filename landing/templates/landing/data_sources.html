@@ -1,0 +1,235 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C&oacute;mo se obtienen los datos &mdash; Resultados Electorales en Directo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'landing/css/landing.css' %}">
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-logo">
+                <svg class="nav-logo-icon-svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="14" width="24" height="20" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <path d="M12 14V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <rect x="14" y="18" width="12" height="2" rx="0.5" fill="currentColor" opacity="0.25"/>
+                    <path d="M22 4L18 11h8L22 4z" fill="url(#ballot-grad2)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                    <line x1="20" y1="14" x2="20" y2="10" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+                    <defs>
+                        <linearGradient id="ballot-grad2" x1="18" y1="4" x2="26" y2="11" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#4DC9E6"/>
+                            <stop offset="1" stop-color="#2A9BB5"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </a>
+            <div class="nav-menu">
+                <a href="{% url 'elecciones:castilla-y-leon-2026' %}" class="nav-menu-link">Elecciones CyL 2026</a>
+                <a href="{% url 'landing:como-se-obtienen-los-datos' %}" class="nav-menu-link nav-menu-link--active">C&oacute;mo se obtienen los datos</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <main class="datasource-page">
+        <div class="datasource-inner">
+
+            <!-- HERO -->
+            <div class="datasource-hero">
+                <h1>C&oacute;mo se obtienen los datos</h1>
+                <p class="datasource-lead">
+                    Todos los datos electorales que mostramos en esta plataforma proceden de fuentes oficiales
+                    de la Junta de Castilla y Le&oacute;n, a trav&eacute;s de su sistema de difusi&oacute;n de resultados para medios acreditados.
+                </p>
+            </div>
+
+            <!-- FLOW DIAGRAM -->
+            <section class="datasource-section">
+                <h2>Flujo de datos</h2>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-step-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                            </svg>
+                        </div>
+                        <h3>Mesas electorales</h3>
+                        <p>Los resultados se recogen en cada una de las mesas electorales distribuidas por los 2.248 municipios de Castilla y Le&oacute;n.</p>
+                    </div>
+                    <div class="flow-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                            </svg>
+                        </div>
+                        <h3>Junta de Castilla y Le&oacute;n</h3>
+                        <p>Los datos se centralizan en los servidores de la Junta y se publican a trav&eacute;s del portal de prensa para descarga de datos electorales.</p>
+                    </div>
+                    <div class="flow-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-icon flow-step-icon--accent">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+                            </svg>
+                        </div>
+                        <h3>Nuestro dashboard</h3>
+                        <p>Consumimos la API oficial mediante peticiones autenticadas cada 30 segundos, procesamos los datos y los mostramos en tiempo real.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SOURCE DETAIL -->
+            <section class="datasource-section">
+                <h2>Fuente oficial de datos</h2>
+                <div class="source-card">
+                    <div class="source-card-header">
+                        <div class="source-card-badge">Fuente oficial</div>
+                        <h3>Portal de prensa para descarga de datos electorales</h3>
+                        <p class="source-card-org">Junta de Castilla y Le&oacute;n &mdash; Consejer&iacute;a de la Presidencia</p>
+                    </div>
+                    <div class="source-card-body">
+                        <p>
+                            La Junta de Castilla y Le&oacute;n pone a disposici&oacute;n de los medios de comunicaci&oacute;n acreditados
+                            un portal web de descarga de datos electorales en formato CSV. Este sistema permite acceder
+                            en tiempo real a los resultados del escrutinio provisional durante la noche electoral.
+                        </p>
+                        <div class="source-features">
+                            <div class="source-feature">
+                                <span class="source-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                Datos actualizados con cada env&iacute;o del recuento
+                            </div>
+                            <div class="source-feature">
+                                <span class="source-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                Resultados por comunidad, provincia y municipio
+                            </div>
+                            <div class="source-feature">
+                                <span class="source-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                Avances de participaci&oacute;n a las 12:00, 15:00 y 18:00
+                            </div>
+                            <div class="source-feature">
+                                <span class="source-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                Comparativa con resultados de las elecciones de 2022
+                            </div>
+                            <div class="source-feature">
+                                <span class="source-feature-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                Acceso mediante acreditaci&oacute;n con usuario y contrase&ntilde;a
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API ENDPOINTS -->
+            <section class="datasource-section">
+                <h2>Endpoints de la API</h2>
+                <p class="datasource-desc">La API proporciona los siguientes puntos de acceso para consultar datos electorales en formato CSV:</p>
+                <div class="endpoints-grid">
+                    <div class="endpoint-card">
+                        <div class="endpoint-method">GET</div>
+                        <code class="endpoint-path">/getEnvio/{codEleccion}</code>
+                        <p>Obtiene el n&uacute;mero del &uacute;ltimo env&iacute;o disponible. Cada env&iacute;o representa una actualizaci&oacute;n del recuento provisional.</p>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="endpoint-method">GET</div>
+                        <code class="endpoint-path">/getEscrutinioTotales/{codEleccion}/{numEnvio}</code>
+                        <p>Resultados agregados del escrutinio: totales por comunidad aut&oacute;noma y desglosados por provincia. Incluye votos, porcentajes y esca&ntilde;os por candidatura.</p>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="endpoint-method">GET</div>
+                        <code class="endpoint-path">/getEscrutinioMunicipios/{codEleccion}/{codProvincia}/{numEnvio}</code>
+                        <p>Resultados detallados a nivel de municipio para una provincia concreta. Incluye participaci&oacute;n, votos en blanco, nulos y resultados por partido.</p>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="endpoint-method">GET</div>
+                        <code class="endpoint-path">/getAvancesTotales/{codEleccion}/{numEnvio}</code>
+                        <p>Avances de participaci&oacute;n en tres fases horarias (12:00, 15:00 y 18:00), desglosados por provincia.</p>
+                    </div>
+                    <div class="endpoint-card">
+                        <div class="endpoint-method">GET</div>
+                        <code class="endpoint-path">/fijos/getEscrutinioTotales/ANT/{codEleccion}/{refAnterior}</code>
+                        <p>Resultados hist&oacute;ricos de la elecci&oacute;n anterior (febrero 2022) para comparativas. Datos fijos que no cambian durante la noche electoral.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROCESSING -->
+            <section class="datasource-section">
+                <h2>C&oacute;mo procesamos los datos</h2>
+                <div class="process-grid">
+                    <div class="process-card">
+                        <div class="process-number">1</div>
+                        <h3>Consulta autom&aacute;tica</h3>
+                        <p>Cada 30 segundos nuestro servidor consulta la API de la Junta para detectar nuevos env&iacute;os con datos actualizados del escrutinio.</p>
+                    </div>
+                    <div class="process-card">
+                        <div class="process-number">2</div>
+                        <h3>Procesamiento CSV</h3>
+                        <p>Los ficheros CSV recibidos se parsean y transforman en estructuras de datos optimizadas para la visualizaci&oacute;n en el dashboard.</p>
+                    </div>
+                    <div class="process-card">
+                        <div class="process-number">3</div>
+                        <h3>C&aacute;lculo D'Hondt</h3>
+                        <p>Aplicamos el sistema D'Hondt de reparto proporcional con barrera electoral del 3% para calcular la asignaci&oacute;n de esca&ntilde;os por circunscripci&oacute;n.</p>
+                    </div>
+                    <div class="process-card">
+                        <div class="process-number">4</div>
+                        <h3>Visualizaci&oacute;n</h3>
+                        <p>Los datos procesados se env&iacute;an al navegador y se renderizan en hemiciclo, tablas, mapas y gr&aacute;ficos interactivos en tiempo real.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DISCLAIMER -->
+            <section class="datasource-section">
+                <div class="disclaimer-card">
+                    <h3>Aviso importante</h3>
+                    <p>
+                        Los datos mostrados durante la noche electoral corresponden al <strong>escrutinio provisional</strong>
+                        y pueden variar respecto al escrutinio definitivo realizado por las Juntas Electorales.
+                        Esta plataforma no tiene vinculaci&oacute;n oficial con la Junta de Castilla y Le&oacute;n ni con
+                        ning&uacute;n &oacute;rgano electoral. Los datos se ofrecen &uacute;nicamente con fines informativos.
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <svg class="nav-logo-icon-svg nav-logo-icon-svg--sm" width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="14" width="24" height="20" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <path d="M12 14V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+                    <path d="M22 4L18 11h8L22 4z" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+                <span>resultadoselectoralesendirecto.com</span>
+            </div>
+            <p class="footer-copy">Plataforma de seguimiento electoral en tiempo real &middot; Datos provisionales</p>
+        </div>
+    </footer>
+
+</body>
+</html>

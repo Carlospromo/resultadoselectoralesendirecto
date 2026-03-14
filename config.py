@@ -3,7 +3,11 @@
 import os
 
 # Base URL for the electoral data server
-ELECTORAL_BASE_URL = os.getenv("ELECTORAL_BASE_URL", "")
+ELECTORAL_BASE_URL = os.getenv("ELECTORAL_BASE_URL", "https://ccyl2026elecciones-prensa.es")
+
+# API authentication credentials (set via environment variables in production)
+ELECTORAL_API_USER = os.getenv("ELECTORAL_API_USER", "cyluser124")
+ELECTORAL_API_PASSWORD = os.getenv("ELECTORAL_API_PASSWORD", "aeve6ezi")
 
 # Election code for Castilla y León 2026
 ELECTION_CODE = "508"

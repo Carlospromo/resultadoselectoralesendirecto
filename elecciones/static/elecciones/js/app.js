@@ -15,8 +15,8 @@
         geoLayer: null,
         markerLayer: null,
         provinceGeo: null,
+        municipalityGeo: null,
         currentMunicipalities: null,
-        mesasAvailable: false,
     };
 
     // Province centroids
@@ -97,7 +97,6 @@
         renderComparison(d.community_2026, d.community_2022);
         renderMap(d);
         populateSelects();
-        checkMesasAvailable(d);
     }
 
     // ── KPIs ──
@@ -349,11 +348,166 @@
         }).addTo(state.map);
 
         try {
-            var resp = await fetch(GEOJSON_URL);
+            var resp = await fetch(GEOJSON_PROVINCES_URL);
             state.provinceGeo = await resp.json();
         } catch (e) {
-            console.warn("GeoJSON load failed:", e);
+            console.warn("Province GeoJSON load failed:", e);
         }
+
+        try {
+            var resp2 = await fetch(GEOJSON_MUNICIPALITIES_URL);
+            state.municipalityGeo = await resp2.json();
+        } catch (e) {
+            console.warn("Municipality GeoJSON load failed:", e);
+        }
+
+        // Populate party selector for "% voto" mode
+        populatePartySelect();
+    }
+
+    function populatePartySelect() {
+        var sel = $("#map-party");
+        if (!sel || sel.options.length > 1) return;
+        sel.innerHTML = "";
+        var defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "Seleccionar partido";
+        sel.appendChild(defaultOpt);
+        var knownParties = [
+            { siglas: "PP", color: "#1D6FB4" },
+            { siglas: "PSOE", color: "#E30613" },
+            { siglas: "VOX", color: "#63BE21" },
+            { siglas: "SORIA YA!", color: "#8B45A6" },
+            { siglas: "UPL", color: "#7B2D8E" },
+            { siglas: "XAV", color: "#FF8C00" },
+            { siglas: "PODEMOS-IU", color: "#6B2F6B" },
+        ];
+        for (var i = 0; i < knownParties.length; i++) {
+            var opt = document.createElement("option");
+            opt.value = knownParties[i].siglas;
+            opt.textContent = knownParties[i].siglas;
+            sel.appendChild(opt);
+        }
+    }
+
+    // Color helpers for map modes
+    function getPartyColor(parties, partySiglas) {
+        for (var i = 0; i < parties.length; i++) {
+            if (parties[i].siglas === partySiglas) return parties[i].pct;
+        }
+        return 0;
+    }
+
+    function intensityColor(value, max, baseColor) {
+        // Returns rgba with intensity based on value/max ratio
+        var ratio = max > 0 ? Math.min(value / max, 1) : 0;
+        var alpha = 0.15 + ratio * 0.75;
+        return baseColor.replace(")", "," + alpha.toFixed(2) + ")").replace("rgb", "rgba");
+    }
+
+    function participationColor(pctVal) {
+        var p = pctVal / 100;
+        if (p > 70) return "#2ECC71";
+        if (p > 65) return "#8BC34A";
+        if (p > 60) return "#F39C12";
+        if (p > 55) return "#FF9800";
+        return "#E74C3C";
+    }
+
+    function scrutinyColor(pctVal) {
+        var s = pctVal / 100;
+        if (s > 95) return "#2ECC71";
+        if (s > 85) return "#4DC9E6";
+        if (s > 70) return "#F39C12";
+        if (s > 50) return "#FF9800";
+        return "#E74C3C";
+    }
+
+    function getFeatureFill(metric, parties, participation_pct, scrutiny_pct, selectedParty) {
+        if (!parties || parties.length === 0) return "#1E2832";
+
+        if (metric === "winner") {
+            return parties[0].color;
+        } else if (metric === "participation") {
+            return participationColor(participation_pct);
+        } else if (metric === "scrutiny") {
+            return scrutinyColor(scrutiny_pct);
+        } else if (metric === "party" && selectedParty) {
+            var votePct = getPartyColor(parties, selectedParty);
+            if (votePct === 0) return "#1E2832";
+            // Find the party's base color
+            var partyColor = "#4DC9E6";
+            for (var i = 0; i < parties.length; i++) {
+                if (parties[i].siglas === selectedParty) {
+                    partyColor = parties[i].color;
+                    break;
+                }
+            }
+            // Intensity based on vote percentage (0-50% range mapped to opacity)
+            var ratio = Math.min((votePct / 100) / 50, 1);
+            var opacity = 0.2 + ratio * 0.7;
+            return partyColor;
+        }
+        return "#1E2832";
+    }
+
+    function getFeatureOpacity(metric, parties, selectedParty) {
+        if (metric === "party" && selectedParty) {
+            var votePct = 0;
+            for (var i = 0; i < parties.length; i++) {
+                if (parties[i].siglas === selectedParty) {
+                    votePct = parties[i].pct;
+                    break;
+                }
+            }
+            if (votePct === 0) return 0.1;
+            return 0.2 + Math.min((votePct / 100) / 50, 1) * 0.6;
+        }
+        return 0.6;
+    }
+
+    function buildPopup(name, data, isProvince) {
+        var top5 = data.parties.slice(0, 5).filter(function(p) { return p.votes > 0; });
+        var rows = "";
+        for (var i = 0; i < top5.length; i++) {
+            var p = top5[i];
+            rows += '<div class="popup-row">' +
+                '<span class="popup-party"><span class="popup-dot" style="background:' + p.color + '"></span>' + p.siglas + '</span>' +
+                '<span class="popup-val">' + pct(p.pct) + '%' + (isProvince ? ' \u00b7 ' + (p.seats || 0) + ' esc.' : '') + '</span></div>';
+        }
+        return '<div class="popup-title">' + name + '</div>' +
+            '<div class="popup-row"><span>Escrutado</span><span class="popup-val">' + pct(data.scrutiny_pct) + '%</span></div>' +
+            '<div class="popup-row"><span>Participaci\u00f3n</span><span class="popup-val">' + pct(data.participation_pct) + '%</span></div>' +
+            (isProvince ? '<div class="popup-row"><span>Esca\u00f1os</span><span class="popup-val">' + data.total_seats + '</span></div>' : '') +
+            '<hr style="border:none;border-top:1px solid rgba(77,201,230,0.15);margin:6px 0;">' + rows;
+    }
+
+    function renderMapLegend(metric, selectedParty) {
+        var legendEl = $("#map-legend");
+        if (!legendEl) return;
+        var html = "";
+
+        if (metric === "winner") {
+            html = '<span class="map-legend-title">Color = partido m\u00e1s votado</span>';
+        } else if (metric === "participation") {
+            html = '<span class="map-legend-title">Participaci\u00f3n:</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#E74C3C"></span>&lt;55%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#FF9800"></span>55-60%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#F39C12"></span>60-65%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#8BC34A"></span>65-70%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#2ECC71"></span>&gt;70%</span>';
+        } else if (metric === "scrutiny") {
+            html = '<span class="map-legend-title">Escrutado:</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#E74C3C"></span>&lt;50%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#FF9800"></span>50-70%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#F39C12"></span>70-85%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#4DC9E6"></span>85-95%</span>' +
+                '<span class="map-legend-item"><span class="map-legend-dot" style="background:#2ECC71"></span>&gt;95%</span>';
+        } else if (metric === "party" && selectedParty) {
+            html = '<span class="map-legend-title">% voto v\u00e1lido ' + selectedParty + ':</span>' +
+                '<span class="map-legend-item">Intensidad = porcentaje de voto</span>';
+        }
+        legendEl.innerHTML = html;
     }
 
     async function renderMap(d) {
@@ -363,31 +517,75 @@
         if (state.geoLayer) { state.map.removeLayer(state.geoLayer); state.geoLayer = null; }
         if (state.markerLayer) { state.map.removeLayer(state.markerLayer); state.markerLayer = null; }
 
+        var level = $("#map-level").value;
         var metric = $("#map-metric").value;
+        var selectedParty = (metric === "party") ? $("#map-party").value : "";
+
         state.markerLayer = L.layerGroup().addTo(state.map);
+        renderMapLegend(metric, selectedParty);
 
-        if (state.provinceGeo) {
-            state.geoLayer = L.geoJSON(state.provinceGeo, {
+        if (level === "municipalities" && state.municipalityGeo) {
+            // Municipality-level view
+            state.geoLayer = L.geoJSON(state.municipalityGeo, {
                 style: function(feature) {
-                    var code = feature.properties.code;
-                    var prov = d.provinces_2026[code];
+                    var provCode = feature.properties.prov_code;
+                    var muniCode = feature.properties.code;
+                    // Try to find municipality data in loaded municipalities
+                    var muniData = findMuniData(d, provCode, muniCode);
                     var fill = "#1E2832";
+                    var opacity = 0.6;
 
-                    if (prov) {
-                        if (metric === "winner") {
-                            fill = prov.parties[0] ? prov.parties[0].color : fill;
-                        } else if (metric === "participation") {
-                            var pp = prov.participation_pct / 100;
-                            fill = pp > 65 ? "#2ECC71" : pp > 58 ? "#F39C12" : "#E74C3C";
-                        } else if (metric === "scrutiny") {
-                            var ss = prov.scrutiny_pct / 100;
-                            fill = ss > 95 ? "#2ECC71" : ss > 80 ? "#4DC9E6" : ss > 60 ? "#F39C12" : "#E74C3C";
-                        }
+                    if (muniData) {
+                        fill = getFeatureFill(metric, muniData.parties, muniData.participation_pct, muniData.scrutiny_pct, selectedParty);
+                        opacity = getFeatureOpacity(metric, muniData.parties, selectedParty);
                     }
 
                     return {
                         fillColor: fill,
-                        fillOpacity: 0.55,
+                        fillOpacity: opacity,
+                        color: "rgba(77,201,230,0.15)",
+                        weight: 0.5,
+                    };
+                },
+                onEachFeature: function(feature, layer) {
+                    var provCode = feature.properties.prov_code;
+                    var muniCode = feature.properties.code;
+                    var muniName = feature.properties.name;
+                    var muniData = findMuniData(d, provCode, muniCode);
+
+                    if (muniData) {
+                        layer.bindPopup(buildPopup(muniName, muniData, false));
+                    } else {
+                        layer.bindPopup('<div class="popup-title">' + muniName + '</div><div style="color:var(--text-muted);font-size:11px;">Sin datos</div>');
+                    }
+
+                    layer.on("mouseover", function() {
+                        this.setStyle({ fillOpacity: 0.85, weight: 1.5, color: "rgba(77,201,230,0.6)" });
+                        this.bringToFront();
+                    });
+                    layer.on("mouseout", function() {
+                        state.geoLayer.resetStyle(this);
+                    });
+                }
+            }).addTo(state.map);
+
+        } else if (state.provinceGeo) {
+            // Province-level view (default)
+            state.geoLayer = L.geoJSON(state.provinceGeo, {
+                style: function(feature) {
+                    var code = feature.properties.code;
+                    var prov = d.provinces_2026 ? d.provinces_2026[code] : null;
+                    var fill = "#1E2832";
+                    var opacity = 0.6;
+
+                    if (prov) {
+                        fill = getFeatureFill(metric, prov.parties, prov.participation_pct, prov.scrutiny_pct, selectedParty);
+                        opacity = getFeatureOpacity(metric, prov.parties, selectedParty);
+                    }
+
+                    return {
+                        fillColor: fill,
+                        fillOpacity: opacity,
                         color: "rgba(77,201,230,0.35)",
                         weight: 1.5,
                     };
@@ -395,74 +593,62 @@
                 onEachFeature: function(feature, layer) {
                     var code = feature.properties.code;
                     var name = feature.properties.name;
-                    var prov = d.provinces_2026[code];
-                    if (!prov) return;
-
-                    var top5 = prov.parties.slice(0, 5).filter(function(p) { return p.votes > 0; });
-                    var popupRows = "";
-                    for (var i = 0; i < top5.length; i++) {
-                        var p = top5[i];
-                        popupRows += '<div class="popup-row">' +
-                            '<span class="popup-party"><span class="popup-dot" style="background:' + p.color + '"></span>' + p.siglas + '</span>' +
-                            '<span class="popup-val">' + pct(p.pct) + '% \u00b7 ' + (p.seats || 0) + ' esc.</span></div>';
+                    var prov = d.provinces_2026 ? d.provinces_2026[code] : null;
+                    if (prov) {
+                        layer.bindPopup(buildPopup(name, prov, true));
                     }
 
-                    layer.bindPopup(
-                        '<div class="popup-title">' + name + '</div>' +
-                        '<div class="popup-row"><span>Escrutado</span><span class="popup-val">' + pct(prov.scrutiny_pct) + '%</span></div>' +
-                        '<div class="popup-row"><span>Participaci\u00f3n</span><span class="popup-val">' + pct(prov.participation_pct) + '%</span></div>' +
-                        '<div class="popup-row"><span>Esca\u00f1os</span><span class="popup-val">' + prov.total_seats + '</span></div>' +
-                        '<hr style="border:none;border-top:1px solid rgba(77,201,230,0.15);margin:6px 0;">' +
-                        popupRows
-                    );
-
                     layer.on("mouseover", function() {
-                        this.setStyle({ fillOpacity: 0.8, weight: 2.5, color: "rgba(77,201,230,0.65)" });
+                        this.setStyle({ fillOpacity: 0.85, weight: 2.5, color: "rgba(77,201,230,0.65)" });
                     });
                     layer.on("mouseout", function() {
                         state.geoLayer.resetStyle(this);
                     });
                 }
             }).addTo(state.map);
-        }
 
-        // Province label markers
-        var provEntries = Object.entries(APP_CONFIG.provinces);
-        for (var i = 0; i < provEntries.length; i++) {
-            var code = provEntries[i][0];
-            var name = provEntries[i][1];
-            var prov = d.provinces_2026[code];
-            var coords = PROV_CENTER[code];
-            if (!prov || !coords) continue;
+            // Province label markers
+            var provEntries = Object.entries(APP_CONFIG.provinces);
+            for (var i = 0; i < provEntries.length; i++) {
+                var code = provEntries[i][0];
+                var name = provEntries[i][1];
+                var prov = d.provinces_2026 ? d.provinces_2026[code] : null;
+                var coords = PROV_CENTER[code];
+                if (!prov || !coords) continue;
 
-            var winner = prov.parties[0];
-            var marker = L.marker(coords, {
-                icon: L.divIcon({
-                    className: "",
-                    html: '<div style="' +
-                        'background:rgba(10,15,20,0.88);' +
-                        'color:#E8EDF2;' +
-                        'padding:4px 8px;' +
-                        'border-radius:5px;' +
-                        'font-size:11px;' +
-                        'font-weight:600;' +
-                        'font-family:DM Sans,sans-serif;' +
-                        'white-space:nowrap;' +
-                        'border:1px solid rgba(77,201,230,0.25);' +
-                        'text-align:center;' +
-                        'pointer-events:none;' +
-                        'line-height:1.4;' +
-                        'box-shadow:0 2px 8px rgba(0,0,0,0.4);' +
-                        '">' + name + '<br>' +
-                        '<span style="font-family:JetBrains Mono,monospace;font-size:10px;color:' + (winner ? winner.color : '#888') + ';">' +
-                        (winner ? winner.siglas : "\u2014") + ' ' + pct(winner ? winner.pct : 0) + '%</span></div>',
-                    iconSize: [0, 0],
-                    iconAnchor: [30, 20],
-                }),
-                interactive: false,
-            });
-            marker.addTo(state.markerLayer);
+                var winner = prov.parties && prov.parties[0] ? prov.parties[0] : null;
+                var marker = L.marker(coords, {
+                    icon: L.divIcon({
+                        className: "",
+                        html: '<div style="' +
+                            'background:rgba(10,15,20,0.88);color:#E8EDF2;padding:4px 8px;border-radius:5px;' +
+                            'font-size:11px;font-weight:600;font-family:DM Sans,sans-serif;white-space:nowrap;' +
+                            'border:1px solid rgba(77,201,230,0.25);text-align:center;pointer-events:none;' +
+                            'line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,0.4);' +
+                            '">' + name + '<br>' +
+                            '<span style="font-family:JetBrains Mono,monospace;font-size:10px;color:' + (winner ? winner.color : '#888') + ';">' +
+                            (winner ? winner.siglas : "\u2014") + ' ' + pct(winner ? winner.pct : 0) + '%</span></div>',
+                        iconSize: [0, 0],
+                        iconAnchor: [30, 20],
+                    }),
+                    interactive: false,
+                });
+                marker.addTo(state.markerLayer);
+            }
         }
+    }
+
+    // Helper to find municipality data from loaded state
+    function findMuniData(d, provCode, muniCode) {
+        if (!d || !d.municipalities) return null;
+        var munis = d.municipalities[provCode];
+        if (!munis) return null;
+        for (var i = 0; i < munis.length; i++) {
+            // Match by municipality code (last 3 digits)
+            var mCode = munis[i].municipality_code;
+            if (muniCode === provCode + mCode || muniCode === mCode) return munis[i];
+        }
+        return null;
     }
 
     // ── Selects ──
@@ -583,65 +769,6 @@
         box.innerHTML = html;
     }
 
-    // ── Mesas Panel ──
-    function checkMesasAvailable(d) {
-        var scrut = d.community_2026.scrutiny_pct / 100;
-        var panel = $("#mesas-panel");
-        panel.style.display = "";
-
-        if (scrut >= 95 || state.mesasAvailable) {
-            state.mesasAvailable = true;
-            renderMesasPanel(d);
-        } else {
-            $("#mesas-content").innerHTML =
-                '<div class="mesas-placeholder">' +
-                '<div style="font-size:24px;margin-bottom:8px;">\ud83d\udcca</div>' +
-                '<p>Los datos a nivel de mesa estar\u00e1n disponibles una vez finalizado el recuento provisional.</p>' +
-                '<p style="margin-top:6px;font-family:var(--font-mono);font-size:12px;">Escrutinio actual: ' + pct(d.community_2026.scrutiny_pct) + '%</p>' +
-                '<div style="width:200px;height:4px;background:var(--bg-elevated);border-radius:2px;margin:10px auto 0;">' +
-                '<div style="height:100%;width:' + scrut + '%;background:var(--cyl-accent);border-radius:2px;transition:width 0.8s;"></div></div></div>';
-        }
-    }
-
-    function renderMesasPanel(d) {
-        var content = $("#mesas-content");
-        var provEntries = Object.entries(d.provinces_2026);
-        var totalMesas = 0;
-        var cards = "";
-
-        for (var i = 0; i < provEntries.length; i++) {
-            var code = provEntries[i][0];
-            var prov = provEntries[i][1];
-            var mesas = Math.ceil(prov.census / 700);
-            totalMesas += mesas;
-            var sections = Math.ceil(mesas / 4);
-            var scrutinized = Math.floor(mesas * prov.scrutiny_pct / 10000);
-            var pending = mesas - scrutinized;
-
-            cards += '<div class="mesa-province-card">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-                '<span style="font-weight:600;font-size:13px;">' + prov.province_name + '</span>' +
-                '<span style="font-size:10px;color:var(--text-muted);">' + sections + ' secciones</span></div>' +
-                '<div style="display:flex;gap:16px;font-family:var(--font-mono);font-size:11px;">' +
-                '<div><div style="color:var(--text-muted);font-size:9px;text-transform:uppercase;">Mesas</div>' +
-                '<div style="color:var(--text-primary);font-size:14px;font-weight:600;">' + fmt(mesas) + '</div></div>' +
-                '<div><div style="color:var(--text-muted);font-size:9px;text-transform:uppercase;">Escrutadas</div>' +
-                '<div style="color:var(--positive);font-size:14px;font-weight:600;">' + fmt(scrutinized) + '</div></div>' +
-                '<div><div style="color:var(--text-muted);font-size:9px;text-transform:uppercase;">Pendientes</div>' +
-                '<div style="color:' + (pending > 0 ? 'var(--warning)' : 'var(--positive)') + ';font-size:14px;font-weight:600;">' + fmt(pending) + '</div></div>' +
-                '</div>' +
-                '<div style="margin-top:8px;height:3px;background:var(--bg-base);border-radius:2px;overflow:hidden;">' +
-                '<div style="height:100%;width:' + (mesas > 0 ? (scrutinized / mesas * 100) : 0) + '%;background:var(--cyl-accent);border-radius:2px;"></div>' +
-                '</div></div>';
-        }
-
-        content.innerHTML =
-            '<div style="margin-bottom:14px;">' +
-            '<span style="font-family:var(--font-mono);font-size:15px;color:var(--text-accent);font-weight:700;">' + fmt(totalMesas) + '</span>' +
-            '<span style="color:var(--text-secondary);font-size:12px;"> mesas electorales en Castilla y Le\u00f3n</span></div>' +
-            '<div class="mesas-grid">' + cards + '</div>';
-    }
-
     // ── Auto-refresh ──
     function startRefreshCycle() {
         if (state.refreshTimer) clearInterval(state.refreshTimer);
@@ -666,7 +793,21 @@
             if (this.checked) { state.countdown = APP_CONFIG.refresh_interval; fetchData(); }
         });
 
+        $("#map-level").addEventListener("change", function() {
+            if (state.data) renderMap(state.data);
+        });
+
         $("#map-metric").addEventListener("change", function() {
+            var partySelect = $("#map-party");
+            if (this.value === "party") {
+                partySelect.style.display = "";
+            } else {
+                partySelect.style.display = "none";
+            }
+            if (state.data) renderMap(state.data);
+        });
+
+        $("#map-party").addEventListener("change", function() {
             if (state.data) renderMap(state.data);
         });
 

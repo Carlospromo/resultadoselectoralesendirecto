@@ -51,13 +51,21 @@ def api_data(request):
     historico_rows = api_client.get_historico_2022()
     result_2022 = data_transform.transform_escrutinio(historico_rows, is_2022=True)
 
-    # Fetch 2022 municipality data for province comparison
+    # Fetch municipality data for all provinces (2026 and 2022)
+    municipalities_2026 = {}
     municipalities_2022 = {}
     for prov_code in config.PROVINCES:
-        muni_rows = api_client.get_historico_municipios_2022(prov_code)
-        if muni_rows:
+        # 2026 current
+        muni_rows_26 = api_client.get_escrutinio_municipios(prov_code, envio)
+        if muni_rows_26:
+            municipalities_2026[prov_code] = data_transform.transform_municipios(
+                muni_rows_26, prov_code
+            )
+        # 2022 historical
+        muni_rows_22 = api_client.get_historico_municipios_2022(prov_code)
+        if muni_rows_22:
             municipalities_2022[prov_code] = data_transform.transform_municipios(
-                muni_rows, prov_code
+                muni_rows_22, prov_code
             )
 
     if result_2026 is None:
@@ -81,6 +89,7 @@ def api_data(request):
         ),
         "provinces_2026": result_2026["provinces"],
         "provinces_2022": result_2022["provinces"] if result_2022 else {},
+        "municipalities": municipalities_2026,
         "municipalities_2022": municipalities_2022,
         "last_seat": last_seat,
         "parties": PARTIES,

@@ -88,19 +88,19 @@
         const d = state.data;
         if (!d) return;
 
-        renderKPIs(d.community_2026);
+        renderKPIs(d.community_2026, d.community_2022);
         renderMeta(d);
         renderResultsTable(d.community_2026);
         renderHemicycle(d.community_2026);
         renderPacts(d.community_2026);
         renderLastSeat(d.last_seat);
-        renderComparison(d.community_2026, d.community_2022);
+        renderComparison(d);
         renderMap(d);
         populateSelects();
     }
 
     // ── KPIs ──
-    function renderKPIs(c) {
+    function renderKPIs(c, c22) {
         animateValue($("#v-escrutado"), c.scrutiny_pct / 100);
         animateValue($("#v-participacion"), c.participation_pct / 100);
         $("#v-censo").textContent = fmt(c.census);
@@ -110,6 +110,36 @@
 
         $("#bar-escrutado").style.width = (c.scrutiny_pct / 100) + "%";
         $("#bar-participacion").style.width = (c.participation_pct / 100) + "%";
+
+        // 2022 comparison badges
+        if (c22 && c22.parties && c22.parties.length > 0) {
+            setKpiDelta("kpi-participacion", c.participation_pct, c22.participation_pct);
+            setKpiDelta("kpi-abstencion", c.abstention_pct, c22.abstention_pct);
+            setKpiDelta("kpi-nulos", c.nulos_pct, c22.nulos_pct);
+            setKpiDelta("kpi-blancos", c.blancos_pct, c22.blancos_pct);
+            var censoDelta = $("#kpi-censo .kpi-delta");
+            if (!censoDelta) {
+                censoDelta = document.createElement("div");
+                censoDelta.className = "kpi-delta";
+                $("#kpi-censo").appendChild(censoDelta);
+            }
+            var censoVar = c.census - c22.census;
+            censoDelta.className = "kpi-delta " + (censoVar > 0 ? "kpi-delta-pos" : censoVar < 0 ? "kpi-delta-neg" : "");
+            censoDelta.textContent = "2022: " + fmt(c22.census) + " (" + signF(censoVar) + fmt(censoVar) + ")";
+        }
+    }
+
+    function setKpiDelta(kpiId, current, prev) {
+        var el = $("#" + kpiId + " .kpi-delta");
+        if (!el) {
+            el = document.createElement("div");
+            el.className = "kpi-delta";
+            $("#" + kpiId).appendChild(el);
+        }
+        var diff = ((current - prev) / 100).toFixed(2);
+        var cls = diff > 0 ? "kpi-delta-pos" : diff < 0 ? "kpi-delta-neg" : "";
+        el.className = "kpi-delta " + cls;
+        el.textContent = "2022: " + pct(prev) + "% (" + signF(parseFloat(diff)) + diff + " pp)";
     }
 
     function renderMeta(d) {
@@ -297,10 +327,37 @@
     }
 
     // ── Comparison ──
-    function renderComparison(c26, c22) {
+    function renderComparison(d) {
+        var level = $("#comparison-level") ? $("#comparison-level").value : "community";
+        var provCode = $("#comparison-province") ? $("#comparison-province").value : "";
+
+        if (level === "province" && provCode) {
+            renderComparisonProvince(d, provCode);
+        } else if (level === "municipality" && provCode) {
+            renderComparisonMunicipalities(d, provCode);
+        } else {
+            renderComparisonCommunity(d);
+        }
+    }
+
+    function clsVar(v) { return v > 0 ? "var-positive" : v < 0 ? "var-negative" : "var-neutral"; }
+
+    function renderComparisonCommunity(d) {
+        var c26 = d.community_2026;
+        var c22 = d.community_2022;
         var tbody = $("#comparison-tbody");
         var m22 = {};
-        for (var i = 0; i < c22.parties.length; i++) m22[c22.parties[i].siglas] = c22.parties[i];
+        if (c22 && c22.parties) {
+            for (var i = 0; i < c22.parties.length; i++) m22[c22.parties[i].siglas] = c22.parties[i];
+        }
+
+        // Update header for community view
+        var thead = tbody.parentElement.querySelector("thead");
+        thead.innerHTML = '<tr>' +
+            '<th style="text-align:left">Candidatura</th>' +
+            '<th>2022 %</th><th>2026 %</th><th>Var. (pp)</th>' +
+            '<th>2022 Votos</th><th>2026 Votos</th><th>Var. Votos</th>' +
+            '<th>2022 Esc.</th><th>2026 Esc.</th><th>Var.</th></tr>';
 
         var html = "";
         for (var i = 0; i < c26.parties.length; i++) {
@@ -311,19 +368,131 @@
             var vV = p.votes - old.votes;
             var vS = p.seats - (old.seats || 0);
 
-            function cls(v) { return v > 0 ? "var-positive" : v < 0 ? "var-negative" : "var-neutral"; }
+            html += '<tr>' +
+                '<td><div class="party-cell"><span class="party-dot" style="background:' + p.color + '"></span>' + p.siglas + '</div></td>' +
+                '<td>' + pct(old.pct) + '%</td>' +
+                '<td>' + pct(p.pct) + '%</td>' +
+                '<td class="' + clsVar(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +
+                '<td>' + fmt(old.votes) + '</td>' +
+                '<td>' + fmt(p.votes) + '</td>' +
+                '<td class="' + clsVar(vV) + '">' + signF(vV) + fmt(vV) + '</td>' +
+                '<td>' + (old.seats || 0) + '</td>' +
+                '<td>' + p.seats + '</td>' +
+                '<td class="' + clsVar(vS) + '">' + signF(vS) + vS + '</td>' +
+                '</tr>';
+        }
+        tbody.innerHTML = html;
+    }
+
+    function renderComparisonProvince(d, provCode) {
+        var p26 = d.provinces_2026 ? d.provinces_2026[provCode] : null;
+        var p22 = d.provinces_2022 ? d.provinces_2022[provCode] : null;
+        var tbody = $("#comparison-tbody");
+
+        // Update header for province view
+        var thead = tbody.parentElement.querySelector("thead");
+        thead.innerHTML = '<tr>' +
+            '<th style="text-align:left">Candidatura</th>' +
+            '<th>2022 %</th><th>2026 %</th><th>Var. (pp)</th>' +
+            '<th>2022 Votos</th><th>2026 Votos</th><th>Var. Votos</th>' +
+            '<th>2022 Esc.</th><th>2026 Esc.</th><th>Var.</th></tr>';
+
+        if (!p26) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:20px;">Sin datos de 2026</td></tr>';
+            return;
+        }
+
+        var m22 = {};
+        if (p22 && p22.parties) {
+            for (var i = 0; i < p22.parties.length; i++) m22[p22.parties[i].siglas] = p22.parties[i];
+        }
+
+        var html = "";
+        for (var i = 0; i < p26.parties.length; i++) {
+            var p = p26.parties[i];
+            if (p.votes === 0 && !(p.siglas in m22)) continue;
+            var old = m22[p.siglas] || { pct: 0, votes: 0, seats: 0 };
+            var vPP = ((p.pct - old.pct) / 100).toFixed(2);
+            var vV = p.votes - old.votes;
+            var vS = p.seats - (old.seats || 0);
 
             html += '<tr>' +
                 '<td><div class="party-cell"><span class="party-dot" style="background:' + p.color + '"></span>' + p.siglas + '</div></td>' +
                 '<td>' + pct(old.pct) + '%</td>' +
                 '<td>' + pct(p.pct) + '%</td>' +
-                '<td class="' + cls(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +
+                '<td class="' + clsVar(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +
                 '<td>' + fmt(old.votes) + '</td>' +
                 '<td>' + fmt(p.votes) + '</td>' +
-                '<td class="' + cls(vV) + '">' + signF(vV) + fmt(vV) + '</td>' +
+                '<td class="' + clsVar(vV) + '">' + signF(vV) + fmt(vV) + '</td>' +
                 '<td>' + (old.seats || 0) + '</td>' +
                 '<td>' + p.seats + '</td>' +
-                '<td class="' + cls(vS) + '">' + signF(vS) + vS + '</td>' +
+                '<td class="' + clsVar(vS) + '">' + signF(vS) + vS + '</td>' +
+                '</tr>';
+        }
+
+        // Add participation/census comparison row
+        var partDiff = p22 ? ((p26.participation_pct - p22.participation_pct) / 100).toFixed(2) : "\u2014";
+        html += '<tr style="border-top:2px solid var(--border-medium);">' +
+            '<td><strong>Participaci\u00f3n</strong></td>' +
+            '<td>' + (p22 ? pct(p22.participation_pct) + '%' : '\u2014') + '</td>' +
+            '<td>' + pct(p26.participation_pct) + '%</td>' +
+            '<td class="' + (p22 ? clsVar(parseFloat(partDiff)) : '') + '">' + (p22 ? signF(parseFloat(partDiff)) + partDiff : '\u2014') + '</td>' +
+            '<td colspan="6"></td></tr>';
+
+        tbody.innerHTML = html;
+    }
+
+    function renderComparisonMunicipalities(d, provCode) {
+        var tbody = $("#comparison-tbody");
+
+        // Update header for municipality view
+        var thead = tbody.parentElement.querySelector("thead");
+        thead.innerHTML = '<tr>' +
+            '<th style="text-align:left">Municipio</th>' +
+            '<th>Censo</th><th>Part. 2026</th><th>Part. 2022</th><th>Var. pp</th>' +
+            '<th>Ganador 2026</th><th>% 2026</th><th>Ganador 2022</th><th>% 2022</th>' +
+            '</tr>';
+
+        // Get current 2026 municipality data
+        var munis26 = [];
+        if (d.municipalities && d.municipalities[provCode]) {
+            munis26 = d.municipalities[provCode];
+        }
+        // Get 2022 municipality data
+        var munis22map = {};
+        if (d.municipalities_2022 && d.municipalities_2022[provCode]) {
+            var m22list = d.municipalities_2022[provCode];
+            for (var i = 0; i < m22list.length; i++) {
+                munis22map[m22list[i].municipality_code] = m22list[i];
+            }
+        }
+
+        if (!munis26.length) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px;">Datos municipales no disponibles. Selecciona una provincia.</td></tr>';
+            return;
+        }
+
+        // Sort by census descending
+        var sorted = munis26.slice().sort(function(a, b) { return b.census - a.census; });
+
+        var html = "";
+        for (var i = 0; i < sorted.length; i++) {
+            var m = sorted[i];
+            var m22 = munis22map[m.municipality_code];
+            var partDiff = m22 ? ((m.participation_pct - m22.participation_pct) / 100).toFixed(1) : null;
+            var winner26 = m.parties && m.parties[0] ? m.parties[0] : null;
+            var winner22 = m22 && m22.parties && m22.parties[0] ? m22.parties[0] : null;
+
+            html += '<tr>' +
+                '<td style="text-align:left;font-family:var(--font-main);font-weight:500;color:var(--text-primary);">' + m.municipality_name + '</td>' +
+                '<td>' + fmt(m.census) + '</td>' +
+                '<td>' + pct(m.participation_pct) + '%</td>' +
+                '<td>' + (m22 ? pct(m22.participation_pct) + '%' : '\u2014') + '</td>' +
+                '<td class="' + (partDiff ? clsVar(parseFloat(partDiff)) : '') + '">' + (partDiff ? signF(parseFloat(partDiff)) + partDiff : '\u2014') + '</td>' +
+                '<td>' + (winner26 ? '<span class="party-dot" style="background:' + winner26.color + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;"></span>' + winner26.siglas : '\u2014') + '</td>' +
+                '<td>' + (winner26 ? pct(winner26.pct) + '%' : '\u2014') + '</td>' +
+                '<td>' + (winner22 ? '<span class="party-dot" style="background:' + winner22.color + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;"></span>' + winner22.siglas : '\u2014') + '</td>' +
+                '<td>' + (winner22 ? pct(winner22.pct) + '%' : '\u2014') + '</td>' +
                 '</tr>';
         }
         tbody.innerHTML = html;
@@ -342,12 +511,20 @@
             attributionControl: true,
         });
 
-        L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/{z}/{x}/{y}?access_token=" + APP_CONFIG.mapbox_token, {
-            maxZoom: 18,
-            tileSize: 512,
-            zoomOffset: -1,
-            attribution: '\u00a9 <a href="https://www.mapbox.com/">Mapbox</a> \u00a9 <a href="https://www.openstreetmap.org/">OSM</a>'
-        }).addTo(state.map);
+        // Mapbox dark style tiles
+        var mbToken = APP_CONFIG.mapbox_token || "";
+        if (mbToken && mbToken.indexOf("placeholder") === -1) {
+            L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=" + mbToken, {
+                maxZoom: 18,
+                attribution: '\u00a9 <a href="https://www.mapbox.com/">Mapbox</a> \u00a9 <a href="https://www.openstreetmap.org/">OSM</a>'
+            }).addTo(state.map);
+        } else {
+            // Fallback to CARTO dark if no valid Mapbox token
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+                maxZoom: 18,
+                attribution: '\u00a9 CARTO \u00a9 OSM'
+            }).addTo(state.map);
+        }
 
         try {
             var resp = await fetch(GEOJSON_PROVINCES_URL);
@@ -522,24 +699,35 @@
         var level = $("#map-level").value;
         var metric = $("#map-metric").value;
         var selectedParty = (metric === "party") ? $("#map-party").value : "";
+        var filterProv = $("#map-province") ? $("#map-province").value : "";
 
         state.markerLayer = L.layerGroup().addTo(state.map);
         renderMapLegend(metric, selectedParty);
 
         if (level === "municipalities" && state.municipalityGeo) {
+            // Filter municipalities by province if selected
+            var muniData = state.municipalityGeo;
+            if (filterProv) {
+                muniData = {
+                    type: "FeatureCollection",
+                    features: state.municipalityGeo.features.filter(function(f) {
+                        return f.properties.prov_code === filterProv;
+                    })
+                };
+            }
+
             // Municipality-level view
-            state.geoLayer = L.geoJSON(state.municipalityGeo, {
+            state.geoLayer = L.geoJSON(muniData, {
                 style: function(feature) {
                     var provCode = feature.properties.prov_code;
                     var muniCode = feature.properties.code;
-                    // Try to find municipality data in loaded municipalities
-                    var muniData = findMuniData(d, provCode, muniCode);
+                    var md = findMuniData(d, provCode, muniCode);
                     var fill = "#1E2832";
                     var opacity = 0.6;
 
-                    if (muniData) {
-                        fill = getFeatureFill(metric, muniData.parties, muniData.participation_pct, muniData.scrutiny_pct, selectedParty);
-                        opacity = getFeatureOpacity(metric, muniData.parties, selectedParty);
+                    if (md) {
+                        fill = getFeatureFill(metric, md.parties, md.participation_pct, md.scrutiny_pct, selectedParty);
+                        opacity = getFeatureOpacity(metric, md.parties, selectedParty);
                     }
 
                     return {
@@ -553,10 +741,10 @@
                     var provCode = feature.properties.prov_code;
                     var muniCode = feature.properties.code;
                     var muniName = feature.properties.name;
-                    var muniData = findMuniData(d, provCode, muniCode);
+                    var md = findMuniData(d, provCode, muniCode);
 
-                    if (muniData) {
-                        layer.bindPopup(buildPopup(muniName, muniData, false));
+                    if (md) {
+                        layer.bindPopup(buildPopup(muniName, md, false));
                     } else {
                         layer.bindPopup('<div class="popup-title">' + muniName + '</div><div style="color:var(--text-muted);font-size:11px;">Sin datos</div>');
                     }
@@ -571,9 +759,25 @@
                 }
             }).addTo(state.map);
 
+            // Fit bounds to filtered area
+            if (filterProv && state.geoLayer.getBounds().isValid()) {
+                state.map.fitBounds(state.geoLayer.getBounds(), { padding: [20, 20] });
+            }
+
         } else if (state.provinceGeo) {
+            // Filter provinces if selected
+            var provData = state.provinceGeo;
+            if (filterProv) {
+                provData = {
+                    type: "FeatureCollection",
+                    features: state.provinceGeo.features.filter(function(f) {
+                        return f.properties.code === filterProv;
+                    })
+                };
+            }
+
             // Province-level view (default)
-            state.geoLayer = L.geoJSON(state.provinceGeo, {
+            state.geoLayer = L.geoJSON(provData, {
                 style: function(feature) {
                     var code = feature.properties.code;
                     var prov = d.provinces_2026 ? d.provinces_2026[code] : null;
@@ -609,10 +813,18 @@
                 }
             }).addTo(state.map);
 
+            // Fit bounds to filtered area
+            if (filterProv && state.geoLayer.getBounds().isValid()) {
+                state.map.fitBounds(state.geoLayer.getBounds(), { padding: [20, 20] });
+            } else if (!filterProv) {
+                state.map.setView([41.65, -4.72], 7);
+            }
+
             // Province label markers
             var provEntries = Object.entries(APP_CONFIG.provinces);
             for (var i = 0; i < provEntries.length; i++) {
                 var code = provEntries[i][0];
+                if (filterProv && code !== filterProv) continue;
                 var name = provEntries[i][1];
                 var prov = d.provinces_2026 ? d.provinces_2026[code] : null;
                 var coords = PROV_CENTER[code];
@@ -645,10 +857,11 @@
         if (!d || !d.municipalities) return null;
         var munis = d.municipalities[provCode];
         if (!munis) return null;
+        // GeoJSON has 5-digit codes (e.g. "49069"), API has 3-digit (e.g. "069")
+        var shortCode = muniCode.length === 5 ? muniCode.substring(2) : muniCode;
         for (var i = 0; i < munis.length; i++) {
-            // Match by municipality code (last 3 digits)
             var mCode = munis[i].municipality_code;
-            if (muniCode === provCode + mCode || muniCode === mCode) return munis[i];
+            if (muniCode === mCode || shortCode === mCode || muniCode === provCode + mCode) return munis[i];
         }
         return null;
     }
@@ -659,17 +872,21 @@
         if (selectsPopulated) return;
         selectsPopulated = true;
 
-        var provSel = $("#province-select");
-        var muniSel = $("#muni-province");
+        var selectors = [
+            $("#province-select"),
+            $("#muni-province"),
+            $("#map-province"),
+            $("#comparison-province"),
+        ];
         var entries = Object.entries(APP_CONFIG.provinces);
         for (var i = 0; i < entries.length; i++) {
             var code = entries[i][0], name = entries[i][1];
-            var opt1 = document.createElement("option");
-            opt1.value = code; opt1.textContent = name;
-            provSel.appendChild(opt1);
-            var opt2 = document.createElement("option");
-            opt2.value = code; opt2.textContent = name;
-            muniSel.appendChild(opt2);
+            for (var j = 0; j < selectors.length; j++) {
+                if (!selectors[j]) continue;
+                var opt = document.createElement("option");
+                opt.value = code; opt.textContent = name;
+                selectors[j].appendChild(opt);
+            }
         }
     }
 
@@ -834,8 +1051,27 @@
             if (state.data) renderMap(state.data);
         });
 
+        $("#map-province").addEventListener("change", function() {
+            if (state.data) renderMap(state.data);
+        });
+
         $("#province-select").addEventListener("change", function() {
             renderProvinceDetail(this.value);
+        });
+
+        // Comparison controls
+        $("#comparison-level").addEventListener("change", function() {
+            var provSel = $("#comparison-province");
+            if (this.value === "community") {
+                provSel.style.display = "none";
+            } else {
+                provSel.style.display = "";
+            }
+            if (state.data) renderComparison(state.data);
+        });
+
+        $("#comparison-province").addEventListener("change", function() {
+            if (state.data) renderComparison(state.data);
         });
 
         $("#muni-province").addEventListener("change", function() {

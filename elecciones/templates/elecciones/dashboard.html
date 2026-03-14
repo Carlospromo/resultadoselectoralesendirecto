@@ -128,6 +128,9 @@
                         <option value="provinces">Provincias</option>
                         <option value="municipalities">Municipios</option>
                     </select>
+                    <select id="map-province">
+                        <option value="">Toda CyL</option>
+                    </select>
                     <select id="map-metric">
                         <option value="winner">Partido ganador</option>
                         <option value="participation">Participaci&oacute;n</option>
@@ -168,6 +171,16 @@
         <section class="panel panel-comparison">
             <div class="panel-header">
                 <h2>Comparativa 2022 vs 2026</h2>
+                <div class="comparison-controls">
+                    <select id="comparison-level">
+                        <option value="community">Comunidad aut&oacute;noma</option>
+                        <option value="province">Por provincia</option>
+                        <option value="municipality">Por municipios</option>
+                    </select>
+                    <select id="comparison-province" style="display:none;">
+                        <option value="">Seleccionar provincia</option>
+                    </select>
+                </div>
             </div>
             <div class="comparison-table-wrap">
                 <table id="comparison-table">

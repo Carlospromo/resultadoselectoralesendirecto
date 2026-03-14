@@ -124,14 +124,22 @@
             <div class="panel-header">
                 <h2>Mapa interactivo</h2>
                 <div class="map-controls">
+                    <select id="map-level">
+                        <option value="provinces">Provincias</option>
+                        <option value="municipalities">Municipios</option>
+                    </select>
                     <select id="map-metric">
                         <option value="winner">Partido ganador</option>
                         <option value="participation">Participaci&oacute;n</option>
                         <option value="scrutiny">% Escrutado</option>
+                        <option value="party">% Voto por partido</option>
+                    </select>
+                    <select id="map-party" style="display:none;">
                     </select>
                 </div>
             </div>
             <div id="map" class="map-container"></div>
+            <div id="map-legend" class="map-legend"></div>
         </section>
 
         <!-- LAST SEAT TRACKER -->
@@ -193,15 +201,6 @@
             <div id="province-detail" class="province-detail"></div>
         </section>
 
-        <!-- MESA ANALYSIS -->
-        <section class="panel panel-mesas" id="mesas-panel" style="display:none;">
-            <div class="panel-header">
-                <h2>An&aacute;lisis por mesas / secciones censales</h2>
-            </div>
-            <div id="mesas-content" class="mesas-content">
-                <p class="mesas-placeholder">Los datos a nivel de mesa estar&aacute;n disponibles una vez finalizado el recuento provisional.</p>
-            </div>
-        </section>
     </main>
 
     <!-- FOOTER -->
@@ -217,7 +216,8 @@
     <script>
         const APP_CONFIG = {{ config_json|safe }};
         const API_BASE = "/elecciones/castilla-y-leon-2026";
-        const GEOJSON_URL = "{% static 'elecciones/data/provinces.geojson' %}";
+        const GEOJSON_PROVINCES_URL = "{% static 'elecciones/data/provinces.geojson' %}";
+        const GEOJSON_MUNICIPALITIES_URL = "{% static 'elecciones/data/municipalities.geojson' %}";
     </script>
     <script src="{% static 'elecciones/js/app.js' %}"></script>
 </body>

@@ -195,6 +195,8 @@
             }
         }
 
+        // Build entries with values for sorting
+        var entries = [];
         for (var i = 0; i < allParties.length; i++) {
             var p = allParties[i];
             var siglas = p.siglas;
@@ -215,11 +217,23 @@
 
             if (v26 === 0 && v22 === 0) continue;
 
-            labels.push(siglas);
-            data26.push(v26);
-            data22.push(v22);
-            colors26.push(p.color);
-            colors22.push(p.color + "88"); // semi-transparent for 2022
+            entries.push({ siglas: siglas, v26: v26, v22: v22, color: p.color });
+        }
+
+        // Sort descending by 2026 value
+        entries.sort(function(a, b) { return b.v26 - a.v26; });
+
+        // For pct and votes, show only top 10
+        if (metric === "pct" || metric === "votes") {
+            entries = entries.slice(0, 10);
+        }
+
+        for (var i = 0; i < entries.length; i++) {
+            labels.push(entries[i].siglas);
+            data26.push(entries[i].v26);
+            data22.push(entries[i].v22);
+            colors26.push(entries[i].color);
+            colors22.push(entries[i].color + "88");
         }
 
         return { labels: labels, data26: data26, data22: data22, colors26: colors26, colors22: colors22 };

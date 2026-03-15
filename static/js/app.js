@@ -610,6 +610,8 @@
             { siglas: "UPL", color: "#7B2D8E" },
             { siglas: "XAV", color: "#FF8C00" },
             { siglas: "PODEMOS-IU", color: "#6B2F6B" },
+            { siglas: "PODEMOS - AV", color: "#6B2F6B" },
+            { siglas: "IU-MS-VQ", color: "#C02020" },
         ];
         for (var i = 0; i < knownParties.length; i++) {
             var opt = document.createElement("option");
@@ -928,6 +930,7 @@
             $("#results-province"),
         ];
         var entries = Object.entries(APP_CONFIG.provinces);
+        entries.sort(function(a, b) { return a[1].localeCompare(b[1], "es"); });
         for (var i = 0; i < entries.length; i++) {
             var code = entries[i][0], name = entries[i][1];
             for (var j = 0; j < selectors.length; j++) {
@@ -1002,9 +1005,20 @@
         html += provKpi("Votos en blanco", pct(p.blancos_pct), "%", p22 ? p22.blancos_pct : null);
         html += '</div>';
 
-        // Party vote cards: PP, PSOE, VOX
-        var partyCards = ["PP", "PSOE", "VOX"];
-        var partyColors = {"PP": "#1D6FB4", "PSOE": "#E30613", "VOX": "#63BE21"};
+        // Party vote cards per province
+        var extraCards = {
+            "24": ["UPL"],
+            "42": ["SORIA YA!"],
+            "05": ["XAV"],
+            "47": ["PODEMOS - AV", "IU-MS-VQ"],
+            "37": ["PODEMOS - AV", "IU-MS-VQ"]
+        };
+        var partyCards = ["PP", "PSOE", "VOX"].concat(extraCards[code] || []);
+        var partyColors = {
+            "PP": "#1D6FB4", "PSOE": "#E30613", "VOX": "#63BE21",
+            "UPL": "#7B2D8E", "SORIA YA!": "#8B45A6", "XAV": "#FF8C00",
+            "PODEMOS - AV": "#6B2F6B", "IU-MS-VQ": "#C02020"
+        };
         html += '<div class="province-party-cards">';
         for (var pi = 0; pi < partyCards.length; pi++) {
             var siglas = partyCards[pi];

@@ -77,6 +77,20 @@ PARTIES = [
         "color": "#00A859",
         "group": "PACMA",
     },
+    {
+        "code": "0011",
+        "siglas": "PODEMOS - AV",
+        "nombre": "PODEMOS - ALIANZA VERDE",
+        "color": "#6B2F6B",
+        "group": "POD-AV",
+    },
+    {
+        "code": "0012",
+        "siglas": "IU-MS-VQ",
+        "nombre": "IZQUIERDA UNIDA - MÁS PAÍS - VERDES EQUO",
+        "color": "#C02020",
+        "group": "IU-MS",
+    },
 ]
 
 # Base vote share by province (approximate realistic distributions)

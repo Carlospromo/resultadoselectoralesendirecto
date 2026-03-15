@@ -114,6 +114,10 @@ def _parse_escrutinio_totales(raw):
         votantes = fields[10].strip()
         blancos = fields[14].strip()
         nulos = fields[16].strip()
+        diputados = fields[18].strip() if len(fields) > 18 else "0"
+        cod_ultima = fields[19].strip() if len(fields) > 19 else ""
+        cod_proxima = fields[20].strip() if len(fields) > 20 else ""
+        votos_faltantes = fields[21].strip() if len(fields) > 21 else "0"
 
         pct_escrutado_dec = _fwpct(pct_escrutado)
 
@@ -142,6 +146,10 @@ def _parse_escrutinio_totales(raw):
                 "VOTANTES": votantes,
                 "VOTOS_BLANCOS": blancos,
                 "VOTOS_NULOS": nulos,
+                "DIPUTADOS": diputados,
+                "COD_ULTIMA_CANDIDATURA": cod_ultima,
+                "COD_PROXIMA_CANDIDATURA": cod_proxima,
+                "VOTOS_FALTANTES": votos_faltantes,
                 "CODIGO_CANDIDATURA": cod_cand,
                 "SIGLAS": siglas,
                 "VOTOS": votos,

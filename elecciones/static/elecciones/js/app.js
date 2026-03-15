@@ -16,7 +16,6 @@
         markerLayer: null,
         provinceGeo: null,
         municipalityGeo: null,
-        currentMunicipalities: null,
     };
 
     // Province centroids
@@ -911,7 +910,6 @@
 
         var selectors = [
             $("#province-select"),
-            $("#muni-province"),
             $("#map-province"),
             $("#comparison-province"),
         ];
@@ -1001,51 +999,6 @@
         wrap.innerHTML = html;
     }
 
-    // ── Municipality Search ──
-    async function loadMunicipalities(provCode) {
-        if (!provCode) {
-            $("#muni-results").innerHTML = "";
-            $("#muni-search").disabled = true;
-            return;
-        }
-        try {
-            var resp = await fetch(API_BASE + "/api/municipalities/" + provCode);
-            var json = await resp.json();
-            state.currentMunicipalities = json.municipalities || [];
-            $("#muni-search").disabled = false;
-            renderMunicipalities(state.currentMunicipalities, "");
-        } catch (e) { console.error(e); }
-    }
-
-    function renderMunicipalities(munis, filter) {
-        var box = $("#muni-results");
-        var filtered = filter
-            ? munis.filter(function(m) { return m.municipality_name.toLowerCase().indexOf(filter.toLowerCase()) >= 0; })
-            : munis;
-
-        if (!filtered.length) {
-            box.innerHTML = '<p style="color:var(--text-muted);padding:14px;text-align:center;">Sin resultados</p>';
-            return;
-        }
-
-        var html = "";
-        for (var i = 0; i < filtered.length; i++) {
-            var m = filtered[i];
-            var top3 = m.parties.slice(0, 3).filter(function(p) { return p.votes > 0; });
-            var miniBar = "";
-            for (var j = 0; j < top3.length; j++) {
-                miniBar += '<span style="font-size:10px;font-family:var(--font-mono);color:' + top3[j].color + ';">' + top3[j].siglas + ' ' + pct(top3[j].pct) + '%</span> ';
-            }
-            html += '<div class="muni-card">' +
-                '<div><div class="muni-name">' + m.municipality_name + '</div>' +
-                '<span style="font-size:10px;color:var(--text-muted);">Censo: ' + fmt(m.census) + ' \u00b7 Part: ' + pct(m.participation_pct) + '%</span>' +
-                '<div style="display:flex;gap:8px;margin-top:3px;">' + miniBar + '</div></div>' +
-                '<div class="muni-winner"><span class="muni-winner-dot" style="background:' + m.winner_color + '"></span>' + m.winner + '</div>' +
-                '</div>';
-        }
-        box.innerHTML = html;
-    }
-
     // ── Auto-refresh ──
     function startRefreshCycle() {
         if (state.refreshTimer) clearInterval(state.refreshTimer);
@@ -1109,17 +1062,6 @@
 
         $("#comparison-province").addEventListener("change", function() {
             if (state.data) renderComparison(state.data);
-        });
-
-        $("#muni-province").addEventListener("change", function() {
-            loadMunicipalities(this.value);
-            $("#muni-search").value = "";
-        });
-
-        $("#muni-search").addEventListener("input", function() {
-            if (state.currentMunicipalities) {
-                renderMunicipalities(state.currentMunicipalities, this.value);
-            }
         });
     }
 

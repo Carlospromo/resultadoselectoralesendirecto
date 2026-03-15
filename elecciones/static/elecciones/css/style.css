@@ -822,6 +822,7 @@ footer {
     font-size: 12px !important;
     font-family: var(--font-main) !important;
     margin: 10px 14px !important;
+    min-width: 220px;
 }
 
 .popup-title {
@@ -829,11 +830,15 @@ footer {
     font-size: 13px;
     margin-bottom: 6px;
     color: var(--text-primary);
+    border-bottom: 1px solid rgba(77,201,230,0.15);
+    padding-bottom: 5px;
 }
 
 .popup-row {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     padding: 2px 0;
     font-size: 11px;
 }
@@ -842,6 +847,7 @@ footer {
     display: flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
 }
 
 .popup-dot {
@@ -849,11 +855,14 @@ footer {
     height: 6px;
     border-radius: 1px;
     display: inline-block;
+    flex-shrink: 0;
 }
 
 .popup-val {
     font-family: var(--font-mono);
     color: var(--text-primary);
+    text-align: right;
+    white-space: nowrap;
 }
 
 /* ---- ANIMATIONS ---- */

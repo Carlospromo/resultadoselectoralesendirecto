@@ -1134,14 +1134,14 @@
     }
 
     // ── Province Detail ──
-    function provKpi(label, value, suffix, prev) {
+    function provKpi(label, rawValue, suffix, prev) {
         var delta = "";
         if (prev != null) {
-            var diff = ((value - prev) / 100).toFixed(2);
+            var diff = ((rawValue - prev) / 100).toFixed(2);
             var cls = diff > 0 ? "kpi-delta-pos" : diff < 0 ? "kpi-delta-neg" : "";
             delta = '<div class="kpi-delta ' + cls + '">2022: ' + pct(prev) + '% (' + signF(parseFloat(diff)) + diff + ' pp)</div>';
         }
-        return '<div class="province-kpi"><div class="province-kpi-val">' + value + '<small>' + (suffix || '') + '</small></div><div class="province-kpi-label">' + label + '</div>' + delta + '</div>';
+        return '<div class="province-kpi"><div class="province-kpi-val">' + pct(rawValue) + '<small>' + (suffix || '') + '</small></div><div class="province-kpi-label">' + label + '</div>' + delta + '</div>';
     }
 
     function provKpiNum(label, value, prev) {
@@ -1168,12 +1168,12 @@
 
         // KPIs: Escrutado, %Participación(+diff), Censo(+diff), %Abstención(+diff), %Nulos(+diff), %Blancos(+diff)
         var html = '<div class="province-kpis">';
-        html += provKpi("Escrutado", pct(p.scrutiny_pct), "%", null);
-        html += provKpi("Participaci\u00f3n", pct(p.participation_pct), "%", p22 ? p22.participation_pct : null);
+        html += provKpi("Escrutado", p.scrutiny_pct, "%", null);
+        html += provKpi("Participaci\u00f3n", p.participation_pct, "%", p22 ? p22.participation_pct : null);
         html += provKpiNum("Censo electoral", p.census, p22 ? p22.census : null);
-        html += provKpi("Abstenci\u00f3n", pct(p.abstention_pct), "%", p22 ? p22.abstention_pct : null);
-        html += provKpi("Votos nulos", pct(p.nulos_pct), "%", p22 ? p22.nulos_pct : null);
-        html += provKpi("Votos en blanco", pct(p.blancos_pct), "%", p22 ? p22.blancos_pct : null);
+        html += provKpi("Abstenci\u00f3n", p.abstention_pct, "%", p22 ? p22.abstention_pct : null);
+        html += provKpi("Votos nulos", p.nulos_pct, "%", p22 ? p22.nulos_pct : null);
+        html += provKpi("Votos en blanco", p.blancos_pct, "%", p22 ? p22.blancos_pct : null);
         html += '</div>';
 
         // Party vote cards: use mergeParties for consistency with comparison table

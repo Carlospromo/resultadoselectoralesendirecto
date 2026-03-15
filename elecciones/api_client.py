@@ -19,16 +19,30 @@ _base = config.ELECTORAL_BASE_URL
 _code = config.ELECTION_CODE
 _prev = config.PREV_ELECTION_REF
 
-def _get(path):
-    """Make authenticated GET request to the electoral API."""
+_client = httpx.Client(
+    auth=_auth,
+    timeout=httpx.Timeout(connect=10.0, read=20.0, write=10.0, pool=10.0),
+    limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+)
+
+
+def _get(path, retries=2):
+    """Make authenticated GET request to the electoral API with retry on timeout."""
     url = f"{_base}{path}"
-    try:
-        resp = httpx.get(url, auth=_auth, timeout=15.0)
-        resp.raise_for_status()
-        return resp.text
-    except Exception as e:
-        logger.warning("API request failed [%s]: %s", path, e)
-        return None
+    for attempt in range(1 + retries):
+        try:
+            resp = _client.get(url)
+            resp.raise_for_status()
+            return resp.text
+        except (httpx.TimeoutException, httpx.ConnectError) as e:
+            if attempt < retries:
+                logger.info("Retry %d/%d for [%s]: %s", attempt + 1, retries, path, e)
+                continue
+            logger.warning("API request failed after %d attempts [%s]: %s", retries + 1, path, e)
+            return None
+        except Exception as e:
+            logger.warning("API request failed [%s]: %s", path, e)
+            return None
 
 
 def _parse_csv(raw):

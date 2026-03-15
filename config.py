@@ -14,7 +14,7 @@ ELECTORAL_API_PASSWORD = os.getenv("ELECTORAL_API_PASSWORD", "aeve6ezi")
 # Mapbox access token (set via environment variable in production)
 MAPBOX_TOKEN = os.getenv(
     "MAPBOX_TOKEN",
-    "pk.eyJ1IjoicmVzdWx0YWRvc2VsZWN0b3JhbGVzIiwiYSI6ImNtODl5OGRkMzBhYmEya3B3ZXJ3NHR1OW4ifQ.placeholder",
+    "pk.eyJ1IjoiY2FybG9zcHJvbW8iLCJhIjoiY2pyMjFvZHFnMDdwNTQzbzk0c3ZhYmQ2aCJ9.EVBx0r8czWr8Q94KQPazbQ",
 )
 
 # Election code for Castilla y León 2026

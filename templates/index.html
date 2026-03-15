@@ -112,14 +112,25 @@
             <div class="panel-header">
                 <h2>Mapa interactivo</h2>
                 <div class="map-controls">
+                    <select id="map-level">
+                        <option value="provinces">Provincias</option>
+                        <option value="municipalities">Municipios</option>
+                    </select>
+                    <select id="map-province">
+                        <option value="">Toda CyL</option>
+                    </select>
                     <select id="map-metric">
                         <option value="winner">Partido ganador</option>
                         <option value="participation">Participación</option>
                         <option value="scrutiny">% Escrutado</option>
+                        <option value="party">% Voto por partido</option>
+                    </select>
+                    <select id="map-party" style="display:none;">
                     </select>
                 </div>
             </div>
             <div id="map" class="map-container"></div>
+            <div id="map-legend" class="map-legend"></div>
         </section>
 
         <!-- LAST SEAT TRACKER -->
@@ -188,6 +199,6 @@
     <script>
         const APP_CONFIG = {{ config | tojson }};
     </script>
-    <script src="/static/js/app.js"></script>
+    <script src="/static/js/app.js?v=10"></script>
 </body>
 </html>

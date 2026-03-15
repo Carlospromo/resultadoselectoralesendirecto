@@ -66,6 +66,9 @@ def transform_escrutinio(rows, is_2022=False):
 
     provinces = {}
     community_parties = {}
+    # Fallback: capture community-level row data directly (for endpoints
+    # that return a single community-aggregate line, e.g. 2022 Totales)
+    community_direct = None
 
     for row in rows:
         # Try to identify the territorial level and province
@@ -77,9 +80,9 @@ def transform_escrutinio(rows, is_2022=False):
         if prov_code is not None:
             prov_code = str(prov_code).strip().zfill(2)
 
-        # Skip rows that don't correspond to our provinces
-        # (community-level aggregations might have prov_code "00" or empty)
-        is_community = prov_code in (None, "", "00", "0")
+        # A row is "community-level" if its province code is not a known CyL province.
+        # This covers codes like "00", "08" (CyL aggregate), empty, etc.
+        is_community = prov_code not in config.PROVINCES
 
         # Extract party info
         party_siglas = _find_field(
@@ -172,7 +175,7 @@ def transform_escrutinio(rows, is_2022=False):
             "color": color,
         }
 
-        if not is_community and prov_code in config.PROVINCES:
+        if not is_community:
             if prov_code not in provinces:
                 provinces[prov_code] = {
                     "province_code": prov_code,
@@ -211,44 +214,87 @@ def transform_escrutinio(rows, is_2022=False):
 
             provinces[prov_code]["parties"].append(party_entry)
 
-        # Accumulate for community totals
-        key = siglas_display
-        if key not in community_parties:
-            community_parties[key] = {
+            # Accumulate for community totals (only from province rows
+            # to avoid double-counting with community-aggregate rows)
+            key = siglas_display
+            if key not in community_parties:
+                community_parties[key] = {
+                    "code": code_display,
+                    "siglas": siglas_display,
+                    "votes": 0,
+                    "seats": 0,
+                    "color": color,
+                }
+            community_parties[key]["votes"] += votes
+            community_parties[key]["seats"] += seats
+
+        else:
+            # Community-level row: capture data directly as fallback
+            # (used when the endpoint only returns the community aggregate)
+            if community_direct is None:
+                community_direct = {
+                    "census": census,
+                    "total_voters": total_voters,
+                    "blancos": blancos,
+                    "nulos": nulos,
+                    "scrutiny_pct": round(scrutiny_pct * 100),
+                    "parties": [],
+                }
+            community_direct["parties"].append({
                 "code": code_display,
                 "siglas": siglas_display,
-                "votes": 0,
-                "seats": 0,
+                "votes": votes,
+                "pct": pct,
+                "seats": seats,
                 "color": color,
-            }
-        community_parties[key]["votes"] += votes
-        community_parties[key]["seats"] += seats
+            })
 
     # Sort parties by votes in each province
     for prov in provinces.values():
         prov["parties"].sort(key=lambda p: -p["votes"])
 
-    # Build community totals
-    total_census = sum(p.get("census", 0) for p in provinces.values())
-    total_voters = sum(p.get("total_voters", 0) for p in provinces.values())
-    total_blancos = sum(p.get("blancos", 0) for p in provinces.values())
-    total_nulos = sum(p.get("nulos", 0) for p in provinces.values())
-    total_abstention = sum(p.get("abstention", 0) for p in provinces.values())
-    total_escrutado = sum(p.get("censo_escrutado", 0) for p in provinces.values())
-    valid_votes = total_voters - total_nulos
+    # Build community totals — prefer summing province data; fallback to
+    # community_direct if the endpoint only returned aggregate-level rows.
+    if provinces:
+        total_census = sum(p.get("census", 0) for p in provinces.values())
+        total_voters = sum(p.get("total_voters", 0) for p in provinces.values())
+        total_blancos = sum(p.get("blancos", 0) for p in provinces.values())
+        total_nulos = sum(p.get("nulos", 0) for p in provinces.values())
+        total_abstention = sum(p.get("abstention", 0) for p in provinces.values())
+        total_escrutado = sum(p.get("censo_escrutado", 0) for p in provinces.values())
+        valid_votes = total_voters - total_nulos
 
-    community_party_list = []
-    for data in community_parties.values():
-        pct = round(data["votes"] / valid_votes * 10000) if valid_votes > 0 else 0
-        community_party_list.append({
-            "code": data["code"],
-            "siglas": data["siglas"],
-            "votes": data["votes"],
-            "pct": pct,
-            "seats": data["seats"],
-            "color": data["color"],
-        })
-    community_party_list.sort(key=lambda p: -p["votes"])
+        community_party_list = []
+        for data in community_parties.values():
+            pct = round(data["votes"] / valid_votes * 10000) if valid_votes > 0 else 0
+            community_party_list.append({
+                "code": data["code"],
+                "siglas": data["siglas"],
+                "votes": data["votes"],
+                "pct": pct,
+                "seats": data["seats"],
+                "color": data["color"],
+            })
+        community_party_list.sort(key=lambda p: -p["votes"])
+
+    elif community_direct:
+        # No province-level rows; use community-aggregate row data directly
+        total_census = community_direct["census"]
+        total_voters = community_direct["total_voters"]
+        total_blancos = community_direct["blancos"]
+        total_nulos = community_direct["nulos"]
+        total_abstention = total_census - total_voters
+        valid_votes = total_voters - total_nulos
+        total_escrutado = round(
+            total_census * community_direct["scrutiny_pct"] / 10000
+        )
+
+        community_party_list = sorted(
+            community_direct["parties"], key=lambda p: -p["votes"]
+        )
+
+    else:
+        return None
 
     community = {
         "census": total_census,

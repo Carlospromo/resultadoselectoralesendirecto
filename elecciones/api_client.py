@@ -106,17 +106,6 @@ def _parse_fijos_escrutinio(raw):
             continue
 
         cod_provincia = fields[2].strip()
-
-        # Skip community-aggregate lines (prov codes not in CyL provinces).
-        # Community totals are computed by summing province data in transform,
-        # so including the aggregate would cause double-counting.
-        if cod_provincia not in config.PROVINCES:
-            logger.debug(
-                "Skipping aggregate line (prov=%s, name=%s)",
-                cod_provincia, fields[5].strip()[:30],
-            )
-            continue
-
         # Municipality code: combine fields 3 and 4 (e.g. "99"+"9"="999" for aggregate)
         cod_municipio = (fields[3].strip() + fields[4].strip())[-3:]
         nombre = fields[5].strip()

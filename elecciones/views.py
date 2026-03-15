@@ -36,52 +36,60 @@ def api_envio(request):
 
 
 def api_data(request):
+    # Fetch current 2026 scrutiny (may fail if API is down)
     envio = api_client.get_envio()
-    if envio is None:
-        return JsonResponse(
-            {"error": "API electoral no disponible"},
-            status=503,
-        )
+    result_2026 = None
+    municipalities_2026 = {}
+    last_seat = []
 
-    # Fetch current 2026 scrutiny
-    escrutinio_rows = api_client.get_escrutinio_totales(envio)
-    result_2026 = data_transform.transform_escrutinio(escrutinio_rows)
+    if envio is not None:
+        escrutinio_rows = api_client.get_escrutinio_totales(envio)
+        result_2026 = data_transform.transform_escrutinio(escrutinio_rows)
 
-    if result_2026 is None:
-        return JsonResponse(
-            {"error": "No hay datos de escrutinio disponibles"},
-            status=503,
-        )
+        if result_2026:
+            for prov_code in config.PROVINCES:
+                muni_rows = api_client.get_escrutinio_municipios(prov_code, envio)
+                if muni_rows:
+                    municipalities_2026[prov_code] = data_transform.transform_municipios(
+                        muni_rows, prov_code
+                    )
+            last_seat = data_transform.compute_last_seat(result_2026["provinces"])
 
     # 2022 historical data: read from cache (SQLite), fallback to live API
     result_2022 = cache.get_2022_totals()
     municipalities_2022 = cache.get_all_2022_municipalities()
 
-    # Fetch 2026 municipality data for all provinces
-    municipalities_2026 = {}
-    for prov_code in config.PROVINCES:
-        muni_rows = api_client.get_escrutinio_municipios(prov_code, envio)
-        if muni_rows:
-            municipalities_2026[prov_code] = data_transform.transform_municipios(
-                muni_rows, prov_code
-            )
+    # If neither 2026 nor 2022 data is available, return error
+    if result_2026 is None and result_2022 is None:
+        return JsonResponse(
+            {"error": "No hay datos disponibles (ni 2026 ni 2022)"},
+            status=503,
+        )
 
-    # Compute last seat analysis
-    last_seat = data_transform.compute_last_seat(result_2026["provinces"])
+    # Build empty community structure for missing data
+    empty_community = {
+        "census": 0, "censo_escrutado": 0, "scrutiny_pct": 0,
+        "total_voters": 0, "participation_pct": 0,
+        "abstention": 0, "abstention_pct": 0,
+        "blancos": 0, "blancos_pct": 0,
+        "nulos": 0, "nulos_pct": 0,
+        "total_seats": config.TOTAL_SEATS,
+        "parties": [],
+    }
 
     timestamp = datetime.now().strftime("%y%m%d%H%M")
 
     data = {
         "timestamp": timestamp,
-        "envio": envio,
+        "envio": envio or 0,
         "phase": "escrutinio",
-        "community_2026": result_2026["community"],
-        "community_2022": (
-            result_2022["community"]
-            if result_2022
-            else {"parties": [], "total_seats": config.TOTAL_SEATS}
+        "community_2026": (
+            result_2026["community"] if result_2026 else empty_community
         ),
-        "provinces_2026": result_2026["provinces"],
+        "community_2022": (
+            result_2022["community"] if result_2022 else empty_community
+        ),
+        "provinces_2026": result_2026["provinces"] if result_2026 else {},
         "provinces_2022": result_2022["provinces"] if result_2022 else {},
         "municipalities": municipalities_2026,
         "municipalities_2022": municipalities_2022,

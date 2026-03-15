@@ -177,6 +177,7 @@ def transform_escrutinio(rows, is_2022=False):
 
         party_entry = {
             "code": code_display,
+            "api_code": str(party_code or "").strip().zfill(4),
             "siglas": siglas_display,
             "votes": votes,
             "pct": pct,
@@ -541,9 +542,11 @@ def compute_last_seat(provinces):
             continue
 
         # Build a map of candidature code -> party info from this province's rows
+        # Use api_code (original API candidature code) for matching
         code_to_party = {}
         for p in prov.get("parties", []):
-            code_to_party[str(p["code"]).strip().zfill(4)] = p
+            api_code = str(p.get("api_code", p["code"])).strip().zfill(4)
+            code_to_party[api_code] = p
 
         # Resolve last seat winner
         winner_party = code_to_party.get(cod_ultima.zfill(4))

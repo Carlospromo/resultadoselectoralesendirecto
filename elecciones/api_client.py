@@ -164,12 +164,32 @@ def _parse_escrutinio_totales(raw):
 
 
 def _parse_escrutinio_municipios(raw):
-    """Parse getEscrutinioMunicipios format (both /data/ and /fijos/).
+    """Parse getEscrutinioMunicipios CSV (semicolon-separated, no headers).
 
-    Similar to totales but with municipality-level fields.
-    Field layout may differ slightly (municipality code embedded in early fields).
-    We use fields[2] as province code and fields[3]+fields[4] as municipality code
-    since this endpoint is per-province and the type identifier is not present.
+    Field layout (;-separated):
+      [0]  Fecha/hora totalización (10)
+      [1]  Código comunidad (2)
+      [2]  Código provincia (2)
+      [3]  Valor fijo "9" (1)
+      [4]  Código municipio (3)
+      [5]  Valor fijo "99" (2)
+      [6]  Nombre municipio (50)
+      [7]  Valor fijo "99" (2)
+      [8]  Valor fijo "99" (2)
+      [9]  Número de mesas totales (5)
+      [10] Censo de mesas totales (8)
+      [11] Censo escrutado (8)
+      [12] Porcentaje de censo escrutado (5)
+      [13] Total votantes (8)
+      [14] Porcentaje total de votantes (5)
+      [15] Abstención (8)
+      [16] Porcentaje de abstención (5)
+      [17] Votos en blanco (8)
+      [18] Porcentaje de votos en blanco (5)
+      [19] Votos nulos (8)
+      [20] Porcentaje de votos nulos (5)
+      [21..] 50 bloques de 4 campos por candidatura:
+             Código candidatura (4), Siglas (55), Votos (8), % votos (5)
 
     Returns list of dicts with keys matching what data_transform expects.
     """
@@ -183,30 +203,30 @@ def _parse_escrutinio_municipios(raw):
             continue
 
         fields = line.split(";")
-        if len(fields) < 22:
+        if len(fields) < 21:
             logger.debug("Skipping short muni line (%d fields): %s", len(fields), line[:80])
             continue
 
         cod_provincia = fields[2].strip()
-        cod_municipio = (fields[3].strip() + fields[4].strip())[-3:]
-        nombre = fields[5].strip()
-        censo_total = fields[7].strip()
-        pct_escrutado = fields[9].strip()
-        votantes = fields[10].strip()
-        blancos = fields[14].strip()
-        nulos = fields[16].strip()
+        cod_municipio = fields[4].strip()
+        nombre = fields[6].strip()
+        censo_total = fields[10].strip()
+        pct_escrutado = fields[12].strip()
+        votantes = fields[13].strip()
+        blancos = fields[17].strip()
+        nulos = fields[19].strip()
 
         pct_escrutado_dec = _fwpct(pct_escrutado)
 
-        remaining = fields[22:]
+        # Party blocks start at index 21, each block is 4 fields
+        remaining = fields[21:]
         i = 0
-        while i + 4 < len(remaining):
+        while i + 3 < len(remaining):
             cod_cand = remaining[i].strip()
             siglas = remaining[i + 1].strip()
             votos = remaining[i + 2].strip()
             pct_votos = remaining[i + 3].strip()
-            escanos = remaining[i + 4].strip()
-            i += 5
+            i += 4
 
             if not cod_cand or cod_cand == "0000":
                 continue
@@ -226,7 +246,6 @@ def _parse_escrutinio_municipios(raw):
                 "SIGLAS": siglas,
                 "VOTOS": votos,
                 "PORCENTAJE": _fwpct(pct_votos),
-                "ESCANOS": escanos,
             })
 
     if rows:

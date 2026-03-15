@@ -17,6 +17,26 @@ PARTY_LOOKUP = {p["siglas"].upper(): p for p in PARTIES}
 # Aliases for party siglas that appear differently in API data
 PARTY_ALIASES = {
     "SY": "SORIA YA!",
+    # Common API variants (with/without spaces, hyphens)
+    "PODEMOS-IU": "PODEMOS-IU",
+    "PODEMOS - IU": "PODEMOS-IU",
+    "PODEMOS IU": "PODEMOS-IU",
+    "UNIDAS PODEMOS": "PODEMOS-IU",
+    "PODEMOS-AV": "PODEMOS - AV",
+    "PODEMOS AV": "PODEMOS - AV",
+    "PODEMOSAV": "PODEMOS - AV",
+    "PODEMOS-ALIANZA VERDE": "PODEMOS - AV",
+    "PODEMOS - ALIANZA VERDE": "PODEMOS - AV",
+    "IU-MS-VQ": "IU-MS-VQ",
+    "IZQUIERDA UNIDA": "IU-MS-VQ",
+    "POR AVILA": "XAV",
+    "POR ÁVILA": "XAV",
+    "SORIA ¡YA!": "SORIA YA!",
+    "SORIAYA": "SORIA YA!",
+    "SORIA YA": "SORIA YA!",
+    "CS": "Cs",
+    "CIUDADANOS": "Cs",
+    "C'S": "Cs",
 }
 for _alias, _canonical in PARTY_ALIASES.items():
     if _canonical.upper() in PARTY_LOOKUP:
@@ -153,19 +173,16 @@ def transform_escrutinio(rows, is_2022=False):
         # Normalize: remove dots (e.g. "P.S.O.E" -> "PSOE")
         party_siglas_norm = party_siglas.replace(".", "")
 
-        # Find matching party definition
+        # Find matching party definition (exact match or alias only, no substring)
         party_def = None
         if party_siglas_norm:
             party_def = PARTY_LOOKUP.get(party_siglas_norm)
-            if not party_def:
-                # Try partial matching
-                for key, p in PARTY_LOOKUP.items():
-                    if party_siglas_norm in key or key in party_siglas_norm:
-                        party_def = p
-                        break
 
         if party_def is None and party_code:
             party_def = PARTY_BY_CODE.get(str(party_code).strip().zfill(4))
+
+        if party_def is None and party_siglas_norm:
+            logger.warning("Unknown party siglas: %r (code=%s)", party_siglas_norm, party_code)
 
         # Build party color from definition or use default
         color = party_def["color"] if party_def else "#666666"
@@ -438,11 +455,6 @@ def transform_municipios(rows, prov_code):
         # Normalize: remove dots (e.g. "P.S.O.E" -> "PSOE")
         party_siglas_norm = party_siglas_str.replace(".", "")
         party_def = PARTY_LOOKUP.get(party_siglas_norm)
-        if not party_def:
-            for key, p in PARTY_LOOKUP.items():
-                if party_siglas_norm in key or key in party_siglas_norm:
-                    party_def = p
-                    break
 
         color = party_def["color"] if party_def else "#666666"
         siglas_display = party_def["siglas"] if party_def else party_siglas_norm
@@ -561,11 +573,6 @@ def compute_last_seat(provinces, candidaturas=None):
             # Normalize and find color from our PARTY_LOOKUP
             norm = siglas_from_api.upper().replace(".", "")
             party_def = PARTY_LOOKUP.get(norm)
-            if not party_def:
-                for key, p in PARTY_LOOKUP.items():
-                    if norm in key or key in norm:
-                        party_def = p
-                        break
             color = party_def["color"] if party_def else "#666"
             display = party_def["siglas"] if party_def else siglas_from_api
             return (display, color)

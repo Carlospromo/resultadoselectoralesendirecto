@@ -485,8 +485,9 @@
             var vPP = ((r.pct26 - r.pct22) / 100).toFixed(2);
             var vV = r.votes26 - r.votes22;
             var vS = r.seats26 - r.seats22;
+            var aliasLabel = COMPARISON_ALIASES[r.siglas] ? '<br><small style="color:var(--text-muted);font-size:0.8em;">antes ' + COMPARISON_ALIASES[r.siglas] + '</small>' : '';
             html += '<tr>' +
-                '<td><div class="party-cell"><span class="party-dot" style="background:' + r.color + '"></span>' + r.siglas + '</div></td>' +
+                '<td><div class="party-cell"><span class="party-dot" style="background:' + r.color + '"></span>' + r.siglas + aliasLabel + '</div></td>' +
                 '<td>' + pct(r.pct22) + '%</td>' +
                 '<td>' + pct(r.pct26) + '%</td>' +
                 '<td class="' + clsVar(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +

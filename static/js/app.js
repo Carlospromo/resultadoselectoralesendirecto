@@ -178,6 +178,10 @@
         var labels = [], data26 = [], data22 = [], colors26 = [], colors22 = [];
         var parties = (c26 && c26.parties && c26.parties.length > 0) ? c26.parties : (c22 ? c22.parties : []);
 
+        // Build reverse alias map: 2022 siglas → true (if mapped by a 2026 party)
+        var aliased22 = {};
+        for (var k in COMPARISON_ALIASES) { aliased22[COMPARISON_ALIASES[k]] = true; }
+
         // Collect all party siglas from both years (ordered by 2026 if available)
         var seen = {};
         var allParties = [];
@@ -190,7 +194,8 @@
         if (c22 && c22.parties) {
             for (var i = 0; i < c22.parties.length; i++) {
                 var s = c22.parties[i].siglas;
-                if (!seen[s]) { seen[s] = true; allParties.push(c22.parties[i]); }
+                // Skip 2022 parties that are predecessors of a 2026 party (already represented via alias)
+                if (!seen[s] && !aliased22[s]) { seen[s] = true; allParties.push(c22.parties[i]); }
             }
         }
 
@@ -200,7 +205,7 @@
             var p = allParties[i];
             var siglas = p.siglas;
             var p26 = (c26 && c26.parties) ? c26.parties.find(function(x) { return x.siglas === siglas; }) : null;
-            var p22 = map22[siglas] || null;
+            var p22 = lookup22(map22, siglas);
 
             var v26 = 0, v22 = 0;
             if (metric === "seats") {
@@ -392,6 +397,17 @@
 
     function clsVar(v) { return v > 0 ? "var-positive" : v < 0 ? "var-negative" : "var-neutral"; }
 
+    // Aliases for parties that changed name between 2022 and 2026
+    // Maps 2026 siglas → 2022 siglas (predecessor party)
+    var COMPARISON_ALIASES = {
+        "PODEMOS - AV": "PODEMOS-IU"
+        // IU-MS-VQ is a new formation in 2026, no 2022 predecessor
+    };
+
+    function lookup22(m22, siglas) {
+        return m22[siglas] || m22[COMPARISON_ALIASES[siglas]] || null;
+    }
+
     function renderComparisonCommunity(d) {
         var c26 = d.community_2026;
         var c22 = d.community_2022;
@@ -412,8 +428,9 @@
         var html = "";
         for (var i = 0; i < c26.parties.length; i++) {
             var p = c26.parties[i];
-            if (p.votes === 0 && !(p.siglas in m22)) continue;
-            var old = m22[p.siglas] || { pct: 0, votes: 0, seats: 0 };
+            var old22 = lookup22(m22, p.siglas);
+            if (p.votes === 0 && !old22) continue;
+            var old = old22 || { pct: 0, votes: 0, seats: 0 };
             var vPP = ((p.pct - old.pct) / 100).toFixed(2);
             var vV = p.votes - old.votes;
             var vS = p.seats - (old.seats || 0);
@@ -460,8 +477,9 @@
         var html = "";
         for (var i = 0; i < p26.parties.length; i++) {
             var p = p26.parties[i];
-            if (p.votes === 0 && !(p.siglas in m22)) continue;
-            var old = m22[p.siglas] || { pct: 0, votes: 0, seats: 0 };
+            var old22 = lookup22(m22, p.siglas);
+            if (p.votes === 0 && !old22) continue;
+            var old = old22 || { pct: 0, votes: 0, seats: 0 };
             var vPP = ((p.pct - old.pct) / 100).toFixed(2);
             var vV = p.votes - old.votes;
             var vS = p.seats - (old.seats || 0);

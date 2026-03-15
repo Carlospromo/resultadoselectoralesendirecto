@@ -686,6 +686,51 @@ header {
     margin-top: 3px;
 }
 
+.province-party-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px 0 0;
+}
+
+.province-party-card {
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+}
+
+.province-party-siglas {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.province-party-votes {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.province-party-votes small,
+.province-party-pct small {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.province-party-pct {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.province-party-card .kpi-delta {
+    font-size: 10px;
+    margin-top: 3px;
+}
+
 /* ---- MAP LEGEND ---- */
 .map-legend {
     display: flex;
@@ -834,6 +879,7 @@ footer {
 @media (max-width: 700px) {
     .kpi-strip { grid-template-columns: repeat(2, 1fr); }
     .province-kpis { grid-template-columns: repeat(2, 1fr); }
+    .province-party-cards { grid-template-columns: 1fr; }
     header { flex-direction: column; gap: 10px; align-items: flex-start; }
     .header-right { width: 100%; justify-content: space-between; }
     .map-container { height: 350px; }

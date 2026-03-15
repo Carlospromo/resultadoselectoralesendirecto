@@ -1001,6 +1001,37 @@
         html += provKpi("Votos nulos", pct(p.nulos_pct), "%", p22 ? p22.nulos_pct : null);
         html += provKpi("Votos en blanco", pct(p.blancos_pct), "%", p22 ? p22.blancos_pct : null);
         html += '</div>';
+
+        // Party vote cards: PP, PSOE, VOX
+        var partyCards = ["PP", "PSOE", "VOX"];
+        var partyColors = {"PP": "#1D6FB4", "PSOE": "#E30613", "VOX": "#63BE21"};
+        html += '<div class="province-party-cards">';
+        for (var pi = 0; pi < partyCards.length; pi++) {
+            var siglas = partyCards[pi];
+            var pData = null, pData22 = null;
+            for (var j = 0; j < p.parties.length; j++) {
+                if (p.parties[j].siglas === siglas) { pData = p.parties[j]; break; }
+            }
+            if (p22 && p22.parties) {
+                for (var j = 0; j < p22.parties.length; j++) {
+                    if (p22.parties[j].siglas === siglas) { pData22 = p22.parties[j]; break; }
+                }
+            }
+            var votes = pData ? pData.votes : 0;
+            var pctVal = pData ? pct(pData.pct) : "0.00";
+            var color = partyColors[siglas] || "#666";
+            html += '<div class="province-party-card" style="border-top:3px solid ' + color + ';">' +
+                '<div class="province-party-siglas" style="color:' + color + ';">' + siglas + '</div>' +
+                '<div class="province-party-votes">' + fmt(votes) + ' <small>votos</small></div>' +
+                '<div class="province-party-pct">' + pctVal + '% <small>voto v\u00e1lido</small></div>';
+            if (pData22) {
+                var diffPP = ((pData ? pData.pct : 0) - pData22.pct) / 100;
+                var diffCls = diffPP > 0 ? "kpi-delta-pos" : diffPP < 0 ? "kpi-delta-neg" : "";
+                html += '<div class="kpi-delta ' + diffCls + '">' + signF(parseFloat(diffPP.toFixed(2))) + diffPP.toFixed(2) + ' pp vs 2022</div>';
+            }
+            html += '</div>';
+        }
+        html += '</div>';
         wrap.innerHTML = html;
     }
 

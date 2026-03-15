@@ -238,6 +238,16 @@ def transform_escrutinio(rows, is_2022=False):
 
             provinces[prov_code]["parties"].append(party_entry)
 
+            # Store raw API code → siglas mapping for last-seat resolution
+            raw_api_code = str(party_code or "").strip().zfill(4)
+            if raw_api_code and raw_api_code != "0000":
+                if "candidature_map" not in provinces[prov_code]:
+                    provinces[prov_code]["candidature_map"] = {}
+                provinces[prov_code]["candidature_map"][raw_api_code] = {
+                    "siglas": siglas_display,
+                    "color": color,
+                }
+
             # Accumulate for community totals (only from province rows
             # to avoid double-counting with community-aggregate rows)
             key = siglas_display
@@ -541,22 +551,18 @@ def compute_last_seat(provinces):
         if not cod_ultima:
             continue
 
-        # Build a map of candidature code -> party info from this province's rows
-        # Use api_code (original API candidature code) for matching
-        code_to_party = {}
-        for p in prov.get("parties", []):
-            api_code = str(p.get("api_code", p["code"])).strip().zfill(4)
-            code_to_party[api_code] = p
+        # Use candidature_map (raw API code → siglas/color) for lookup
+        cmap = prov.get("candidature_map", {})
 
         # Resolve last seat winner
-        winner_party = code_to_party.get(cod_ultima.zfill(4))
-        last_seat_winner = winner_party["siglas"] if winner_party else cod_ultima
-        winner_color = winner_party["color"] if winner_party else "#666"
+        winner_info = cmap.get(cod_ultima.zfill(4))
+        last_seat_winner = winner_info["siglas"] if winner_info else cod_ultima
+        winner_color = winner_info["color"] if winner_info else "#666"
 
         # Resolve closest competitor
-        closest_party = code_to_party.get(cod_proxima.zfill(4)) if cod_proxima else None
-        closest_competitor = closest_party["siglas"] if closest_party else (cod_proxima or "\u2014")
-        closest_color = closest_party["color"] if closest_party else "#666"
+        closest_info = cmap.get(cod_proxima.zfill(4)) if cod_proxima else None
+        closest_competitor = closest_info["siglas"] if closest_info else (cod_proxima or "\u2014")
+        closest_color = closest_info["color"] if closest_info else "#666"
 
         analysis.append({
             "province_code": prov_code,

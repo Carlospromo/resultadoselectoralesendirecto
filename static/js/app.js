@@ -1001,49 +1001,6 @@
         html += provKpi("Votos nulos", pct(p.nulos_pct), "%", p22 ? p22.nulos_pct : null);
         html += provKpi("Votos en blanco", pct(p.blancos_pct), "%", p22 ? p22.blancos_pct : null);
         html += '</div>';
-
-        // Full comparison table with votes and %
-        html += '<table class="province-mini-table"><thead><tr>' +
-            '<th>Candidatura</th>' +
-            '<th style="text-align:right">Votos 2026</th>' +
-            '<th style="text-align:right">% 2026</th>' +
-            '<th style="text-align:right">Esc.</th>';
-        if (p22) {
-            html += '<th style="text-align:right">Votos 2022</th>' +
-                '<th style="text-align:right">% 2022</th>' +
-                '<th style="text-align:right">Var. votos</th>' +
-                '<th style="text-align:right">Var. pp</th>';
-        }
-        html += '</tr></thead><tbody>';
-
-        for (var i = 0; i < p.parties.length; i++) {
-            var party = p.parties[i];
-            if (party.votes === 0) continue;
-            var old = null;
-            if (p22 && p22.parties) {
-                for (var j = 0; j < p22.parties.length; j++) {
-                    if (p22.parties[j].siglas === party.siglas) { old = p22.parties[j]; break; }
-                }
-            }
-            var varPP = old ? ((party.pct - old.pct) / 100).toFixed(1) : null;
-            var varVotes = old ? party.votes - old.votes : null;
-            var varPPCls = varPP > 0 ? "var-positive" : varPP < 0 ? "var-negative" : "var-neutral";
-            var varVCls = varVotes > 0 ? "var-positive" : varVotes < 0 ? "var-negative" : "var-neutral";
-
-            html += '<tr>' +
-                '<td><div class="party-cell"><span class="party-dot" style="background:' + party.color + '"></span>' + party.siglas + '</div></td>' +
-                '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + fmt(party.votes) + '</td>' +
-                '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + pct(party.pct) + '%</td>' +
-                '<td style="text-align:right;font-weight:' + (party.seats > 0 ? '700' : '400') + ';color:' + (party.seats > 0 ? 'var(--text-accent)' : 'var(--text-muted)') + ';font-family:var(--font-mono);">' + (party.seats > 0 ? party.seats : '\u2014') + '</td>';
-            if (p22) {
-                html += '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + (old ? fmt(old.votes) : '\u2014') + '</td>' +
-                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;">' + (old ? pct(old.pct) + '%' : '\u2014') + '</td>' +
-                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;" class="' + varVCls + '">' + (varVotes != null ? signF(varVotes) + fmt(varVotes) : '\u2014') + '</td>' +
-                    '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;" class="' + varPPCls + '">' + (varPP != null ? signF(parseFloat(varPP)) + varPP : '\u2014') + '</td>';
-            }
-            html += '</tr>';
-        }
-        html += '</tbody></table>';
         wrap.innerHTML = html;
     }
 

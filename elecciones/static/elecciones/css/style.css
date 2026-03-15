@@ -648,9 +648,9 @@ header {
 
 .province-kpis {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(6, 1fr);
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 0;
 }
 
 .province-kpi {
@@ -667,11 +667,23 @@ header {
     color: var(--text-primary);
 }
 
+.province-kpi-val small {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.7;
+}
+
 .province-kpi-label {
     font-size: 10px;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.4px;
+    margin-bottom: 2px;
+}
+
+.province-kpi .kpi-delta {
+    font-size: 10px;
+    margin-top: 3px;
 }
 
 /* ---- MAP LEGEND ---- */
@@ -816,11 +828,14 @@ footer {
     .panel-last-seat, .panel-comparison,
     .panel-provinces { grid-column: 1; }
     .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .province-kpis { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 700px) {
     .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .province-kpis { grid-template-columns: repeat(2, 1fr); }
     header { flex-direction: column; gap: 10px; align-items: flex-start; }
     .header-right { width: 100%; justify-content: space-between; }
     .map-container { height: 350px; }
+    .province-buttons { justify-content: center; }
 }

@@ -1035,14 +1035,13 @@
             "24": ["UPL"],
             "42": ["SORIA YA!"],
             "05": ["XAV"],
-            "47": ["PODEMOS - AV", "IU-MS-VQ"],
-            "37": ["PODEMOS - AV", "IU-MS-VQ"]
         };
-        var partyCards = ["PP", "PSOE", "VOX"].concat(extraCards[code] || []);
+        var partyCards = ["PP", "PSOE", "VOX", "PODEMOS - AV", "IU-MS-VQ"].concat(extraCards[code] || []);
         var partyColors = {
             "PP": "#1D6FB4", "PSOE": "#E30613", "VOX": "#63BE21",
             "UPL": "#7B2D8E", "SORIA YA!": "#8B45A6", "XAV": "#FF8C00",
-            "PODEMOS - AV": "#6B2F6B", "IU-MS-VQ": "#C02020"
+            "PODEMOS - AV": "#6B2F6B", "IU-MS-VQ": "#C02020",
+            "PODEMOS-IU": "#6B2F6B"
         };
         html += '<div class="province-party-cards">';
         for (var pi = 0; pi < partyCards.length; pi++) {
@@ -1051,9 +1050,11 @@
             for (var j = 0; j < p.parties.length; j++) {
                 if (p.parties[j].siglas === siglas) { pData = p.parties[j]; break; }
             }
+            // Look up 2022 data using alias (e.g. PODEMOS - AV → PODEMOS-IU)
             if (p22 && p22.parties) {
+                var siglas22 = COMPARISON_ALIASES[siglas] || siglas;
                 for (var j = 0; j < p22.parties.length; j++) {
-                    if (p22.parties[j].siglas === siglas) { pData22 = p22.parties[j]; break; }
+                    if (p22.parties[j].siglas === siglas22) { pData22 = p22.parties[j]; break; }
                 }
             }
             var votes = pData ? pData.votes : 0;
@@ -1066,7 +1067,9 @@
             if (pData22) {
                 var diffPP = ((pData ? pData.pct : 0) - pData22.pct) / 100;
                 var diffCls = diffPP > 0 ? "kpi-delta-pos" : diffPP < 0 ? "kpi-delta-neg" : "";
-                html += '<div class="kpi-delta ' + diffCls + '">' + signF(parseFloat(diffPP.toFixed(2))) + diffPP.toFixed(2) + ' pp vs 2022</div>';
+                var label22 = (COMPARISON_ALIASES[siglas] ? COMPARISON_ALIASES[siglas] : "2022");
+                html += '<div class="kpi-delta ' + diffCls + '">' +
+                    label22 + ': ' + fmt(pData22.votes) + ' votos (' + signF(parseFloat(diffPP.toFixed(2))) + diffPP.toFixed(2) + ' pp)</div>';
             }
             html += '</div>';
         }

@@ -93,6 +93,10 @@ PARTIES = [
     },
 ]
 
+# Parties that ran in each election (used to filter generation)
+PARTIES_2026_SIGLAS = {p["siglas"] for p in PARTIES if p["siglas"] not in ("PODEMOS-IU", "Cs")}
+PARTIES_2022_SIGLAS = {p["siglas"] for p in PARTIES if p["siglas"] not in ("PODEMOS - AV", "IU-MS-VQ")}
+
 # Base vote share by province (approximate realistic distributions)
 BASE_SHARES_2026 = {
     "05": {
@@ -100,9 +104,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.22,
         "VOX": 0.14,
         "XAV": 0.10,
-        "PODEMOS-IU": 0.04,
+        "PODEMOS - AV": 0.03,
+        "IU-MS-VQ": 0.01,
         "ESPAÑA VACIADA": 0.03,
-        "Cs": 0.01,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "UPL": 0.0,
@@ -112,9 +116,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.21,
         "VOX": 0.13,
         "XAV": 0.0,
-        "PODEMOS-IU": 0.05,
+        "PODEMOS - AV": 0.03,
+        "IU-MS-VQ": 0.02,
         "ESPAÑA VACIADA": 0.04,
-        "Cs": 0.02,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "UPL": 0.0,
@@ -124,9 +128,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.26,
         "VOX": 0.10,
         "UPL": 0.12,
-        "PODEMOS-IU": 0.06,
+        "PODEMOS - AV": 0.04,
+        "IU-MS-VQ": 0.02,
         "ESPAÑA VACIADA": 0.03,
-        "Cs": 0.01,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "XAV": 0.0,
@@ -136,9 +140,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.23,
         "VOX": 0.13,
         "XAV": 0.0,
-        "PODEMOS-IU": 0.05,
+        "PODEMOS - AV": 0.03,
+        "IU-MS-VQ": 0.02,
         "ESPAÑA VACIADA": 0.05,
-        "Cs": 0.02,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "UPL": 0.0,
@@ -148,9 +152,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.22,
         "VOX": 0.12,
         "XAV": 0.0,
-        "PODEMOS-IU": 0.05,
+        "PODEMOS - AV": 0.03,
+        "IU-MS-VQ": 0.02,
         "ESPAÑA VACIADA": 0.04,
-        "Cs": 0.02,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "UPL": 0.0,
@@ -160,9 +164,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.20,
         "VOX": 0.14,
         "XAV": 0.0,
-        "PODEMOS-IU": 0.04,
+        "PODEMOS - AV": 0.03,
+        "IU-MS-VQ": 0.01,
         "ESPAÑA VACIADA": 0.05,
-        "Cs": 0.02,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "UPL": 0.0,
@@ -172,9 +176,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.18,
         "VOX": 0.10,
         "SORIA YA!": 0.25,
-        "PODEMOS-IU": 0.03,
+        "PODEMOS - AV": 0.02,
+        "IU-MS-VQ": 0.01,
         "ESPAÑA VACIADA": 0.04,
-        "Cs": 0.01,
         "PACMA": 0.01,
         "XAV": 0.0,
         "UPL": 0.0,
@@ -184,9 +188,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.24,
         "VOX": 0.13,
         "XAV": 0.0,
-        "PODEMOS-IU": 0.07,
+        "PODEMOS - AV": 0.05,
+        "IU-MS-VQ": 0.02,
         "ESPAÑA VACIADA": 0.03,
-        "Cs": 0.02,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "UPL": 0.0,
@@ -196,9 +200,9 @@ BASE_SHARES_2026 = {
         "PSOE": 0.25,
         "VOX": 0.11,
         "UPL": 0.05,
-        "PODEMOS-IU": 0.05,
+        "PODEMOS - AV": 0.03,
+        "IU-MS-VQ": 0.02,
         "ESPAÑA VACIADA": 0.06,
-        "Cs": 0.02,
         "PACMA": 0.01,
         "SORIA YA!": 0.0,
         "XAV": 0.0,
@@ -460,7 +464,8 @@ def generate_scrutiny_progress(target_pct=85.0):
     return round(random.uniform(max(0, target_pct - 15), min(100, target_pct + 10)), 2)
 
 
-def generate_province_results(prov_code, shares, census, scrutiny_pct=None):
+def generate_province_results(prov_code, shares, census, scrutiny_pct=None,
+                              allowed_siglas=None):
     """Generate realistic results for a province."""
     if scrutiny_pct is None:
         scrutiny_pct = generate_scrutiny_progress()
@@ -474,9 +479,12 @@ def generate_province_results(prov_code, shares, census, scrutiny_pct=None):
     valid_votes = total_voters - nulos
     candidate_votes = valid_votes - blancos
 
+    # Filter parties to only those that ran in this election
+    active_parties = [p for p in PARTIES if allowed_siglas is None or p["siglas"] in allowed_siglas]
+
     # Generate votes per party
     party_votes = {}
-    for party in PARTIES:
+    for party in active_parties:
         siglas = party["siglas"]
         share = shares.get(siglas, 0.0)
         if share > 0:
@@ -510,7 +518,7 @@ def generate_province_results(prov_code, shares, census, scrutiny_pct=None):
     )
 
     results = []
-    for party in PARTIES:
+    for party in active_parties:
         siglas = party["siglas"]
         v = vote_counts.get(siglas, 0)
         s = seat_allocation.get(siglas, 0)
@@ -548,7 +556,8 @@ def generate_province_results(prov_code, shares, census, scrutiny_pct=None):
 
 
 def generate_municipality_results(
-    prov_code, muni_code, muni_name, shares, scrutiny_pct=None
+    prov_code, muni_code, muni_name, shares, scrutiny_pct=None,
+    allowed_siglas=None
 ):
     """Generate results for a municipality."""
     if scrutiny_pct is None:
@@ -568,9 +577,12 @@ def generate_municipality_results(
     valid_votes = total_voters - nulos
     candidate_votes = valid_votes - blancos
 
+    # Filter parties to only those that ran in this election
+    active_parties = [p for p in PARTIES if allowed_siglas is None or p["siglas"] in allowed_siglas]
+
     # Add more local variation
     party_votes = {}
-    for party in PARTIES:
+    for party in active_parties:
         siglas = party["siglas"]
         share = shares.get(siglas, 0.0)
         if share > 0:
@@ -599,7 +611,7 @@ def generate_municipality_results(
     winner_color = next((p["color"] for p in PARTIES if p["siglas"] == winner), "#666")
 
     results = []
-    for party in PARTIES:
+    for party in active_parties:
         siglas = party["siglas"]
         v = vote_counts.get(siglas, 0)
         pct = round(v / valid_votes * 10000) if valid_votes > 0 else 0
@@ -640,14 +652,16 @@ def generate_full_demo_data(scrutiny_target=85.0):
     for code in PROVINCES:
         prov_scrutiny = generate_scrutiny_progress(scrutiny_target)
         provinces_2026[code] = generate_province_results(
-            code, BASE_SHARES_2026[code], CENSUS[code], prov_scrutiny
+            code, BASE_SHARES_2026[code], CENSUS[code], prov_scrutiny,
+            allowed_siglas=PARTIES_2026_SIGLAS
         )
 
     # Province-level results for 2022 (100% scrutiny)
     provinces_2022 = {}
     for code in PROVINCES:
         provinces_2022[code] = generate_province_results(
-            code, BASE_SHARES_2022[code], CENSUS[code], 100.0
+            code, BASE_SHARES_2022[code], CENSUS[code], 100.0,
+            allowed_siglas=PARTIES_2022_SIGLAS
         )
 
     # Community totals for 2026
@@ -667,6 +681,7 @@ def generate_full_demo_data(scrutiny_target=85.0):
                 muni_name,
                 BASE_SHARES_2026[prov_code],
                 muni_scrutiny,
+                allowed_siglas=PARTIES_2026_SIGLAS,
             )
             municipalities[prov_code].append(mr)
 

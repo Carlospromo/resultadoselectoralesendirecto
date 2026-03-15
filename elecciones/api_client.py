@@ -1,9 +1,8 @@
 """Client for the Junta de Castilla y León electoral data API.
 
-Two formats are used:
-- /data/ endpoints (live 2026): semicolon-separated CSV with headers
-- /fijos/ endpoints (historical 2022): semicolon-separated, no headers,
-  zero-padded values with implicit 2-decimal percentages
+Both /data/ (live 2026) and /fijos/ (historical 2022) endpoints return
+semicolon-separated lines with zero-padded values and NO header row.
+Percentages use implicit 2-decimal encoding (e.g. "06500" = 65.00%).
 """
 
 import csv
@@ -51,43 +50,45 @@ def _fwpct(v):
         return "0.00"
 
 
-def _parse_fijos_escrutinio(raw):
-    """Parse /fijos/ escrutinio format (semicolon-separated, no headers).
+def _parse_escrutinio_totales(raw):
+    """Parse getEscrutinioTotales format (both /data/ and /fijos/).
 
-    The /fijos/ endpoints return semicolon-delimited lines with zero-padded
-    values and NO header row. Each line has a fixed header section followed
-    by repeating 5-field candidatura blocks.
+    Semicolon-separated, no headers. Used for both 2026 live and 2022 historical.
+
+    The type identifier in field[1] distinguishes record types:
+      "CM" = Community aggregate (first record)
+      "PR" = Province-level data
 
     Header fields (by semicolon index):
-      0: Timestamp/code     e.g. "2202000000"
-      1: CodComunidad       e.g. "CM"
-      2: CodProvincia       e.g. "08", "47", "05"
-      3: CodMunicipio_hi    e.g. "99" (first 2 digits)
-      4: CodMunicipio_lo    e.g. "9"  (last digit) → combined = "999"
-      5: Nombre             e.g. "Castilla y León" (padded to 50 chars)
-      6: NumMesas
-      7: CensoTotal
-      8: CensoEscrutado
-      9: PctEscrutado       (implicit 2 decimals: "10000" = 100.00%)
-     10: Votantes
-     11: PctVotantes
+      0: Timestamp            (YYMMddHHmm, 10 chars)
+      1: Type identifier      "CM" or "PR"
+      2: Código de comunidad  e.g. "08" (CyL)
+      3: Código de provincia  e.g. "47" (Valladolid), "99" for CM
+      4: Valor fijo "9"
+      5: Nombre               (padded to 50 chars)
+      6: Número de mesas totales
+      7: Censo de mesas totales
+      8: Censo escrutado
+      9: Porcentaje censo escrutado  (implicit 2 decimals)
+     10: Total votantes
+     11: Porcentaje votantes
      12: Abstención
-     13: PctAbstención
-     14: Blancos
-     15: PctBlancos
-     16: Nulos
-     17: PctNulos
-     18: TotalEscaños
-     19: unknown (padding)
-     20: unknown (padding)
-     21: unknown (padding)
+     13: Porcentaje abstención
+     14: Votos en blanco
+     15: Porcentaje blancos
+     16: Votos nulos
+     17: Porcentaje nulos
+     18: Diputados a elegir
+     19: Código última candidatura
+     20: Código candidatura más próxima
+     21: Número de votos faltantes
 
     Then repeating candidatura blocks of 5 fields each:
-     22+5i: CodCandidatura
-     23+5i: Siglas (padded)
+     22+5i: Código candidatura
+     23+5i: Siglas (padded 55 chars)
      24+5i: Votos
-     25+5i: PctVotos
-     26+5i: Escaños
+     25+5i: Porcentaje votos
+     26+5i: Diputados electos
 
     Returns list of dicts with keys matching what data_transform expects.
     """
@@ -105,8 +106,88 @@ def _parse_fijos_escrutinio(raw):
             logger.debug("Skipping short line (%d fields): %s", len(fields), line[:80])
             continue
 
+        record_type = fields[1].strip()  # "CM" or "PR"
+        cod_provincia = fields[3].strip()  # province code (field 3, NOT 2)
+        nombre = fields[5].strip()
+        censo_total = fields[7].strip()
+        pct_escrutado = fields[9].strip()
+        votantes = fields[10].strip()
+        blancos = fields[14].strip()
+        nulos = fields[16].strip()
+
+        pct_escrutado_dec = _fwpct(pct_escrutado)
+
+        # Parse candidatura blocks starting at field 22, 5 fields per party
+        remaining = fields[22:]
+        i = 0
+        while i + 4 < len(remaining):
+            cod_cand = remaining[i].strip()
+            siglas = remaining[i + 1].strip()
+            votos = remaining[i + 2].strip()
+            pct_votos = remaining[i + 3].strip()
+            escanos = remaining[i + 4].strip()
+            i += 5
+
+            if not cod_cand or cod_cand == "0000":
+                continue
+            if not siglas:
+                continue
+
+            rows.append({
+                "CODIGO_PROVINCIA": cod_provincia,
+                "CODIGO_MUNICIPIO": "000",
+                "NOMBRE_MUNICIPIO": nombre,
+                "CENSO": censo_total,
+                "PORCENTAJE_ESCRUTADO": pct_escrutado_dec,
+                "VOTANTES": votantes,
+                "VOTOS_BLANCOS": blancos,
+                "VOTOS_NULOS": nulos,
+                "CODIGO_CANDIDATURA": cod_cand,
+                "SIGLAS": siglas,
+                "VOTOS": votos,
+                "PORCENTAJE": _fwpct(pct_votos),
+                "ESCANOS": escanos,
+                "_RECORD_TYPE": record_type,  # "CM" or "PR"
+            })
+
+    if rows:
+        logger.info(
+            "Parsed %d totales rows (types: %s, provinces: %s, sample: %s)",
+            len(rows),
+            sorted(set(r["_RECORD_TYPE"] for r in rows)),
+            sorted(set(r["CODIGO_PROVINCIA"] for r in rows)),
+            [(r["SIGLAS"], r["VOTOS"], r["PORCENTAJE"]) for r in rows[:3]],
+        )
+    else:
+        logger.warning("Parsed 0 totales rows. Raw[:300]: %r", (raw or "")[:300])
+    return rows
+
+
+def _parse_escrutinio_municipios(raw):
+    """Parse getEscrutinioMunicipios format (both /data/ and /fijos/).
+
+    Similar to totales but with municipality-level fields.
+    Field layout may differ slightly (municipality code embedded in early fields).
+    We use fields[2] as province code and fields[3]+fields[4] as municipality code
+    since this endpoint is per-province and the type identifier is not present.
+
+    Returns list of dicts with keys matching what data_transform expects.
+    """
+    if not raw:
+        return []
+
+    rows = []
+    for line in raw.strip().split("\n"):
+        line = line.rstrip("\r")
+        if not line:
+            continue
+
+        fields = line.split(";")
+        if len(fields) < 22:
+            logger.debug("Skipping short muni line (%d fields): %s", len(fields), line[:80])
+            continue
+
         cod_provincia = fields[2].strip()
-        # Municipality code: combine fields 3 and 4 (e.g. "99"+"9"="999" for aggregate)
         cod_municipio = (fields[3].strip() + fields[4].strip())[-3:]
         nombre = fields[5].strip()
         censo_total = fields[7].strip()
@@ -114,13 +195,10 @@ def _parse_fijos_escrutinio(raw):
         votantes = fields[10].strip()
         blancos = fields[14].strip()
         nulos = fields[16].strip()
-        escanos_total = fields[18].strip()
 
         pct_escrutado_dec = _fwpct(pct_escrutado)
 
-        # Parse candidatura blocks starting at field 22, 5 fields per party
-        cand_start = 22
-        remaining = fields[cand_start:]
+        remaining = fields[22:]
         i = 0
         while i + 4 < len(remaining):
             cod_cand = remaining[i].strip()
@@ -153,13 +231,13 @@ def _parse_fijos_escrutinio(raw):
 
     if rows:
         logger.info(
-            "Parsed %d rows from fijos format (provinces: %s, sample: %s)",
+            "Parsed %d municipality rows (provinces: %s, munis: %d)",
             len(rows),
             sorted(set(r["CODIGO_PROVINCIA"] for r in rows)),
-            [(r["SIGLAS"], r["VOTOS"], r["PORCENTAJE"]) for r in rows[:3]],
+            len(set(r["CODIGO_MUNICIPIO"] for r in rows)),
         )
     else:
-        logger.warning("Parsed 0 rows from fijos format. Raw[:300]: %r", (raw or "")[:300])
+        logger.warning("Parsed 0 municipality rows. Raw[:300]: %r", (raw or "")[:300])
     return rows
 
 
@@ -209,12 +287,12 @@ def get_envio():
 def get_escrutinio_totales(envio):
     """Get scrutiny totals by community and province.
 
-    Returns the raw parsed CSV rows (list of dicts).
+    Returns parsed rows (list of dicts) from semicolon-separated format.
     """
     raw = _get(f"/descargas/csv/data/getEscrutinioTotales/{_code}/{envio}")
     if raw is None:
         return None
-    rows = _parse_csv(raw)
+    rows = _parse_escrutinio_totales(raw)
     if not rows:
         logger.warning("Empty escrutinio totales for envio %s. Raw[:300]: %r", envio, raw[:300])
     return rows
@@ -223,14 +301,14 @@ def get_escrutinio_totales(envio):
 def get_escrutinio_municipios(prov_code, envio):
     """Get scrutiny results per municipality for a province.
 
-    Returns the raw parsed CSV rows (list of dicts).
+    Returns parsed rows (list of dicts) from semicolon-separated format.
     """
     raw = _get(
         f"/descargas/csv/data/getEscrutinioMunicipios/{_code}/{prov_code}/{envio}"
     )
     if raw is None:
         return None
-    return _parse_csv(raw)
+    return _parse_escrutinio_municipios(raw)
 
 
 def get_avances_totales(envio):
@@ -247,7 +325,7 @@ def get_avances_totales(envio):
 def get_historico_2022():
     """Get 2022 election results (totals by province) for comparison.
 
-    Uses fixed-width format from /fijos/ endpoints.
+    Same semicolon format as 2026, from /fijos/ endpoints.
     Returns the parsed rows (list of dicts) compatible with data_transform.
     """
     raw = _get(
@@ -255,13 +333,13 @@ def get_historico_2022():
     )
     if raw is None:
         return None
-    return _parse_fijos_escrutinio(raw)
+    return _parse_escrutinio_totales(raw)
 
 
 def get_historico_municipios_2022(prov_code):
     """Get 2022 election results per municipality for a province.
 
-    Uses /fijos/ endpoints (semicolon-separated, no headers).
+    Same semicolon format as 2026, from /fijos/ endpoints.
     Returns the parsed rows (list of dicts) compatible with data_transform.
     """
     raw = _get(
@@ -269,7 +347,7 @@ def get_historico_municipios_2022(prov_code):
     )
     if raw is None:
         return None
-    return _parse_fijos_escrutinio(raw)
+    return _parse_escrutinio_municipios(raw)
 
 
 def get_candidaturas_2022():

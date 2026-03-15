@@ -82,25 +82,21 @@
 
     <!-- MAIN GRID -->
     <main class="dashboard-grid">
-        <!-- LEFT: Results Table -->
+        <!-- LEFT: Results Chart -->
         <section class="panel panel-results">
             <div class="panel-header">
                 <h2>Resultados por candidatura</h2>
-                <span class="panel-badge" id="total-seats-badge">82 esca&ntilde;os</span>
+                <div class="results-controls">
+                    <select id="results-metric">
+                        <option value="seats">Esca&ntilde;os</option>
+                        <option value="pct">% Voto v&aacute;lido</option>
+                        <option value="votes">Total votos</option>
+                    </select>
+                    <span class="panel-badge" id="total-seats-badge">81 esca&ntilde;os</span>
+                </div>
             </div>
-            <div class="results-table-wrap">
-                <table id="results-table">
-                    <thead>
-                        <tr>
-                            <th class="col-party">Candidatura</th>
-                            <th class="col-votes">Votos</th>
-                            <th class="col-pct">%</th>
-                            <th class="col-bar">Distribuci&oacute;n</th>
-                            <th class="col-seats">Esca&ntilde;os</th>
-                        </tr>
-                    </thead>
-                    <tbody id="results-tbody"></tbody>
-                </table>
+            <div class="results-chart-wrap">
+                <canvas id="results-chart"></canvas>
             </div>
         </section>
 

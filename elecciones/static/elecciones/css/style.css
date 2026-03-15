@@ -326,102 +326,32 @@ header {
     grid-column: 1;
 }
 
-.results-table-wrap {
-    overflow-x: auto;
-    padding: 0 4px;
-}
-
-#results-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-
-#results-table th {
-    padding: 10px 14px;
-    text-align: left;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-muted);
-    font-weight: 500;
-    border-bottom: 1px solid var(--border-subtle);
-    position: sticky;
-    top: 0;
-    background: var(--bg-card);
-}
-
-#results-table td {
-    padding: 9px 14px;
-    border-bottom: 1px solid rgba(27, 107, 125, 0.08);
-    vertical-align: middle;
-}
-
-#results-table tr:hover td {
-    background: rgba(27, 107, 125, 0.05);
-}
-
-.col-party { width: 180px; }
-.col-votes { width: 100px; text-align: right; }
-.col-pct { width: 70px; text-align: right; }
-.col-bar { width: 200px; }
-.col-seats { width: 80px; text-align: center; }
-
-.party-cell {
+.results-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-.party-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    flex-shrink: 0;
-}
-
-.party-name {
-    font-weight: 600;
+.results-controls select {
+    background: var(--bg-main);
     color: var(--text-primary);
-}
-
-.votes-cell {
-    font-family: var(--font-mono);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 4px 10px;
     font-size: 12px;
-    text-align: right;
-    color: var(--text-primary);
+    font-family: var(--font-main);
+    cursor: pointer;
 }
 
-.pct-cell {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    text-align: right;
-    color: var(--text-secondary);
+.results-controls select:focus {
+    outline: none;
+    border-color: var(--cyl-accent);
 }
 
-.bar-cell {
-    padding-right: 20px !important;
-}
-
-.dist-bar {
-    height: 18px;
-    border-radius: 3px;
-    transition: width 0.8s ease;
-    min-width: 2px;
+.results-chart-wrap {
     position: relative;
-}
-
-.seats-cell {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 16px;
-    text-align: center;
-    color: var(--cyl-accent);
-}
-
-.seats-cell.zero {
-    color: var(--text-muted);
-    font-weight: 400;
+    height: 350px;
+    padding: 8px 4px 4px;
     font-size: 13px;
 }
 

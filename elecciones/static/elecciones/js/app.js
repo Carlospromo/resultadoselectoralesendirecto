@@ -403,111 +403,189 @@
         "PODEMOS - AV": "PODEMOS-IU"
         // IU-MS-VQ is a new formation in 2026, no 2022 predecessor
     };
+    // Reverse: 2022 siglas that are already represented by a 2026 party
+    var ALIASED_2022 = {};
+    for (var k in COMPARISON_ALIASES) { ALIASED_2022[COMPARISON_ALIASES[k]] = k; }
 
     function lookup22(m22, siglas) {
         return m22[siglas] || m22[COMPARISON_ALIASES[siglas]] || null;
+    }
+
+    // ── Comparison: merge all candidaturas from both elections ──
+    function mergeParties(parties26, parties22) {
+        var m26 = {}, m22 = {};
+        if (parties26) for (var i = 0; i < parties26.length; i++) m26[parties26[i].siglas] = parties26[i];
+        if (parties22) for (var i = 0; i < parties22.length; i++) m22[parties22[i].siglas] = parties22[i];
+
+        var rows = [], seen = {};
+
+        // First pass: all 2026 parties
+        if (parties26) {
+            for (var i = 0; i < parties26.length; i++) {
+                var p = parties26[i];
+                var old = lookup22(m22, p.siglas) || { pct: 0, votes: 0, seats: 0 };
+                seen[p.siglas] = true;
+                // Mark the 2022 alias as seen too
+                if (COMPARISON_ALIASES[p.siglas]) seen[COMPARISON_ALIASES[p.siglas]] = true;
+                rows.push({
+                    siglas: p.siglas, color: p.color,
+                    pct26: p.pct, votes26: p.votes, seats26: p.seats,
+                    pct22: old.pct || 0, votes22: old.votes || 0, seats22: old.seats || 0
+                });
+            }
+        }
+
+        // Second pass: 2022-only parties not yet seen and not aliased
+        if (parties22) {
+            for (var i = 0; i < parties22.length; i++) {
+                var p = parties22[i];
+                if (seen[p.siglas]) continue;
+                if (ALIASED_2022[p.siglas]) continue; // predecessor already represented
+                rows.push({
+                    siglas: p.siglas, color: p.color,
+                    pct26: 0, votes26: 0, seats26: 0,
+                    pct22: p.pct, votes22: p.votes, seats22: p.seats || 0
+                });
+            }
+        }
+
+        return rows;
+    }
+
+    // ── Sortable comparison table ──
+    var compSortCol = "votes26";
+    var compSortAsc = false;
+
+    function sortCompRows(rows, col, asc) {
+        rows.sort(function(a, b) {
+            var va = a[col], vb = b[col];
+            if (typeof va === "string") return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+            return asc ? va - vb : vb - va;
+        });
+    }
+
+    function compHeader(label, col) {
+        var arrow = "";
+        if (compSortCol === col) arrow = compSortAsc ? " ▲" : " ▼";
+        return '<th data-sort="' + col + '" style="cursor:pointer;' +
+            (col === "siglas" ? 'text-align:left' : '') + '">' + label + arrow + '</th>';
+    }
+
+    function renderCompRows(tbody, rows) {
+        var html = "";
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            if (r.votes26 === 0 && r.votes22 === 0) continue;
+            var vPP = ((r.pct26 - r.pct22) / 100).toFixed(2);
+            var vV = r.votes26 - r.votes22;
+            var vS = r.seats26 - r.seats22;
+            html += '<tr>' +
+                '<td><div class="party-cell"><span class="party-dot" style="background:' + r.color + '"></span>' + r.siglas + '</div></td>' +
+                '<td>' + pct(r.pct22) + '%</td>' +
+                '<td>' + pct(r.pct26) + '%</td>' +
+                '<td class="' + clsVar(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +
+                '<td>' + fmt(r.votes22) + '</td>' +
+                '<td>' + fmt(r.votes26) + '</td>' +
+                '<td class="' + clsVar(vV) + '">' + signF(vV) + fmt(vV) + '</td>' +
+                '<td>' + r.seats22 + '</td>' +
+                '<td>' + r.seats26 + '</td>' +
+                '<td class="' + clsVar(vS) + '">' + signF(vS) + vS + '</td>' +
+                '</tr>';
+        }
+        tbody.innerHTML = html;
+    }
+
+    function bindCompSort(table, rows, tbody, extraRowHtml) {
+        var ths = table.querySelectorAll("thead th[data-sort]");
+        for (var i = 0; i < ths.length; i++) {
+            ths[i].addEventListener("click", (function(col) {
+                return function() {
+                    if (compSortCol === col) { compSortAsc = !compSortAsc; }
+                    else { compSortCol = col; compSortAsc = false; }
+                    sortCompRows(rows, compSortCol, compSortAsc);
+                    renderCompRows(tbody, rows);
+                    if (extraRowHtml) tbody.innerHTML += extraRowHtml;
+                    // Update header arrows
+                    var parent = this.parentElement;
+                    var allTh = parent.querySelectorAll("th[data-sort]");
+                    for (var j = 0; j < allTh.length; j++) {
+                        var c = allTh[j].dataset.sort;
+                        var lbl = allTh[j].textContent.replace(/ [▲▼]$/, "");
+                        if (c === compSortCol) lbl += compSortAsc ? " ▲" : " ▼";
+                        allTh[j].textContent = lbl;
+                    }
+                };
+            })(ths[i].dataset.sort));
+        }
+    }
+
+    function renderComparisonHeader(thead) {
+        thead.innerHTML = '<tr>' +
+            compHeader("Candidatura", "siglas") +
+            compHeader("2022 %", "pct22") + compHeader("2026 %", "pct26") + compHeader("Var. (pp)", "_varpp") +
+            compHeader("2022 Votos", "votes22") + compHeader("2026 Votos", "votes26") + compHeader("Var. Votos", "_varv") +
+            compHeader("2022 Esc.", "seats22") + compHeader("2026 Esc.", "seats26") + compHeader("Var.", "_vars") +
+            '</tr>';
     }
 
     function renderComparisonCommunity(d) {
         var c26 = d.community_2026;
         var c22 = d.community_2022;
         var tbody = $("#comparison-tbody");
-        var m22 = {};
-        if (c22 && c22.parties) {
-            for (var i = 0; i < c22.parties.length; i++) m22[c22.parties[i].siglas] = c22.parties[i];
+        var table = tbody.parentElement;
+        var thead = table.querySelector("thead");
+
+        renderComparisonHeader(thead);
+
+        var rows = mergeParties(c26 ? c26.parties : null, c22 ? c22.parties : null);
+        // Add computed sort fields for variation columns
+        for (var i = 0; i < rows.length; i++) {
+            rows[i]._varpp = rows[i].pct26 - rows[i].pct22;
+            rows[i]._varv = rows[i].votes26 - rows[i].votes22;
+            rows[i]._vars = rows[i].seats26 - rows[i].seats22;
         }
-
-        // Update header for community view
-        var thead = tbody.parentElement.querySelector("thead");
-        thead.innerHTML = '<tr>' +
-            '<th style="text-align:left">Candidatura</th>' +
-            '<th>2022 %</th><th>2026 %</th><th>Var. (pp)</th>' +
-            '<th>2022 Votos</th><th>2026 Votos</th><th>Var. Votos</th>' +
-            '<th>2022 Esc.</th><th>2026 Esc.</th><th>Var.</th></tr>';
-
-        var html = "";
-        for (var i = 0; i < c26.parties.length; i++) {
-            var p = c26.parties[i];
-            var old22 = lookup22(m22, p.siglas);
-            if (p.votes === 0 && !old22) continue;
-            var old = old22 || { pct: 0, votes: 0, seats: 0 };
-            var vPP = ((p.pct - old.pct) / 100).toFixed(2);
-            var vV = p.votes - old.votes;
-            var vS = p.seats - (old.seats || 0);
-
-            html += '<tr>' +
-                '<td><div class="party-cell"><span class="party-dot" style="background:' + p.color + '"></span>' + p.siglas + '</div></td>' +
-                '<td>' + pct(old.pct) + '%</td>' +
-                '<td>' + pct(p.pct) + '%</td>' +
-                '<td class="' + clsVar(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +
-                '<td>' + fmt(old.votes) + '</td>' +
-                '<td>' + fmt(p.votes) + '</td>' +
-                '<td class="' + clsVar(vV) + '">' + signF(vV) + fmt(vV) + '</td>' +
-                '<td>' + (old.seats || 0) + '</td>' +
-                '<td>' + p.seats + '</td>' +
-                '<td class="' + clsVar(vS) + '">' + signF(vS) + vS + '</td>' +
-                '</tr>';
-        }
-        tbody.innerHTML = html;
+        sortCompRows(rows, compSortCol, compSortAsc);
+        renderCompRows(tbody, rows);
+        bindCompSort(table, rows, tbody, null);
     }
 
     function renderComparisonProvince(d, provCode) {
         var p26 = d.provinces_2026 ? d.provinces_2026[provCode] : null;
         var p22 = d.provinces_2022 ? d.provinces_2022[provCode] : null;
         var tbody = $("#comparison-tbody");
+        var table = tbody.parentElement;
+        var thead = table.querySelector("thead");
 
-        // Update header for province view
-        var thead = tbody.parentElement.querySelector("thead");
-        thead.innerHTML = '<tr>' +
-            '<th style="text-align:left">Candidatura</th>' +
-            '<th>2022 %</th><th>2026 %</th><th>Var. (pp)</th>' +
-            '<th>2022 Votos</th><th>2026 Votos</th><th>Var. Votos</th>' +
-            '<th>2022 Esc.</th><th>2026 Esc.</th><th>Var.</th></tr>';
+        renderComparisonHeader(thead);
 
-        if (!p26) {
-            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:20px;">Sin datos de 2026</td></tr>';
+        if (!p26 && !p22) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:20px;">Sin datos</td></tr>';
             return;
         }
 
-        var m22 = {};
-        if (p22 && p22.parties) {
-            for (var i = 0; i < p22.parties.length; i++) m22[p22.parties[i].siglas] = p22.parties[i];
+        var rows = mergeParties(p26 ? p26.parties : null, p22 ? p22.parties : null);
+        for (var i = 0; i < rows.length; i++) {
+            rows[i]._varpp = rows[i].pct26 - rows[i].pct22;
+            rows[i]._varv = rows[i].votes26 - rows[i].votes22;
+            rows[i]._vars = rows[i].seats26 - rows[i].seats22;
+        }
+        sortCompRows(rows, compSortCol, compSortAsc);
+
+        // Participation row
+        var extraHtml = "";
+        if (p26) {
+            var partDiff = p22 ? ((p26.participation_pct - p22.participation_pct) / 100).toFixed(2) : "\u2014";
+            extraHtml = '<tr style="border-top:2px solid var(--border-medium);">' +
+                '<td><strong>Participaci\u00f3n</strong></td>' +
+                '<td>' + (p22 ? pct(p22.participation_pct) + '%' : '\u2014') + '</td>' +
+                '<td>' + pct(p26.participation_pct) + '%</td>' +
+                '<td class="' + (p22 ? clsVar(parseFloat(partDiff)) : '') + '">' + (p22 ? signF(parseFloat(partDiff)) + partDiff : '\u2014') + '</td>' +
+                '<td colspan="6"></td></tr>';
         }
 
-        var html = "";
-        for (var i = 0; i < p26.parties.length; i++) {
-            var p = p26.parties[i];
-            var old22 = lookup22(m22, p.siglas);
-            if (p.votes === 0 && !old22) continue;
-            var old = old22 || { pct: 0, votes: 0, seats: 0 };
-            var vPP = ((p.pct - old.pct) / 100).toFixed(2);
-            var vV = p.votes - old.votes;
-            var vS = p.seats - (old.seats || 0);
-
-            html += '<tr>' +
-                '<td><div class="party-cell"><span class="party-dot" style="background:' + p.color + '"></span>' + p.siglas + '</div></td>' +
-                '<td>' + pct(old.pct) + '%</td>' +
-                '<td>' + pct(p.pct) + '%</td>' +
-                '<td class="' + clsVar(parseFloat(vPP)) + '">' + signF(parseFloat(vPP)) + vPP + '</td>' +
-                '<td>' + fmt(old.votes) + '</td>' +
-                '<td>' + fmt(p.votes) + '</td>' +
-                '<td class="' + clsVar(vV) + '">' + signF(vV) + fmt(vV) + '</td>' +
-                '<td>' + (old.seats || 0) + '</td>' +
-                '<td>' + p.seats + '</td>' +
-                '<td class="' + clsVar(vS) + '">' + signF(vS) + vS + '</td>' +
-                '</tr>';
-        }
-
-        // Add participation/census comparison row
-        var partDiff = p22 ? ((p26.participation_pct - p22.participation_pct) / 100).toFixed(2) : "\u2014";
-        html += '<tr style="border-top:2px solid var(--border-medium);">' +
-            '<td><strong>Participaci\u00f3n</strong></td>' +
-            '<td>' + (p22 ? pct(p22.participation_pct) + '%' : '\u2014') + '</td>' +
-            '<td>' + pct(p26.participation_pct) + '%</td>' +
-            '<td class="' + (p22 ? clsVar(parseFloat(partDiff)) : '') + '">' + (p22 ? signF(parseFloat(partDiff)) + partDiff : '\u2014') + '</td>' +
-            '<td colspan="6"></td></tr>';
-
-        tbody.innerHTML = html;
+        renderCompRows(tbody, rows);
+        if (extraHtml) tbody.innerHTML += extraHtml;
+        bindCompSort(table, rows, tbody, extraHtml);
     }
 
     function renderComparisonMunicipalities(d, provCode) {

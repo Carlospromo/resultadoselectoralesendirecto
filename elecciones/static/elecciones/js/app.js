@@ -90,7 +90,7 @@
 
         renderKPIs(d.community_2026, d.community_2022);
         renderMeta(d);
-        renderResultsTable(d.community_2026);
+        renderResultsChart(d.community_2026, d.community_2022);
         renderHemicycle(d.community_2026);
         renderPacts(d.community_2026);
         renderLastSeat(d.last_seat);
@@ -152,30 +152,173 @@
         }
     }
 
-    // ── Results Table ──
-    function renderResultsTable(c) {
-        var tbody = $("#results-tbody");
-        var maxVotes = Math.max.apply(null, c.parties.map(function(p) { return p.votes; }));
-        var html = "";
+    // ── Results Chart (Chart.js grouped bars: 2022 vs 2026) ──
+    var resultsChart = null;
 
-        for (var i = 0; i < c.parties.length; i++) {
-            var p = c.parties[i];
-            if (p.votes === 0) continue;
-            var barW = maxVotes > 0 ? (p.votes / maxVotes * 100) : 0;
-            var sClass = p.seats > 0 ? "" : "zero";
-            html += '<tr>' +
-                '<td class="col-party"><div class="party-cell">' +
-                '<span class="party-dot" style="background:' + p.color + '"></span>' +
-                '<span class="party-name">' + p.siglas + '</span>' +
-                '</div></td>' +
-                '<td class="votes-cell">' + fmt(p.votes) + '</td>' +
-                '<td class="pct-cell">' + pct(p.pct) + '%</td>' +
-                '<td class="bar-cell"><div class="dist-bar" style="width:' + barW + '%;background:' + p.color + '"></div></td>' +
-                '<td class="seats-cell ' + sClass + '">' + (p.seats > 0 ? p.seats : "\u2014") + '</td>' +
-                '</tr>';
-        }
-        tbody.innerHTML = html;
+    function getResultsMetric() {
+        var sel = $("#results-metric");
+        return sel ? sel.value : "seats";
     }
+
+    function buildResultsChartData(c26, c22, metric) {
+        // Build a map of 2022 parties
+        var map22 = {};
+        if (c22 && c22.parties) {
+            for (var i = 0; i < c22.parties.length; i++) {
+                map22[c22.parties[i].siglas] = c22.parties[i];
+            }
+        }
+
+        // Use 2026 parties as the base list, filter parties with any data
+        var labels = [], data26 = [], data22 = [], colors26 = [], colors22 = [];
+        var parties = (c26 && c26.parties && c26.parties.length > 0) ? c26.parties : (c22 ? c22.parties : []);
+
+        // Collect all party siglas from both years (ordered by 2026 if available)
+        var seen = {};
+        var allParties = [];
+        if (c26 && c26.parties) {
+            for (var i = 0; i < c26.parties.length; i++) {
+                var s = c26.parties[i].siglas;
+                if (!seen[s]) { seen[s] = true; allParties.push(c26.parties[i]); }
+            }
+        }
+        if (c22 && c22.parties) {
+            for (var i = 0; i < c22.parties.length; i++) {
+                var s = c22.parties[i].siglas;
+                if (!seen[s]) { seen[s] = true; allParties.push(c22.parties[i]); }
+            }
+        }
+
+        for (var i = 0; i < allParties.length; i++) {
+            var p = allParties[i];
+            var siglas = p.siglas;
+            var p26 = (c26 && c26.parties) ? c26.parties.find(function(x) { return x.siglas === siglas; }) : null;
+            var p22 = map22[siglas] || null;
+
+            var v26 = 0, v22 = 0;
+            if (metric === "seats") {
+                v26 = p26 ? p26.seats : 0;
+                v22 = p22 ? p22.seats : 0;
+            } else if (metric === "pct") {
+                v26 = p26 ? p26.pct / 100 : 0;
+                v22 = p22 ? p22.pct / 100 : 0;
+            } else {
+                v26 = p26 ? p26.votes : 0;
+                v22 = p22 ? p22.votes : 0;
+            }
+
+            if (v26 === 0 && v22 === 0) continue;
+
+            labels.push(siglas);
+            data26.push(v26);
+            data22.push(v22);
+            colors26.push(p.color);
+            colors22.push(p.color + "88"); // semi-transparent for 2022
+        }
+
+        return { labels: labels, data26: data26, data22: data22, colors26: colors26, colors22: colors22 };
+    }
+
+    function renderResultsChart(c26, c22) {
+        var metric = getResultsMetric();
+        var d = buildResultsChartData(c26, c22, metric);
+
+        var metricLabels = { seats: "Escaños", pct: "% Voto válido", votes: "Total votos" };
+        var yTitle = metricLabels[metric] || "";
+
+        var canvas = $("#results-chart");
+        if (!canvas) return;
+
+        if (resultsChart) {
+            resultsChart.destroy();
+            resultsChart = null;
+        }
+
+        var ctx = canvas.getContext("2d");
+        resultsChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: d.labels,
+                datasets: [
+                    {
+                        label: "2026",
+                        data: d.data26,
+                        backgroundColor: d.colors26,
+                        borderColor: d.colors26,
+                        borderWidth: 1,
+                        borderRadius: 3,
+                    },
+                    {
+                        label: "2022",
+                        data: d.data22,
+                        backgroundColor: d.colors22,
+                        borderColor: d.colors22.map(function(c) { return c.replace("88", "66"); }),
+                        borderWidth: 1,
+                        borderRadius: 3,
+                        borderDash: [3, 3],
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: "top",
+                        labels: {
+                            color: "#c0d0d8",
+                            font: { size: 11, family: "'Inter', sans-serif" },
+                            boxWidth: 14,
+                            padding: 12,
+                        },
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                var val = ctx.parsed.y;
+                                if (metric === "pct") return ctx.dataset.label + ": " + val.toFixed(2) + "%";
+                                if (metric === "votes") return ctx.dataset.label + ": " + val.toLocaleString("es-ES");
+                                return ctx.dataset.label + ": " + val;
+                            },
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        ticks: { color: "#8ca0a8", font: { size: 11, weight: "600" } },
+                        grid: { display: false },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: yTitle, color: "#8ca0a8", font: { size: 11 } },
+                        ticks: {
+                            color: "#8ca0a8",
+                            font: { size: 10 },
+                            callback: function(val) {
+                                if (metric === "pct") return val.toFixed(1) + "%";
+                                if (metric === "votes" && val >= 1000) return (val / 1000).toFixed(0) + "k";
+                                return val;
+                            },
+                        },
+                        grid: { color: "rgba(140,160,168,0.12)" },
+                    },
+                },
+            },
+        });
+    }
+
+    // Listen for metric change
+    (function() {
+        var sel = $("#results-metric");
+        if (sel) {
+            sel.addEventListener("change", function() {
+                if (state.data) {
+                    renderResultsChart(state.data.community_2026, state.data.community_2022);
+                }
+            });
+        }
+    })();
 
     // ── Hemicycle (Canvas) ──
     function renderHemicycle(c) {

@@ -8,7 +8,7 @@ import logging
 from datetime import datetime
 
 import config
-from demo_data import PARTIES, dhondt
+from demo_data import PARTIES
 
 logger = logging.getLogger(__name__)
 
@@ -186,6 +186,17 @@ def transform_escrutinio(rows, is_2022=False):
 
         if not is_community:
             if prov_code not in provinces:
+                # Last-seat fields from API (same for all rows of this province)
+                cod_ultima = str(_find_field(
+                    row, "COD_ULTIMA_CANDIDATURA"
+                ) or "").strip()
+                cod_proxima = str(_find_field(
+                    row, "COD_PROXIMA_CANDIDATURA"
+                ) or "").strip()
+                votos_faltantes = _safe_int(_find_field(
+                    row, "VOTOS_FALTANTES"
+                ))
+
                 provinces[prov_code] = {
                     "province_code": prov_code,
                     "province_name": config.PROVINCES[prov_code],
@@ -207,6 +218,9 @@ def transform_escrutinio(rows, is_2022=False):
                     "nulos": nulos,
                     "nulos_pct": 0,
                     "total_seats": config.SEATS_PER_PROVINCE.get(prov_code, 0),
+                    "cod_ultima_candidatura": cod_ultima,
+                    "cod_proxima_candidatura": cod_proxima,
+                    "votos_faltantes": votos_faltantes,
                     "parties": [],
                 }
                 # Update census/voters if this row has them
@@ -505,73 +519,51 @@ def transform_avances(rows):
 
 
 def compute_last_seat(provinces):
-    """Compute last seat analysis per province."""
+    """Build last seat analysis per province using API-provided fields.
+
+    Each province dict already contains:
+      - cod_ultima_candidatura: code of the party holding the last seat
+      - cod_proxima_candidatura: code of the closest competitor
+      - votos_faltantes: votes difference to overtake
+    We resolve the candidature codes to party siglas/colors.
+    """
     analysis = []
     for prov_code, prov in provinces.items():
         seats = config.SEATS_PER_PROVINCE.get(prov_code, 0)
         if seats == 0:
             continue
 
-        votes = {p["siglas"]: p["votes"] for p in prov["parties"]}
-        total_v = sum(votes.values())
-        eligible = {
-            k: v for k, v in votes.items() if total_v > 0 and v / total_v >= 0.03
-        }
-        if not eligible or seats <= 1:
+        cod_ultima = prov.get("cod_ultima_candidatura", "")
+        cod_proxima = prov.get("cod_proxima_candidatura", "")
+        votos_faltantes = prov.get("votos_faltantes", 0)
+
+        if not cod_ultima:
             continue
 
-        current = dhondt(votes, seats)
-        reduced = dhondt(votes, seats - 1)
+        # Build a map of candidature code -> party info from this province's rows
+        code_to_party = {}
+        for p in prov.get("parties", []):
+            code_to_party[str(p["code"]).strip().zfill(4)] = p
 
-        last_winner = None
-        for party, s in current.items():
-            if s > reduced.get(party, 0):
-                last_winner = party
-                break
-        if not last_winner:
-            last_winner = max(current, key=current.get)
+        # Resolve last seat winner
+        winner_party = code_to_party.get(cod_ultima.zfill(4))
+        last_seat_winner = winner_party["siglas"] if winner_party else cod_ultima
+        winner_color = winner_party["color"] if winner_party else "#666"
 
-        last_winner_q = (
-            votes.get(last_winner, 0) / current[last_winner]
-            if current.get(last_winner, 0) > 0
-            else 0
-        )
-
-        closest = None
-        min_diff = float("inf")
-        for party, v in eligible.items():
-            if party == last_winner:
-                continue
-            quotient = v / (current.get(party, 0) + 1)
-            diff = last_winner_q - quotient
-            if 0 < diff < min_diff:
-                min_diff = diff
-                closest = party
-
-        votes_needed = (
-            int(min_diff * (current.get(closest, 0) + 1)) + 1
-            if closest and min_diff != float("inf")
-            else 0
-        )
-
-        winner_color = next(
-            (p["color"] for p in PARTIES if p["siglas"] == last_winner), "#666"
-        )
-        closest_color = (
-            next((p["color"] for p in PARTIES if p["siglas"] == closest), "#666")
-            if closest
-            else "#666"
-        )
+        # Resolve closest competitor
+        closest_party = code_to_party.get(cod_proxima.zfill(4)) if cod_proxima else None
+        closest_competitor = closest_party["siglas"] if closest_party else (cod_proxima or "\u2014")
+        closest_color = closest_party["color"] if closest_party else "#666"
 
         analysis.append({
             "province_code": prov_code,
             "province_name": config.PROVINCES[prov_code],
             "seats": seats,
-            "last_seat_winner": last_winner,
+            "last_seat_winner": last_seat_winner,
             "last_seat_winner_color": winner_color,
-            "closest_competitor": closest or "\u2014",
+            "closest_competitor": closest_competitor,
             "closest_competitor_color": closest_color,
-            "votes_difference": votes_needed,
+            "votes_difference": votos_faltantes,
         })
 
     return analysis

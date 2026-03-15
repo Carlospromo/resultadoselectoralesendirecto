@@ -12,6 +12,23 @@ from elecciones.models import CachedAPIResponse
 
 logger = logging.getLogger(__name__)
 
+# Bump this version whenever party mappings change to auto-invalidate cache
+_CACHE_VERSION = "v3"
+
+
+def _vkey(key):
+    return f"{key}_{_CACHE_VERSION}"
+
+
+def _invalidate_old(base_key):
+    """Delete any cached entries for this base key with old versions."""
+    try:
+        CachedAPIResponse.objects.filter(key__startswith=base_key).exclude(
+            key=_vkey(base_key)
+        ).delete()
+    except Exception:
+        pass
+
 
 def get_2022_totals():
     """Get 2022 community + province totals.
@@ -19,12 +36,16 @@ def get_2022_totals():
     Returns the same structure as data_transform.transform_escrutinio():
     {"community": {...}, "provinces": {...}} or None.
     """
+    base_key = "historico_totales_2022"
     try:
-        cached = CachedAPIResponse.objects.filter(key="historico_totales_2022").first()
+        cached = CachedAPIResponse.objects.filter(key=_vkey(base_key)).first()
         if cached:
             return cached.data
     except Exception:
         logger.debug("Cache table not ready, trying live API")
+
+    # Invalidate stale cache entries with old versions
+    _invalidate_old(base_key)
 
     # Fallback to live API
     rows = api_client.get_historico_2022()
@@ -34,7 +55,7 @@ def get_2022_totals():
         if result:
             try:
                 CachedAPIResponse.objects.update_or_create(
-                    key="historico_totales_2022",
+                    key=_vkey(base_key),
                     defaults={"data": result},
                 )
             except Exception:
@@ -48,14 +69,17 @@ def get_2022_municipalities(prov_code):
 
     Returns list of municipality dicts or [].
     """
-    cache_key = f"historico_municipios_2022_{prov_code}"
+    base_key = f"historico_municipios_2022_{prov_code}"
 
     try:
-        cached = CachedAPIResponse.objects.filter(key=cache_key).first()
+        cached = CachedAPIResponse.objects.filter(key=_vkey(base_key)).first()
         if cached:
             return cached.data
     except Exception:
         logger.debug("Cache table not ready, trying live API")
+
+    # Invalidate stale cache entries with old versions
+    _invalidate_old(base_key)
 
     # Fallback to live API
     rows = api_client.get_historico_municipios_2022(prov_code)
@@ -65,7 +89,7 @@ def get_2022_municipalities(prov_code):
         if munis:
             try:
                 CachedAPIResponse.objects.update_or_create(
-                    key=cache_key,
+                    key=_vkey(base_key),
                     defaults={"data": munis},
                 )
             except Exception:

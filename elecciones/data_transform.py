@@ -551,7 +551,7 @@ def compute_last_seat(provinces, candidaturas=None):
 
     def _resolve(code, prov):
         """Resolve a candidature code to (siglas, color)."""
-        if not code:
+        if not code or code.strip("0") == "":
             return ("\u2014", "#666")
         padded = code.zfill(4)
 
@@ -588,7 +588,8 @@ def compute_last_seat(provinces, candidaturas=None):
         cod_proxima = prov.get("cod_proxima_candidatura", "")
         votos_faltantes = prov.get("votos_faltantes", 0)
 
-        if not cod_ultima:
+        # Skip provinces with no seat allocation yet (codes are all zeros)
+        if not cod_ultima or cod_ultima.strip("0") == "":
             continue
 
         last_seat_winner, winner_color = _resolve(cod_ultima, prov)

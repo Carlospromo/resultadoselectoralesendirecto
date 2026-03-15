@@ -654,6 +654,34 @@
         return "#E74C3C";
     }
 
+    function hexToHSL(hex) {
+        var r = parseInt(hex.slice(1, 3), 16) / 255;
+        var g = parseInt(hex.slice(3, 5), 16) / 255;
+        var b = parseInt(hex.slice(5, 7), 16) / 255;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b);
+        var h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+            var d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+            else if (max === g) h = ((b - r) / d + 2) / 6;
+            else h = ((r - g) / d + 4) / 6;
+        }
+        return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+    }
+
+    function partyGradientColor(baseHex, votePct) {
+        // votePct is pct*100 (e.g. 4235 = 42.35%). Convert to 0-100.
+        var pct100 = votePct / 100;
+        // ratio maps 0-50% vote share to 0-1
+        var ratio = Math.min(pct100 / 50, 1);
+        var hsl = hexToHSL(baseHex);
+        // High vote = full saturation + low lightness (vivid), low vote = desaturated + high lightness (pale)
+        var sat = 15 + ratio * (hsl[1] - 15);
+        var lit = 85 - ratio * (85 - Math.max(hsl[2], 30));
+        return "hsl(" + hsl[0] + "," + Math.round(sat) + "%," + Math.round(lit) + "%)";
+    }
+
     function getFeatureFill(metric, parties, participation_pct, scrutiny_pct, selectedParty) {
         if (!parties || parties.length === 0) return "#1E2832";
 
@@ -666,7 +694,6 @@
         } else if (metric === "party" && selectedParty) {
             var votePct = getPartyColor(parties, selectedParty);
             if (votePct === 0) return "#1E2832";
-            // Find the party's base color
             var partyColor = "#4DC9E6";
             for (var i = 0; i < parties.length; i++) {
                 if (parties[i].siglas === selectedParty) {
@@ -674,10 +701,7 @@
                     break;
                 }
             }
-            // Intensity based on vote percentage (0-50% range mapped to opacity)
-            var ratio = Math.min((votePct / 100) / 50, 1);
-            var opacity = 0.2 + ratio * 0.7;
-            return partyColor;
+            return partyGradientColor(partyColor, votePct);
         }
         return "#1E2832";
     }
@@ -691,20 +715,23 @@
                     break;
                 }
             }
-            if (votePct === 0) return 0.1;
-            return 0.2 + Math.min((votePct / 100) / 50, 1) * 0.6;
+            if (votePct === 0) return 0.15;
+            return 0.75;
         }
         return 0.6;
     }
 
     function buildPopup(name, data, isProvince) {
-        var top5 = data.parties.slice(0, 5).filter(function(p) { return p.votes > 0; });
+        // Sort parties by votes descending, take top 5 with votes > 0
+        var sorted = data.parties.slice().sort(function(a, b) { return b.votes - a.votes; });
+        var top5 = sorted.slice(0, 5).filter(function(p) { return p.votes > 0; });
         var rows = "";
         for (var i = 0; i < top5.length; i++) {
             var p = top5[i];
             rows += '<div class="popup-row">' +
                 '<span class="popup-party"><span class="popup-dot" style="background:' + p.color + '"></span>' + p.siglas + '</span>' +
-                '<span class="popup-val">' + pct(p.pct) + '%' + (isProvince ? ' \u00b7 ' + (p.seats || 0) + ' esc.' : '') + '</span></div>';
+                '<span class="popup-val">' + fmt(p.votes) + ' <small>(' + pct(p.pct) + '%)</small>' +
+                (isProvince ? ' <small>\u00b7 ' + (p.seats || 0) + ' esc.</small>' : '') + '</span></div>';
         }
         return '<div class="popup-title">' + name + '</div>' +
             '<div class="popup-row"><span>Escrutado</span><span class="popup-val">' + pct(data.scrutiny_pct) + '%</span></div>' +
@@ -735,8 +762,21 @@
                 '<span class="map-legend-item"><span class="map-legend-dot" style="background:#4DC9E6"></span>85-95%</span>' +
                 '<span class="map-legend-item"><span class="map-legend-dot" style="background:#2ECC71"></span>&gt;95%</span>';
         } else if (metric === "party" && selectedParty) {
-            html = '<span class="map-legend-title">% voto v\u00e1lido ' + selectedParty + ':</span>' +
-                '<span class="map-legend-item">Intensidad = porcentaje de voto</span>';
+            // Find base color for gradient preview
+            var baseC = "#4DC9E6";
+            var kp = [
+                {s:"PP",c:"#1D6FB4"},{s:"PSOE",c:"#E30613"},{s:"VOX",c:"#63BE21"},
+                {s:"SORIA YA!",c:"#8B45A6"},{s:"UPL",c:"#7B2D8E"},{s:"XAV",c:"#FF8C00"},
+                {s:"PODEMOS - AV",c:"#6B2F6B"},{s:"IU-MS-VQ",c:"#C02020"},{s:"PODEMOS-IU",c:"#6B2F6B"}
+            ];
+            for (var li = 0; li < kp.length; li++) { if (kp[li].s === selectedParty) { baseC = kp[li].c; break; } }
+            var gradLow = partyGradientColor(baseC, 500);
+            var gradMid = partyGradientColor(baseC, 2000);
+            var gradHigh = partyGradientColor(baseC, 5000);
+            html = '<span class="map-legend-title">% voto ' + selectedParty + ':</span>' +
+                '<span class="map-legend-item" style="display:inline-flex;align-items:center;gap:3px;">' +
+                '<span style="display:inline-block;width:60px;height:12px;border-radius:3px;background:linear-gradient(to right,' + gradLow + ',' + gradMid + ',' + gradHigh + ');"></span>' +
+                ' Menos \u2192 M\u00e1s</span>';
         }
         legendEl.innerHTML = html;
     }
@@ -870,36 +910,6 @@
                 state.map.fitBounds(state.geoLayer.getBounds(), { padding: [20, 20] });
             } else if (!filterProv) {
                 state.map.setView([41.65, -4.72], 7);
-            }
-
-            // Province label markers
-            var provEntries = Object.entries(APP_CONFIG.provinces);
-            for (var i = 0; i < provEntries.length; i++) {
-                var code = provEntries[i][0];
-                if (filterProv && code !== filterProv) continue;
-                var name = provEntries[i][1];
-                var prov = d.provinces_2026 ? d.provinces_2026[code] : null;
-                var coords = PROV_CENTER[code];
-                if (!prov || !coords) continue;
-
-                var winner = prov.parties && prov.parties[0] ? prov.parties[0] : null;
-                var marker = L.marker(coords, {
-                    icon: L.divIcon({
-                        className: "",
-                        html: '<div style="' +
-                            'background:rgba(10,15,20,0.88);color:#E8EDF2;padding:4px 8px;border-radius:5px;' +
-                            'font-size:11px;font-weight:600;font-family:DM Sans,sans-serif;white-space:nowrap;' +
-                            'border:1px solid rgba(77,201,230,0.25);text-align:center;pointer-events:none;' +
-                            'line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,0.4);' +
-                            '">' + name + '<br>' +
-                            '<span style="font-family:JetBrains Mono,monospace;font-size:10px;color:' + (winner ? winner.color : '#888') + ';">' +
-                            (winner ? winner.siglas : "\u2014") + ' ' + pct(winner ? winner.pct : 0) + '%</span></div>',
-                        iconSize: [0, 0],
-                        iconAnchor: [30, 20],
-                    }),
-                    interactive: false,
-                });
-                marker.addTo(state.markerLayer);
             }
         }
     }

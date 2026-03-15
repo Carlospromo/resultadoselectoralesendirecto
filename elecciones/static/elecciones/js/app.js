@@ -97,7 +97,7 @@
 
         renderKPIs(d.community_2026, d.community_2022);
         renderMeta(d);
-        renderResultsChart(d.community_2026, d.community_2022);
+        updateResultsChart();
         renderLastSeat(d.last_seat);
         renderComparison(d);
         renderMap(d);
@@ -327,15 +327,29 @@
         });
     }
 
-    // Listen for metric change
+    function updateResultsChart() {
+        if (!state.data) return;
+        var provCode = $("#results-province") ? $("#results-province").value : "";
+        var c26, c22;
+        if (provCode) {
+            c26 = state.data.provinces_2026 ? state.data.provinces_2026[provCode] : null;
+            c22 = state.data.provinces_2022 ? state.data.provinces_2022[provCode] : null;
+        } else {
+            c26 = state.data.community_2026;
+            c22 = state.data.community_2022;
+        }
+        if (c26) renderResultsChart(c26, c22);
+    }
+
+    // Listen for metric/province change
     (function() {
         var sel = $("#results-metric");
         if (sel) {
-            sel.addEventListener("change", function() {
-                if (state.data) {
-                    renderResultsChart(state.data.community_2026, state.data.community_2022);
-                }
-            });
+            sel.addEventListener("change", function() { updateResultsChart(); });
+        }
+        var psel = $("#results-province");
+        if (psel) {
+            psel.addEventListener("change", function() { updateResultsChart(); });
         }
     })();
 
@@ -909,9 +923,9 @@
         selectsPopulated = true;
 
         var selectors = [
-            $("#province-select"),
             $("#map-province"),
             $("#comparison-province"),
+            $("#results-province"),
         ];
         var entries = Object.entries(APP_CONFIG.provinces);
         for (var i = 0; i < entries.length; i++) {
@@ -923,9 +937,49 @@
                 selectors[j].appendChild(opt);
             }
         }
+
+        // Province buttons
+        var btnContainer = $("#province-buttons");
+        if (btnContainer) {
+            for (var i = 0; i < entries.length; i++) {
+                var btn = document.createElement("button");
+                btn.className = "province-btn" + (i === 0 ? " active" : "");
+                btn.dataset.code = entries[i][0];
+                btn.textContent = entries[i][1];
+                btn.addEventListener("click", function() {
+                    var btns = btnContainer.querySelectorAll(".province-btn");
+                    for (var k = 0; k < btns.length; k++) btns[k].classList.remove("active");
+                    this.classList.add("active");
+                    renderProvinceDetail(this.dataset.code);
+                });
+                btnContainer.appendChild(btn);
+            }
+            // Auto-select first province
+            renderProvinceDetail(entries[0][0]);
+        }
     }
 
     // ── Province Detail ──
+    function provKpi(label, value, suffix, prev) {
+        var delta = "";
+        if (prev != null) {
+            var diff = ((value - prev) / 100).toFixed(2);
+            var cls = diff > 0 ? "kpi-delta-pos" : diff < 0 ? "kpi-delta-neg" : "";
+            delta = '<div class="kpi-delta ' + cls + '">2022: ' + pct(prev) + '% (' + signF(parseFloat(diff)) + diff + ' pp)</div>';
+        }
+        return '<div class="province-kpi"><div class="province-kpi-val">' + value + '<small>' + (suffix || '') + '</small></div><div class="province-kpi-label">' + label + '</div>' + delta + '</div>';
+    }
+
+    function provKpiNum(label, value, prev) {
+        var delta = "";
+        if (prev != null) {
+            var diff = value - prev;
+            var cls = diff > 0 ? "kpi-delta-pos" : diff < 0 ? "kpi-delta-neg" : "";
+            delta = '<div class="kpi-delta ' + cls + '">2022: ' + fmt(prev) + ' (' + signF(diff) + fmt(diff) + ')</div>';
+        }
+        return '<div class="province-kpi"><div class="province-kpi-val">' + fmt(value) + '</div><div class="province-kpi-label">' + label + '</div>' + delta + '</div>';
+    }
+
     function renderProvinceDetail(code) {
         var d = state.data;
         var wrap = $("#province-detail");
@@ -938,21 +992,15 @@
         var p22 = d.provinces_2022 ? d.provinces_2022[code] : null;
         if (!p) return;
 
-        // KPIs with 2022 comparison
-        var partComp = "";
-        if (p22) {
-            var partDiff = ((p.participation_pct - p22.participation_pct) / 100).toFixed(1);
-            var partCls = partDiff > 0 ? "var(--positive)" : partDiff < 0 ? "var(--negative)" : "var(--text-muted)";
-            partComp = '<div class="province-kpi"><div class="province-kpi-val" style="font-size:13px;color:' + partCls + '">' + signF(parseFloat(partDiff)) + partDiff + ' pp</div><div class="province-kpi-label">vs 2022</div></div>';
-        }
-
-        var html = '<div class="province-kpis">' +
-            '<div class="province-kpi"><div class="province-kpi-val">' + pct(p.scrutiny_pct) + '%</div><div class="province-kpi-label">Escrutado</div></div>' +
-            '<div class="province-kpi"><div class="province-kpi-val">' + fmt(p.census) + '</div><div class="province-kpi-label">Censo</div></div>' +
-            '<div class="province-kpi"><div class="province-kpi-val">' + pct(p.participation_pct) + '%</div><div class="province-kpi-label">Participaci\u00f3n</div></div>' +
-            partComp +
-            '<div class="province-kpi"><div class="province-kpi-val">' + p.total_seats + '</div><div class="province-kpi-label">Esca\u00f1os</div></div>' +
-            '</div>';
+        // KPIs: Escrutado, %Participación(+diff), Censo(+diff), %Abstención(+diff), %Nulos(+diff), %Blancos(+diff)
+        var html = '<div class="province-kpis">';
+        html += provKpi("Escrutado", pct(p.scrutiny_pct), "%", null);
+        html += provKpi("Participaci\u00f3n", pct(p.participation_pct), "%", p22 ? p22.participation_pct : null);
+        html += provKpiNum("Censo electoral", p.census, p22 ? p22.census : null);
+        html += provKpi("Abstenci\u00f3n", pct(p.abstention_pct), "%", p22 ? p22.abstention_pct : null);
+        html += provKpi("Votos nulos", pct(p.nulos_pct), "%", p22 ? p22.nulos_pct : null);
+        html += provKpi("Votos en blanco", pct(p.blancos_pct), "%", p22 ? p22.blancos_pct : null);
+        html += '</div>';
 
         // Full comparison table with votes and %
         html += '<table class="province-mini-table"><thead><tr>' +
@@ -1043,10 +1091,6 @@
 
         $("#map-province").addEventListener("change", function() {
             if (state.data) renderMap(state.data);
-        });
-
-        $("#province-select").addEventListener("change", function() {
-            renderProvinceDetail(this.value);
         });
 
         // Comparison controls

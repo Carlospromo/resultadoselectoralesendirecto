@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}?v=7">
 </head>
 <body>
     <!-- HEADER -->
@@ -82,11 +82,23 @@
 
     <!-- MAIN GRID -->
     <main class="dashboard-grid">
+        <!-- PROVINCE BREAKDOWN (top) -->
+        <section class="panel panel-provinces">
+            <div class="panel-header">
+                <h2>Detalle por provincia</h2>
+            </div>
+            <div class="province-buttons" id="province-buttons"></div>
+            <div id="province-detail" class="province-detail"></div>
+        </section>
+
         <!-- LEFT: Results Chart -->
         <section class="panel panel-results">
             <div class="panel-header">
                 <h2>Resultados por candidatura</h2>
                 <div class="results-controls">
+                    <select id="results-province">
+                        <option value="">Comunidad</option>
+                    </select>
                     <select id="results-metric">
                         <option value="seats">Esca&ntilde;os</option>
                         <option value="pct">% Voto v&aacute;lido</option>
@@ -189,17 +201,6 @@
             </div>
         </section>
 
-        <!-- PROVINCE BREAKDOWN -->
-        <section class="panel panel-provinces">
-            <div class="panel-header">
-                <h2>Detalle por provincia</h2>
-                <select id="province-select">
-                    <option value="">Seleccionar provincia</option>
-                </select>
-            </div>
-            <div id="province-detail" class="province-detail"></div>
-        </section>
-
     </main>
 
     <!-- FOOTER -->
@@ -218,6 +219,6 @@
         const GEOJSON_PROVINCES_URL = "{% static 'elecciones/data/provinces.geojson' %}";
         const GEOJSON_MUNICIPALITIES_URL = "{% static 'elecciones/data/municipalities.geojson' %}";
     </script>
-    <script src="{% static 'elecciones/js/app.js' %}?v=6"></script>
+    <script src="{% static 'elecciones/js/app.js' %}?v=7"></script>
 </body>
 </html>

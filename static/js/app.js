@@ -722,22 +722,22 @@
     }
 
     function buildPopup(name, data, isProvince) {
-        // Sort parties by votes descending, take top 5 with votes > 0
+        // Sort parties by votes descending, take top 5
         var sorted = data.parties.slice().sort(function(a, b) { return b.votes - a.votes; });
-        var top5 = sorted.slice(0, 5).filter(function(p) { return p.votes > 0; });
+        var top5 = sorted.slice(0, 5);
         var rows = "";
         for (var i = 0; i < top5.length; i++) {
             var p = top5[i];
             rows += '<div class="popup-row">' +
                 '<span class="popup-party"><span class="popup-dot" style="background:' + p.color + '"></span>' + p.siglas + '</span>' +
-                '<span class="popup-val">' + fmt(p.votes) + ' <small>(' + pct(p.pct) + '%)</small>' +
-                (isProvince ? ' <small>\u00b7 ' + (p.seats || 0) + ' esc.</small>' : '') + '</span></div>';
+                '<span class="popup-val">' + fmt(p.votes) + ' votos · ' + pct(p.pct) + '% vv' +
+                (isProvince ? ' · ' + (p.seats || 0) + ' esc.' : '') + '</span></div>';
         }
         return '<div class="popup-title">' + name + '</div>' +
             '<div class="popup-row"><span>Escrutado</span><span class="popup-val">' + pct(data.scrutiny_pct) + '%</span></div>' +
             '<div class="popup-row"><span>Participaci\u00f3n</span><span class="popup-val">' + pct(data.participation_pct) + '%</span></div>' +
             (isProvince ? '<div class="popup-row"><span>Esca\u00f1os</span><span class="popup-val">' + data.total_seats + '</span></div>' : '') +
-            '<hr style="border:none;border-top:1px solid rgba(77,201,230,0.15);margin:6px 0;">' + rows;
+            (top5.length > 0 ? '<hr style="border:none;border-top:1px solid rgba(77,201,230,0.15);margin:6px 0;">' + rows : '');
     }
 
     function renderMapLegend(metric, selectedParty) {

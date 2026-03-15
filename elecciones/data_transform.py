@@ -143,15 +143,17 @@ def transform_escrutinio(rows, is_2022=False):
             continue
 
         party_siglas = str(party_siglas or "").strip().upper()
+        # Normalize: remove dots (e.g. "P.S.O.E" -> "PSOE")
+        party_siglas_norm = party_siglas.replace(".", "")
 
         # Find matching party definition
         party_def = None
-        if party_siglas:
-            party_def = PARTY_LOOKUP.get(party_siglas)
+        if party_siglas_norm:
+            party_def = PARTY_LOOKUP.get(party_siglas_norm)
             if not party_def:
                 # Try partial matching
                 for key, p in PARTY_LOOKUP.items():
-                    if party_siglas in key or key in party_siglas:
+                    if party_siglas_norm in key or key in party_siglas_norm:
                         party_def = p
                         break
 
@@ -401,15 +403,17 @@ def transform_municipios(rows, prov_code):
         ))
 
         party_siglas_str = str(party_siglas or "").strip().upper()
-        party_def = PARTY_LOOKUP.get(party_siglas_str)
+        # Normalize: remove dots (e.g. "P.S.O.E" -> "PSOE")
+        party_siglas_norm = party_siglas_str.replace(".", "")
+        party_def = PARTY_LOOKUP.get(party_siglas_norm)
         if not party_def:
             for key, p in PARTY_LOOKUP.items():
-                if party_siglas_str in key or key in party_siglas_str:
+                if party_siglas_norm in key or key in party_siglas_norm:
                     party_def = p
                     break
 
         color = party_def["color"] if party_def else "#666666"
-        siglas_display = party_def["siglas"] if party_def else party_siglas_str
+        siglas_display = party_def["siglas"] if party_def else party_siglas_norm
 
         munis[muni_code]["parties"].append({
             "code": party_def["code"] if party_def else "9999",

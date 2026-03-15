@@ -14,6 +14,13 @@ logger = logging.getLogger(__name__)
 
 # Map party codes/siglas we receive from the API to our known party definitions
 PARTY_LOOKUP = {p["siglas"].upper(): p for p in PARTIES}
+# Aliases for party siglas that appear differently in API data
+PARTY_ALIASES = {
+    "SY": "SORIA YA!",
+}
+for _alias, _canonical in PARTY_ALIASES.items():
+    if _canonical.upper() in PARTY_LOOKUP:
+        PARTY_LOOKUP[_alias.upper()] = PARTY_LOOKUP[_canonical.upper()]
 PARTY_BY_CODE = {p["code"]: p for p in PARTIES}
 
 

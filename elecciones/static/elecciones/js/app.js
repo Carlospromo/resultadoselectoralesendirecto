@@ -63,10 +63,18 @@
             state.data = json.data;
             $("#live-badge").style.display = "flex";
             hideApiStatus();
-            renderAll();
         } catch (e) {
             console.error("Fetch error:", e);
             showApiStatus("error", "Error de conexión con el servidor");
+            return;
+        }
+
+        // Render outside try-catch so rendering errors don't show
+        // a misleading "connection error" message
+        try {
+            renderAll();
+        } catch (e) {
+            console.error("Render error:", e);
         }
     }
 
@@ -91,8 +99,6 @@
         renderKPIs(d.community_2026, d.community_2022);
         renderMeta(d);
         renderResultsChart(d.community_2026, d.community_2022);
-        renderHemicycle(d.community_2026);
-        renderPacts(d.community_2026);
         renderLastSeat(d.last_seat);
         renderComparison(d);
         renderMap(d);
@@ -220,14 +226,14 @@
     }
 
     function renderResultsChart(c26, c22) {
+        var canvas = $("#results-chart");
+        if (!canvas || typeof Chart === "undefined") return;
+
         var metric = getResultsMetric();
         var d = buildResultsChartData(c26, c22, metric);
 
         var metricLabels = { seats: "Escaños", pct: "% Voto válido", votes: "Total votos" };
         var yTitle = metricLabels[metric] || "";
-
-        var canvas = $("#results-chart");
-        if (!canvas) return;
 
         if (resultsChart) {
             resultsChart.destroy();
@@ -319,132 +325,6 @@
             });
         }
     })();
-
-    // ── Hemicycle (Canvas) ──
-    function renderHemicycle(c) {
-        var canvas = $("#hemicycle-canvas");
-        var dpr = window.devicePixelRatio || 1;
-        var W = 520, H = 300;
-        canvas.width = W * dpr;
-        canvas.height = H * dpr;
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
-
-        var ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, W, H);
-
-        // Ideological order
-        var ideOrder = {
-            "PODEMOS-IU": 0, "PSOE": 1, "UPL": 2, "ESPA\u00d1A VACIADA": 3,
-            "PACMA": 3.5, "SORIA YA!": 4, "XAV": 5, "Cs": 6, "PP": 7, "VOX": 8
-        };
-
-        var seated = c.parties.filter(function(p) { return p.seats > 0; })
-            .sort(function(a, b) { return (ideOrder[a.siglas] || 5) - (ideOrder[b.siglas] || 5); });
-
-        var seatColors = [];
-        for (var i = 0; i < seated.length; i++) {
-            for (var j = 0; j < seated[i].seats; j++) {
-                seatColors.push(seated[i].color);
-            }
-        }
-        while (seatColors.length < c.total_seats) seatColors.push("#1E2832");
-
-        var cx = W / 2, cy = H - 20;
-        var numRows = 6, rMin = 65, rStep = 28;
-
-        // Distribute seats per row
-        var totalR = 0;
-        for (var r = 0; r < numRows; r++) totalR += rMin + r * rStep;
-        var rowCounts = [];
-        var rem = seatColors.length;
-        for (var r = 0; r < numRows; r++) {
-            var n = Math.round(seatColors.length * (rMin + r * rStep) / totalR);
-            rowCounts.push(Math.min(n, rem));
-            rem -= rowCounts[r];
-        }
-        if (rem > 0) rowCounts[numRows - 1] += rem;
-
-        var idx = 0;
-        for (var r = 0; r < numRows; r++) {
-            var radius = rMin + r * rStep;
-            var count = rowCounts[r];
-            if (count === 0) continue;
-            var dotR = Math.min(8, (Math.PI * radius) / (count * 2.8));
-            var pad = 0.06;
-
-            for (var i = 0; i < count && idx < seatColors.length; i++) {
-                var angle = Math.PI + pad + (Math.PI - 2 * pad) * (i + 0.5) / count;
-                var x = cx + radius * Math.cos(angle);
-                var y = cy + radius * Math.sin(angle);
-
-                ctx.beginPath();
-                ctx.arc(x, y, dotR, 0, Math.PI * 2);
-                ctx.fillStyle = seatColors[idx];
-                ctx.fill();
-                idx++;
-            }
-        }
-
-        // Center text
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#E8EDF2";
-        ctx.font = "bold 30px 'JetBrains Mono', monospace";
-        ctx.fillText(c.total_seats.toString(), cx, cy - 14);
-        ctx.fillStyle = "#5A6A7A";
-        ctx.font = "500 9px 'DM Sans', sans-serif";
-        ctx.fillText("ESCA\u00d1OS", cx, cy + 4);
-
-        // Majority dashed arc
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = "rgba(232, 237, 242, 0.15)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rMin - 12, Math.PI, 2 * Math.PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Legend
-        var legend = $("#hemicycle-legend");
-        var legendHTML = "";
-        for (var i = 0; i < seated.length; i++) {
-            var p = seated[i];
-            legendHTML += '<div class="legend-item">' +
-                '<span class="legend-dot" style="background:' + p.color + '"></span>' +
-                p.siglas + ' <span class="legend-seats">' + p.seats + '</span></div>';
-        }
-        legend.innerHTML = legendHTML;
-    }
-
-    // ── Pacts ──
-    function renderPacts(c) {
-        var bar = $("#pacts-bar");
-        var s = {};
-        for (var i = 0; i < c.parties.length; i++) s[c.parties[i].siglas] = c.parties[i].seats;
-
-        var majority = 42;
-        var combos = [
-            { label: "PP", keys: ["PP"] },
-            { label: "PP + VOX", keys: ["PP", "VOX"] },
-            { label: "PSOE + Pod-IU", keys: ["PSOE", "PODEMOS-IU"] },
-            { label: "PSOE + Pod-IU + UPL + Soria", keys: ["PSOE", "PODEMOS-IU", "UPL", "SORIA YA!"] },
-        ];
-
-        var html = "";
-        for (var i = 0; i < combos.length; i++) {
-            var combo = combos[i];
-            var sum = 0;
-            for (var j = 0; j < combo.keys.length; j++) sum += (s[combo.keys[j]] || 0);
-            if (sum === 0) continue;
-            var ok = sum >= majority;
-            html += '<div class="pact-item">' + combo.label + ': <span class="pact-sum ' + (ok ? 'pact-ok' : 'pact-no') + '">' + sum + '</span> ' +
-                (ok ? '<span style="color:var(--positive)">\u2713 Mayor\u00eda</span>' :
-                '<span style="color:var(--text-muted)">faltan ' + (majority - sum) + '</span>') + '</div>';
-        }
-        bar.innerHTML = html;
-    }
 
     // ── Last Seat ──
     function renderLastSeat(ls) {

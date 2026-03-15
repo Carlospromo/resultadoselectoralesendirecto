@@ -408,13 +408,17 @@
     for (var k in COMPARISON_ALIASES) { ALIASED_2022[COMPARISON_ALIASES[k]] = k; }
 
     function lookup22(m22, siglas) {
-        return m22[siglas] || m22[COMPARISON_ALIASES[siglas]] || null;
+        // If this party has a known predecessor, ALWAYS use the alias
+        if (COMPARISON_ALIASES[siglas]) return m22[COMPARISON_ALIASES[siglas]] || null;
+        return m22[siglas] || null;
     }
 
     // ── Comparison: merge all candidaturas from both elections ──
+    // Parties that only exist in 2026 (should never appear in 2022 data)
+    var ONLY_2026 = {"PODEMOS - AV": true, "IU-MS-VQ": true};
+
     function mergeParties(parties26, parties22) {
-        var m26 = {}, m22 = {};
-        if (parties26) for (var i = 0; i < parties26.length; i++) m26[parties26[i].siglas] = parties26[i];
+        var m22 = {};
         if (parties22) for (var i = 0; i < parties22.length; i++) m22[parties22[i].siglas] = parties22[i];
 
         var rows = [], seen = {};
@@ -435,12 +439,13 @@
             }
         }
 
-        // Second pass: 2022-only parties not yet seen and not aliased
+        // Second pass: 2022-only parties not yet seen
         if (parties22) {
             for (var i = 0; i < parties22.length; i++) {
                 var p = parties22[i];
                 if (seen[p.siglas]) continue;
                 if (ALIASED_2022[p.siglas]) continue; // predecessor already represented
+                if (ONLY_2026[p.siglas]) continue;    // stale cache artifact, skip
                 rows.push({
                     siglas: p.siglas, color: p.color,
                     pct26: 0, votes26: 0, seats26: 0,

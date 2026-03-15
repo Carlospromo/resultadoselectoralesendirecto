@@ -529,15 +529,55 @@ def transform_avances(rows):
     return phases
 
 
-def compute_last_seat(provinces):
+def compute_last_seat(provinces, candidaturas=None):
     """Build last seat analysis per province using API-provided fields.
 
     Each province dict already contains:
       - cod_ultima_candidatura: code of the party holding the last seat
       - cod_proxima_candidatura: code of the closest competitor
       - votos_faltantes: votes difference to overtake
-    We resolve the candidature codes to party siglas/colors.
+
+    candidaturas: list of dicts from getCandidaturas endpoint with
+      cod_candidatura, siglas, nombre — used as primary lookup.
     """
+    # Build global code→siglas map from getCandidaturas endpoint
+    global_cmap = {}
+    if candidaturas:
+        for c in candidaturas:
+            code = str(c.get("cod_candidatura", "")).strip().zfill(4)
+            siglas = str(c.get("siglas", "")).strip()
+            if code and siglas:
+                global_cmap[code] = siglas
+
+    def _resolve(code, prov):
+        """Resolve a candidature code to (siglas, color)."""
+        if not code:
+            return ("\u2014", "#666")
+        padded = code.zfill(4)
+
+        # 1. Try getCandidaturas global map (most reliable)
+        siglas_from_api = global_cmap.get(padded)
+        if siglas_from_api:
+            # Normalize and find color from our PARTY_LOOKUP
+            norm = siglas_from_api.upper().replace(".", "")
+            party_def = PARTY_LOOKUP.get(norm)
+            if not party_def:
+                for key, p in PARTY_LOOKUP.items():
+                    if norm in key or key in norm:
+                        party_def = p
+                        break
+            color = party_def["color"] if party_def else "#666"
+            display = party_def["siglas"] if party_def else siglas_from_api
+            return (display, color)
+
+        # 2. Fallback: province candidature_map from totales parsing
+        cmap = prov.get("candidature_map", {})
+        info = cmap.get(padded)
+        if info:
+            return (info["siglas"], info["color"])
+
+        return (code, "#666")
+
     analysis = []
     for prov_code, prov in provinces.items():
         seats = config.SEATS_PER_PROVINCE.get(prov_code, 0)
@@ -551,18 +591,8 @@ def compute_last_seat(provinces):
         if not cod_ultima:
             continue
 
-        # Use candidature_map (raw API code → siglas/color) for lookup
-        cmap = prov.get("candidature_map", {})
-
-        # Resolve last seat winner
-        winner_info = cmap.get(cod_ultima.zfill(4))
-        last_seat_winner = winner_info["siglas"] if winner_info else cod_ultima
-        winner_color = winner_info["color"] if winner_info else "#666"
-
-        # Resolve closest competitor
-        closest_info = cmap.get(cod_proxima.zfill(4)) if cod_proxima else None
-        closest_competitor = closest_info["siglas"] if closest_info else (cod_proxima or "\u2014")
-        closest_color = closest_info["color"] if closest_info else "#666"
+        last_seat_winner, winner_color = _resolve(cod_ultima, prov)
+        closest_competitor, closest_color = _resolve(cod_proxima, prov)
 
         analysis.append({
             "province_code": prov_code,

@@ -271,7 +271,11 @@ def _parse_escrutinio_municipios(raw):
 def _parse_fijos_candidaturas(raw):
     """Parse /fijos/ candidaturas format (semicolon-separated, no headers).
 
-    Each line: CodCandidatura;Siglas;NombreCompleto
+    Field layout:
+      [0] Código de la candidatura (4)
+      [1] Código de agrupación de la candidatura (4)
+      [2] Siglas de la candidatura (55)
+      [3] Denominación de la candidatura (200)
     """
     if not raw:
         return []
@@ -282,11 +286,11 @@ def _parse_fijos_candidaturas(raw):
         if not line:
             continue
         fields = line.split(";")
-        if len(fields) < 2:
+        if len(fields) < 3:
             continue
         cod = fields[0].strip()
-        siglas = fields[1].strip() if len(fields) > 1 else ""
-        nombre = fields[2].strip() if len(fields) > 2 else ""
+        siglas = fields[2].strip()
+        nombre = fields[3].strip() if len(fields) > 3 else ""
         if cod and siglas:
             rows.append({
                 "cod_candidatura": cod,
@@ -375,6 +379,17 @@ def get_historico_municipios_2022(prov_code):
     if raw is None:
         return None
     return _parse_escrutinio_municipios(raw)
+
+
+def get_candidaturas():
+    """Get 2026 live party/candidacy list.
+
+    Returns list of dicts with cod_candidatura, siglas, nombre.
+    """
+    raw = _get(f"/descargas/csv/fijos/getCandidaturas/{_code}")
+    if raw is None:
+        return None
+    return _parse_fijos_candidaturas(raw)
 
 
 def get_candidaturas_2022():

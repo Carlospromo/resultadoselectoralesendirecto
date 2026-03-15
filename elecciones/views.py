@@ -53,7 +53,10 @@ def api_data(request):
                     municipalities_2026[prov_code] = data_transform.transform_municipios(
                         muni_rows, prov_code
                     )
-            last_seat = data_transform.compute_last_seat(result_2026["provinces"])
+            candidaturas = api_client.get_candidaturas()
+            last_seat = data_transform.compute_last_seat(
+                result_2026["provinces"], candidaturas
+            )
 
     # 2022 historical data: read from cache (SQLite), fallback to live API
     result_2022 = cache.get_2022_totals()

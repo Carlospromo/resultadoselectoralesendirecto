@@ -1175,46 +1175,29 @@
         html += provKpi("Votos en blanco", pct(p.blancos_pct), "%", p22 ? p22.blancos_pct : null);
         html += '</div>';
 
-        // Party vote cards per province
-        var extraCards = {
-            "24": ["UPL"],
-            "42": ["SORIA YA!"],
-            "05": ["XAV"],
-        };
-        var partyCards = ["PP", "PSOE", "VOX", "PODEMOS - AV", "IU-MS-VQ"].concat(extraCards[code] || []);
-        var partyColors = {
-            "PP": "#1D6FB4", "PSOE": "#E30613", "VOX": "#63BE21",
-            "UPL": "#7B2D8E", "SORIA YA!": "#8B45A6", "XAV": "#FF8C00",
-            "PODEMOS - AV": "#6B2F6B", "IU-MS-VQ": "#C02020",
-            "PODEMOS-IU": "#6B2F6B"
-        };
+        // Party vote cards: use mergeParties for consistency with comparison table
+        var cardRows = mergeParties(p.parties, p22 ? p22.parties : null);
+        // Add computed fields and sort by 2026 votes descending
+        for (var ci = 0; ci < cardRows.length; ci++) {
+            cardRows[ci]._varpp = cardRows[ci].pct26 - cardRows[ci].pct22;
+        }
+        cardRows.sort(function(a, b) { return b.votes26 - a.votes26; });
+
         html += '<div class="province-party-cards">';
-        for (var pi = 0; pi < partyCards.length; pi++) {
-            var siglas = partyCards[pi];
-            var pData = null, pData22 = null;
-            for (var j = 0; j < p.parties.length; j++) {
-                if (p.parties[j].siglas === siglas) { pData = p.parties[j]; break; }
-            }
-            // Look up 2022 data using alias (e.g. PODEMOS - AV → PODEMOS-IU)
-            if (p22 && p22.parties) {
-                var siglas22 = COMPARISON_ALIASES[siglas] || siglas;
-                for (var j = 0; j < p22.parties.length; j++) {
-                    if (p22.parties[j].siglas === siglas22) { pData22 = p22.parties[j]; break; }
-                }
-            }
-            var votes = pData ? pData.votes : 0;
-            var pctVal = pData ? pct(pData.pct) : "0.00";
-            var color = partyColors[siglas] || "#666";
+        for (var pi = 0; pi < cardRows.length; pi++) {
+            var cr = cardRows[pi];
+            if (cr.votes26 === 0 && cr.votes22 === 0) continue;
+            var color = cr.color || "#666";
+            var diffPP = cr._varpp / 100;
+            var diffCls = diffPP > 0 ? "kpi-delta-pos" : diffPP < 0 ? "kpi-delta-neg" : "";
             html += '<div class="province-party-card" style="border-top:3px solid ' + color + ';">' +
-                '<div class="province-party-siglas" style="color:' + color + ';">' + siglas + '</div>' +
-                '<div class="province-party-votes">' + fmt(votes) + ' <small>votos</small></div>' +
-                '<div class="province-party-pct">' + pctVal + '% <small>voto v\u00e1lido</small></div>';
-            if (pData22) {
-                var diffPP = ((pData ? pData.pct : 0) - pData22.pct) / 100;
-                var diffCls = diffPP > 0 ? "kpi-delta-pos" : diffPP < 0 ? "kpi-delta-neg" : "";
-                var label22 = (COMPARISON_ALIASES[siglas] ? COMPARISON_ALIASES[siglas] : "2022");
+                '<div class="province-party-siglas" style="color:' + color + ';">' + cr.siglas + '</div>' +
+                '<div class="province-party-votes">' + fmt(cr.votes26) + ' <small>votos</small></div>' +
+                '<div class="province-party-pct">' + pct(cr.pct26) + '% <small>voto v\u00e1lido</small></div>';
+            if (cr.votes22 > 0) {
+                var label22 = COMPARISON_ALIASES[cr.siglas] ? COMPARISON_ALIASES[cr.siglas] : "2022";
                 html += '<div class="kpi-delta ' + diffCls + '">' +
-                    label22 + ': ' + fmt(pData22.votes) + ' votos (' + signF(parseFloat(diffPP.toFixed(2))) + diffPP.toFixed(2) + ' pp)</div>';
+                    label22 + ': ' + fmt(cr.votes22) + ' votos (' + signF(parseFloat(diffPP.toFixed(2))) + diffPP.toFixed(2) + ' pp)</div>';
             }
             html += '</div>';
         }

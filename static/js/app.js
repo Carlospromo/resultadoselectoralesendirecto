@@ -423,10 +423,11 @@
 
         var rows = [], seen = {};
 
-        // First pass: all 2026 parties
+        // First pass: all 2026 parties (deduplicate by siglas)
         if (parties26) {
             for (var i = 0; i < parties26.length; i++) {
                 var p = parties26[i];
+                if (seen[p.siglas]) continue; // skip duplicate
                 var old = lookup22(m22, p.siglas) || { pct: 0, votes: 0, seats: 0 };
                 seen[p.siglas] = true;
                 // Mark the 2022 alias as seen too
@@ -593,15 +594,73 @@
         bindCompSort(table, rows, tbody, extraHtml);
     }
 
+    // ── Sortable municipality comparison table ──
+    var muniSortCol = "census";
+    var muniSortAsc = false;
+
+    function muniHeader(label, col) {
+        var arrow = "";
+        if (muniSortCol === col) arrow = muniSortAsc ? " ▲" : " ▼";
+        return '<th data-msort="' + col + '" style="cursor:pointer;' +
+            (col === "name" ? 'text-align:left' : '') + '">' + label + arrow + '</th>';
+    }
+
+    function renderMuniRows(tbody, rows) {
+        var html = "";
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            html += '<tr>' +
+                '<td style="text-align:left;font-family:var(--font-main);font-weight:500;color:var(--text-primary);">' + r.name + '</td>' +
+                '<td>' + fmt(r.census) + '</td>' +
+                '<td>' + pct(r.part26) + '%</td>' +
+                '<td>' + (r.part22 != null ? pct(r.part22) + '%' : '\u2014') + '</td>' +
+                '<td class="' + (r.varpp != null ? clsVar(r.varpp) : '') + '">' + (r.varpp != null ? signF(r.varpp) + r.varpp.toFixed(1) : '\u2014') + '</td>' +
+                '<td>' + (r.w26siglas ? '<span class="party-dot" style="background:' + r.w26color + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;"></span>' + r.w26siglas : '\u2014') + '</td>' +
+                '<td>' + (r.w26pct != null ? pct(r.w26pct) + '%' : '\u2014') + '</td>' +
+                '<td>' + (r.w22siglas ? '<span class="party-dot" style="background:' + r.w22color + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;"></span>' + r.w22siglas : '\u2014') + '</td>' +
+                '<td>' + (r.w22pct != null ? pct(r.w22pct) + '%' : '\u2014') + '</td>' +
+                '</tr>';
+        }
+        tbody.innerHTML = html;
+    }
+
+    function bindMuniSort(table, rows, tbody) {
+        var ths = table.querySelectorAll("th[data-msort]");
+        for (var t = 0; t < ths.length; t++) {
+            ths[t].addEventListener("click", (function(col) {
+                return function() {
+                    if (muniSortCol === col) { muniSortAsc = !muniSortAsc; }
+                    else { muniSortCol = col; muniSortAsc = (col === "name"); }
+                    // Update header arrows
+                    var allTh = table.querySelectorAll("th[data-msort]");
+                    for (var h = 0; h < allTh.length; h++) {
+                        var c = allTh[h].getAttribute("data-msort");
+                        var txt = allTh[h].textContent.replace(/ [▲▼]$/, "");
+                        allTh[h].textContent = txt + (muniSortCol === c ? (muniSortAsc ? " ▲" : " ▼") : "");
+                    }
+                    sortCompRows(rows, col, muniSortAsc);
+                    renderMuniRows(tbody, rows);
+                };
+            })(ths[t].getAttribute("data-msort")));
+        }
+    }
+
     function renderComparisonMunicipalities(d, provCode) {
         var tbody = $("#comparison-tbody");
+        var table = tbody.parentElement;
+        var thead = table.querySelector("thead");
 
-        // Update header for municipality view
-        var thead = tbody.parentElement.querySelector("thead");
+        // Sortable header for municipality view
         thead.innerHTML = '<tr>' +
-            '<th style="text-align:left">Municipio</th>' +
-            '<th>Censo</th><th>Part. 2026</th><th>Part. 2022</th><th>Var. pp</th>' +
-            '<th>Ganador 2026</th><th>% 2026</th><th>Ganador 2022</th><th>% 2022</th>' +
+            muniHeader("Municipio", "name") +
+            muniHeader("Censo", "census") +
+            muniHeader("Part. 2026", "part26") +
+            muniHeader("Part. 2022", "part22") +
+            muniHeader("Var. pp", "varpp") +
+            muniHeader("Ganador 2026", "w26siglas") +
+            muniHeader("% 2026", "w26pct") +
+            muniHeader("Ganador 2022", "w22siglas") +
+            muniHeader("% 2022", "w22pct") +
             '</tr>';
 
         // Get current 2026 municipality data
@@ -623,30 +682,33 @@
             return;
         }
 
-        // Sort by census descending
-        var sorted = munis26.slice().sort(function(a, b) { return b.census - a.census; });
-
-        var html = "";
-        for (var i = 0; i < sorted.length; i++) {
-            var m = sorted[i];
+        // Build structured rows for sorting
+        var rows = [];
+        for (var i = 0; i < munis26.length; i++) {
+            var m = munis26[i];
             var m22 = munis22map[m.municipality_code];
-            var partDiff = m22 ? ((m.participation_pct - m22.participation_pct) / 100).toFixed(1) : null;
+            var varpp = m22 ? parseFloat(((m.participation_pct - m22.participation_pct) / 100).toFixed(1)) : null;
             var winner26 = m.parties && m.parties[0] ? m.parties[0] : null;
             var winner22 = m22 && m22.parties && m22.parties[0] ? m22.parties[0] : null;
 
-            html += '<tr>' +
-                '<td style="text-align:left;font-family:var(--font-main);font-weight:500;color:var(--text-primary);">' + m.municipality_name + '</td>' +
-                '<td>' + fmt(m.census) + '</td>' +
-                '<td>' + pct(m.participation_pct) + '%</td>' +
-                '<td>' + (m22 ? pct(m22.participation_pct) + '%' : '\u2014') + '</td>' +
-                '<td class="' + (partDiff ? clsVar(parseFloat(partDiff)) : '') + '">' + (partDiff ? signF(parseFloat(partDiff)) + partDiff : '\u2014') + '</td>' +
-                '<td>' + (winner26 ? '<span class="party-dot" style="background:' + winner26.color + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;"></span>' + winner26.siglas : '\u2014') + '</td>' +
-                '<td>' + (winner26 ? pct(winner26.pct) + '%' : '\u2014') + '</td>' +
-                '<td>' + (winner22 ? '<span class="party-dot" style="background:' + winner22.color + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;"></span>' + winner22.siglas : '\u2014') + '</td>' +
-                '<td>' + (winner22 ? pct(winner22.pct) + '%' : '\u2014') + '</td>' +
-                '</tr>';
+            rows.push({
+                name: m.municipality_name,
+                census: m.census,
+                part26: m.participation_pct,
+                part22: m22 ? m22.participation_pct : null,
+                varpp: varpp,
+                w26siglas: winner26 ? winner26.siglas : "",
+                w26color: winner26 ? winner26.color : "",
+                w26pct: winner26 ? winner26.pct : null,
+                w22siglas: winner22 ? winner22.siglas : "",
+                w22color: winner22 ? winner22.color : "",
+                w22pct: winner22 ? winner22.pct : null
+            });
         }
-        tbody.innerHTML = html;
+
+        sortCompRows(rows, muniSortCol, muniSortAsc);
+        renderMuniRows(tbody, rows);
+        bindMuniSort(table, rows, tbody);
     }
 
     // ── Map ──

@@ -13,7 +13,7 @@ from elecciones.models import CachedAPIResponse
 logger = logging.getLogger(__name__)
 
 # Bump this version whenever party mappings change to auto-invalidate cache
-_CACHE_VERSION = "v3"
+_CACHE_VERSION = "v4"
 
 
 def _vkey(key):

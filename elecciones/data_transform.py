@@ -253,7 +253,18 @@ def transform_escrutinio(rows, is_2022=False):
                     )
                     p["censo_escrutado"] = round(census * scrutiny_pct / 100)
 
-            provinces[prov_code]["parties"].append(party_entry)
+            # Deduplicate: if this party (by siglas) already exists, merge votes/seats
+            existing = None
+            for ep in provinces[prov_code]["parties"]:
+                if ep["siglas"] == siglas_display:
+                    existing = ep
+                    break
+            if existing:
+                existing["votes"] += votes
+                existing["seats"] += seats
+                # Recalculate percentage later (after all rows processed)
+            else:
+                provinces[prov_code]["parties"].append(party_entry)
 
             # Store raw API code → siglas mapping for last-seat resolution
             raw_api_code = str(party_code or "").strip().zfill(4)

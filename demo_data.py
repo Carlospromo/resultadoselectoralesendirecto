@@ -91,11 +91,71 @@ PARTIES = [
         "color": "#C02020",
         "group": "IU-MS",
     },
+    {
+        "code": "0013",
+        "siglas": "PCTE",
+        "nombre": "PARTIDO COMUNISTA DE LOS TRABAJADORES DE ESPAÑA",
+        "color": "#CC0000",
+        "group": "PCTE",
+    },
+    {
+        "code": "0014",
+        "siglas": "PREPAL",
+        "nombre": "PARTIDO REGIONALISTA DEL PAÍS LEONÉS",
+        "color": "#8B4513",
+        "group": "PREPAL",
+    },
+    {
+        "code": "0015",
+        "siglas": "CILUS",
+        "nombre": "CIUDADANOS LIBRES UNIDOS",
+        "color": "#4682B4",
+        "group": "CILUS",
+    },
+    {
+        "code": "0016",
+        "siglas": "RECORTES CERO",
+        "nombre": "RECORTES CERO - GRUPO VERDE",
+        "color": "#006400",
+        "group": "RC",
+    },
+    {
+        "code": "0017",
+        "siglas": "CENTRADOS",
+        "nombre": "CENTRADOS",
+        "color": "#FF6347",
+        "group": "CENTRADOS",
+    },
+    {
+        "code": "0018",
+        "siglas": "PCAS",
+        "nombre": "PARTIDO CASTELLANO",
+        "color": "#800020",
+        "group": "PCAS",
+    },
+    {
+        "code": "0019",
+        "siglas": "ESCAÑOS EN BLANCO",
+        "nombre": "ESCAÑOS EN BLANCO",
+        "color": "#CCCCCC",
+        "group": "EB",
+    },
+    {
+        "code": "0020",
+        "siglas": "FE de las JONS",
+        "nombre": "FALANGE ESPAÑOLA DE LAS JONS",
+        "color": "#003366",
+        "group": "FE",
+    },
 ]
 
-# Parties that ran in each election (used to filter generation)
-PARTIES_2026_SIGLAS = {p["siglas"] for p in PARTIES if p["siglas"] not in ("PODEMOS-IU", "Cs")}
-PARTIES_2022_SIGLAS = {p["siglas"] for p in PARTIES if p["siglas"] not in ("PODEMOS - AV", "IU-MS-VQ")}
+# Main parties that ran in each election (used to filter demo data generation)
+# Minor parties (PCTE, PREPAL, etc.) are only shown when they appear in real API data
+_DEMO_PARTIES = {"PP", "PSOE", "VOX", "SORIA YA!", "UPL", "XAV",
+                 "PODEMOS-IU", "Cs", "ESPAÑA VACIADA", "PACMA",
+                 "PODEMOS - AV", "IU-MS-VQ"}
+PARTIES_2026_SIGLAS = _DEMO_PARTIES - {"PODEMOS-IU", "Cs"}
+PARTIES_2022_SIGLAS = _DEMO_PARTIES - {"PODEMOS - AV", "IU-MS-VQ"}
 
 # Base vote share by province (approximate realistic distributions)
 BASE_SHARES_2026 = {

@@ -27,8 +27,12 @@ PARTY_ALIASES = {
     "PODEMOSAV": "PODEMOS - AV",
     "PODEMOS-ALIANZA VERDE": "PODEMOS - AV",
     "PODEMOS - ALIANZA VERDE": "PODEMOS - AV",
+    "PODEMOS-IU-AV": "PODEMOS - AV",
+    "PODEMOS - IU - AV": "PODEMOS - AV",
+    "PODEMOS-IU-ALIANZA VERDE": "PODEMOS - AV",
     "IU-MS-VQ": "IU-MS-VQ",
-    "IZQUIERDA UNIDA": "IU-MS-VQ",
+    "IU-MS": "IU-MS-VQ",
+    "IU-MAS PAIS-VERDES EQUO": "IU-MS-VQ",
     "POR AVILA": "XAV",
     "POR ÁVILA": "XAV",
     "SORIA ¡YA!": "SORIA YA!",
@@ -37,6 +41,20 @@ PARTY_ALIASES = {
     "CS": "Cs",
     "CIUDADANOS": "Cs",
     "C'S": "Cs",
+    # Minor parties - API variants
+    "PARTIDO COMUNISTA DE LOS TRABAJADORES DE ESPAÑA": "PCTE",
+    "RECORTES CERO - GRUPO VERDE": "RECORTES CERO",
+    "RECORTES CERO-GRUPO VERDE": "RECORTES CERO",
+    "RC-GV": "RECORTES CERO",
+    "ESCAÑOS EN BLANCO": "ESCAÑOS EN BLANCO",
+    "EB": "ESCAÑOS EN BLANCO",
+    "PARTIDO CASTELLANO": "PCAS",
+    "FALANGE ESPAÑOLA DE LAS JONS": "FE de las JONS",
+    "FE-JONS": "FE de las JONS",
+    "FE DE LAS JONS": "FE de las JONS",
+    "PARTIDO REGIONALISTA DEL PAÍS LEONÉS": "PREPAL",
+    "ESPAÑA VACIADA": "ESPAÑA VACIADA",
+    "EV": "ESPAÑA VACIADA",
 }
 for _alias, _canonical in PARTY_ALIASES.items():
     if _canonical.upper() in PARTY_LOOKUP:
@@ -179,7 +197,18 @@ def transform_escrutinio(rows, is_2022=False):
             party_def = PARTY_LOOKUP.get(party_siglas_norm)
 
         if party_def is None and party_code:
-            party_def = PARTY_BY_CODE.get(str(party_code).strip().zfill(4))
+            # Code-based fallback: only use if siglas is reasonably close
+            # (codes are NOT stable across elections — e.g. 0012 = PCTE in 2022, IU-MS-VQ in 2026)
+            candidate = PARTY_BY_CODE.get(str(party_code).strip().zfill(4))
+            if candidate:
+                cand_norm = candidate["siglas"].upper().replace(".", "")
+                if cand_norm == party_siglas_norm or party_siglas_norm in cand_norm or cand_norm in party_siglas_norm:
+                    party_def = candidate
+                else:
+                    logger.info(
+                        "Code %s matched %r but API siglas is %r — ignoring code match",
+                        party_code, candidate["siglas"], party_siglas_norm
+                    )
 
         if party_def is None and party_siglas_norm:
             logger.warning("Unknown party siglas: %r (code=%s)", party_siglas_norm, party_code)

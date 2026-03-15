@@ -730,14 +730,11 @@
             var p = top5[i];
             rows += '<div class="popup-row">' +
                 '<span class="popup-party"><span class="popup-dot" style="background:' + p.color + '"></span>' + p.siglas + '</span>' +
-                '<span class="popup-val">' + fmt(p.votes) + ' votos · ' + pct(p.pct) + '% vv' +
-                (isProvince ? ' · ' + (p.seats || 0) + ' esc.' : '') + '</span></div>';
+                '<span class="popup-val">' + fmt(p.votes) + ' votos &nbsp;' + pct(p.pct) + '%</span></div>';
         }
         return '<div class="popup-title">' + name + '</div>' +
-            '<div class="popup-row"><span>Escrutado</span><span class="popup-val">' + pct(data.scrutiny_pct) + '%</span></div>' +
             '<div class="popup-row"><span>Participaci\u00f3n</span><span class="popup-val">' + pct(data.participation_pct) + '%</span></div>' +
-            (isProvince ? '<div class="popup-row"><span>Esca\u00f1os</span><span class="popup-val">' + data.total_seats + '</span></div>' : '') +
-            (top5.length > 0 ? '<hr style="border:none;border-top:1px solid rgba(77,201,230,0.15);margin:6px 0;">' + rows : '');
+            rows;
     }
 
     function renderMapLegend(metric, selectedParty) {

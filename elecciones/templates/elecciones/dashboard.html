@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}?v=5">
 </head>
 <body>
     <!-- HEADER -->
@@ -108,10 +108,12 @@
             </div>
             <div class="livestream-container">
                 <iframe
-                    src="https://www.youtube.com/embed/-EMq2qscIw0?autoplay=1&mute=1&rel=0"
+                    id="yt-livestream"
+                    src="https://www.youtube-nocookie.com/embed/-EMq2qscIw0?autoplay=1&mute=1&rel=0&modestbranding=1"
                     title="Emisi&oacute;n en directo elecciones CyL 2026"
                     frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="no-referrer-when-downgrade"
                     allowfullscreen
                 ></iframe>
             </div>
@@ -230,6 +232,6 @@
         const GEOJSON_PROVINCES_URL = "{% static 'elecciones/data/provinces.geojson' %}";
         const GEOJSON_MUNICIPALITIES_URL = "{% static 'elecciones/data/municipalities.geojson' %}";
     </script>
-    <script src="{% static 'elecciones/js/app.js' %}"></script>
+    <script src="{% static 'elecciones/js/app.js' %}?v=5"></script>
 </body>
 </html>

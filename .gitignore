@@ -30,3 +30,7 @@ setup_git.sh
 .cache/
 .secret_key
 staticfiles/
+
+# Geometrías sobrantes de es-atlas (Gibraltar y condominios): no se usan
+elecciones/static/elecciones/data/municipalities/53.geojson
+elecciones/static/elecciones/data/municipalities/54.geojson

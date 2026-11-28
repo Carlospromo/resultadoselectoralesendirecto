@@ -67,6 +67,7 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 
 | Ruta | Descripción |
 |---|---|
+| `/` | Portada: concepto de la web, hemiciclo y mapa con datos reales, cuenta atrás y accesos a cada vista |
 | `/elecciones/generales-2026/` | Panel. Admite `?t=p:28` o `?t=c:09` (territorio) y anclas de sección (`#sec-mapa`…) |
 | `…/api/data` | Datos en directo (estatal, comunidades, provincias, último escaño) |
 | `…/api/prev` | Resultados de 2023 |

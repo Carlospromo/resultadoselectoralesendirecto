@@ -1,15 +1,15 @@
 /* ============================================================
-   Elecciones CyL 2026 – Dashboard Electoral
+   Elecciones Generales 2026 – Panel electoral
    Color palette derived from the official document branding
    ============================================================ */
 
 :root {
-    /* Primary palette — official CyL election teal/dark */
-    --cyl-primary: #1B6B7D;
-    --cyl-primary-light: #2A9BB5;
-    --cyl-primary-dark: #0E4655;
-    --cyl-accent: #4DC9E6;
-    --cyl-accent-dim: rgba(77, 201, 230, 0.15);
+    /* Paleta principal */
+    --brand-primary: #1B6B7D;
+    --brand-primary-light: #2A9BB5;
+    --brand-primary-dark: #0E4655;
+    --brand-accent: #4DC9E6;
+    --brand-accent-dim: rgba(77, 201, 230, 0.15);
 
     /* Dark theme */
     --bg-base: #0A0F14;
@@ -23,7 +23,7 @@
     --text-primary: #E8EDF2;
     --text-secondary: #8A98A8;
     --text-muted: #5A6A7A;
-    --text-accent: var(--cyl-accent);
+    --text-accent: var(--brand-accent);
 
     /* Feedback */
     --positive: #2ECC71;
@@ -78,7 +78,7 @@ header {
 .logo-mark {
     width: 44px;
     height: 44px;
-    background: linear-gradient(135deg, var(--cyl-primary), var(--cyl-primary-dark));
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-dark));
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -195,8 +195,8 @@ header {
 }
 
 .toggle-switch input:checked + .toggle-slider {
-    background: var(--cyl-primary);
-    border-color: var(--cyl-primary-light);
+    background: var(--brand-primary);
+    border-color: var(--brand-primary-light);
 }
 
 .toggle-switch input:checked + .toggle-slider::before {
@@ -269,7 +269,7 @@ header {
 
 .kpi-bar-fill {
     height: 100%;
-    background: var(--cyl-accent);
+    background: var(--brand-accent);
     border-radius: 2px;
     transition: width 0.8s ease;
     width: 0%;
@@ -315,8 +315,8 @@ header {
 .panel-badge {
     font-size: 11px;
     font-family: var(--font-mono);
-    color: var(--cyl-accent);
-    background: var(--cyl-accent-dim);
+    color: var(--brand-accent);
+    background: var(--brand-accent-dim);
     padding: 3px 8px;
     border-radius: 4px;
 }
@@ -348,7 +348,7 @@ header {
 
 .results-controls select:focus {
     outline: none;
-    border-color: var(--cyl-primary-light);
+    border-color: var(--brand-primary-light);
 }
 
 .results-chart-wrap {
@@ -432,7 +432,7 @@ header {
 #province-select:focus,
 #muni-province:focus {
     outline: none;
-    border-color: var(--cyl-primary-light);
+    border-color: var(--brand-primary-light);
 }
 
 /* ---- LAST SEAT ---- */
@@ -525,7 +525,7 @@ header {
 
 .comparison-controls select:focus {
     outline: none;
-    border-color: var(--cyl-primary-light);
+    border-color: var(--brand-primary-light);
 }
 
 .comparison-table-wrap {
@@ -601,14 +601,14 @@ header {
 }
 
 .province-btn:hover {
-    border-color: var(--cyl-primary-light);
+    border-color: var(--brand-primary-light);
     color: var(--text-primary);
 }
 
 .province-btn.active {
-    background: var(--cyl-primary);
+    background: var(--brand-primary);
     color: #fff;
-    border-color: var(--cyl-primary);
+    border-color: var(--brand-primary);
 }
 
 .province-detail {
@@ -800,7 +800,7 @@ footer {
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--cyl-primary-light); }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-primary-light); }
 
 /* ---- LEAFLET OVERRIDES ---- */
 .leaflet-container {

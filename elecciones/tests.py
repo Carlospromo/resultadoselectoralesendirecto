@@ -1,3 +1,184 @@
-from django.test import TestCase
+"""Pruebas de los parsers (según el manual de la API 29N), del catálogo de
+partidos y de las protecciones frente al límite de peticiones."""
 
-# Create your tests here.
+from unittest import mock
+
+import httpx
+from django.core.cache import cache
+from django.test import SimpleTestCase, override_settings
+
+from elecciones import api_client, data_transform, store
+from elecciones.parties import Catalog, family_for
+
+
+def n(value, width):
+    return str(value).zfill(width)
+
+
+def counts(census, escrutado, voters):
+    return [n(100, 5), n(census, 8), n(escrutado, 8), n(5000, 5), n(voters, 8), n(6659, 5),
+            n(escrutado - voters, 8), n(3341, 5), n(10, 8), n(81, 5), n(12, 8), n(105, 5)]
+
+
+def blocks(parties, width, total=80):
+    out = []
+    for party in parties:
+        code, siglas, votes, pct = party[:4]
+        out += [code, siglas.ljust(55), n(votes, 8), n(pct, 5)] + ([n(party[4], 3)] if width == 5 else [])
+    for _ in range(total - len(parties)):
+        out += ["0000", " " * 55, n(0, 8), n(0, 5)] + ([n(0, 3)] if width == 5 else [])
+    return out
+
+
+def total_line(tipo, ccaa, prov, name, seats, parties, ultima="0000", proxima="0000", faltan=0):
+    f = (["2611292130", tipo, ccaa, prov, "9", name.ljust(50)] + counts(1000, 500, 333)
+         + [n(seats, 3), ultima, proxima, n(faltan, 8)] + blocks(parties, 5))
+    return ";".join(f) + ";"
+
+
+def muni_line(prov, muni, district, name, parties):
+    f = (["2611292130", "12", prov, "9", muni, district, name.ljust(50), "99", "99"]
+         + counts(1000, 500, 333) + blocks(parties, 4))
+    return ";".join(f) + ";"
+
+
+CANDS = "\r\n".join([
+    "0001;0001;" + "PSOE".ljust(55) + ";" + "PARTIDO SOCIALISTA".ljust(200),
+    "0041;0001;" + "PSC".ljust(55) + ";" + "PARTIT DELS SOCIALISTES".ljust(200),
+    "0007;0007;" + "PP".ljust(55) + ";" + "PARTIDO POPULAR".ljust(200),
+    "0056;0109;" + "B.N.G.".ljust(55) + ";" + "BLOQUE".ljust(200),
+    "0109;0109;" + "BNG".ljust(55) + ";" + "BLOQUE".ljust(200),
+]) + "\r\n"
+
+TOTALES = "\n".join([
+    total_line("TO", "99", "99", "España", 350, [("0001", "PSOE", 200, 6000, 2), ("0007", "PP", 100, 3000, 1)]),
+    total_line("CM", "09", "99", "Catalunya", 48, [("0001", "PSC", 200, 6000, 2)]),
+    total_line("PR", "09", "08", "Barcelona", 32, [("0041", "PSC", 200, 6000, 2), ("0007", "PP", 100, 3000, 1)],
+               ultima="0041", proxima="0007", faltan=57),
+]) + "\n"
+
+
+class ParserTests(SimpleTestCase):
+    def test_totales_layout(self):
+        recs = api_client.parse_escrutinio_totales(TOTALES)
+        self.assertEqual([r["type"] for r in recs], ["TO", "CM", "PR"])
+        to, pr = recs[0], recs[2]
+        self.assertEqual((to["census"], to["censo_escrutado"], to["scrutiny_pct"]), (1000, 500, 5000))
+        self.assertEqual((to["total_voters"], to["participation_pct"], to["abstention_pct"]), (333, 6659, 3341))
+        self.assertEqual((to["blancos"], to["blancos_pct"], to["nulos"], to["nulos_pct"]), (10, 81, 12, 105))
+        self.assertEqual(to["seats"], 350)
+        self.assertEqual(len(to["parties"]), 2)  # se descartan las 78 posiciones vacías
+        self.assertEqual(to["parties"][0], {"code": "0001", "siglas": "PSOE", "votes": 200, "pct": 6000, "seats": 2})
+        self.assertEqual((pr["prov"], pr["ccaa"], pr["cod_ultima"], pr["cod_proxima"], pr["votos_faltantes"]),
+                         ("08", "09", "0041", "0007", 57))
+
+    def test_municipios_y_distritos(self):
+        raw = "\n".join([
+            muni_line("28", "079", "99", "MADRID", [("0007", "PP", 90, 5000)]),
+            muni_line("28", "079", "01", "Centro", [("0001", "PSOE", 40, 5500)]),
+            muni_line("28", "001", "99", "ACEBEDA (LA)", [("0007", "PP", 9, 7000)]),
+        ])
+        recs = api_client.parse_escrutinio_municipios(raw)
+        self.assertEqual([(r["muni"], r["district"]) for r in recs], [("079", "99"), ("079", "01"), ("001", "99")])
+        self.assertEqual(recs[0]["participation_pct"], 6659)
+        out = data_transform.build_municipios(recs, Catalog(api_client.parse_candidaturas(CANDS)))
+        # los distritos no se mezclan con el total del municipio
+        self.assertEqual([m["code"] for m in out["municipalities"]], ["28079", "28001"])
+        self.assertEqual(len(out["municipalities"][0]["parties"]), 1)
+        self.assertEqual([d["name"] for d in out["districts"]], ["Centro"])
+
+    def test_avances(self):
+        f = ["2611291400", "TO", "99", "99", "9", "España".ljust(50), n(60000, 5), n(59990, 5), n(0, 5),
+             n(35000000, 8), n(34990000, 8), n(0, 8),
+             n(59000, 5), n(34000000, 8), n(4012, 5), n(0, 5), n(0, 8), n(0, 5)]
+        rec = api_client.parse_avances_totales(";".join(f) + ";\n")[0]
+        self.assertEqual(rec["type"], "TO")
+        self.assertEqual([a["pct"] for a in rec["avances"]], [4012, 0])
+
+    def test_candidaturas_crlf(self):
+        cands = api_client.parse_candidaturas(CANDS)
+        self.assertEqual(len(cands), 5)
+        self.assertEqual(cands[1], {"code": "0041", "group": "0001", "siglas": "PSC", "name": "PARTIT DELS SOCIALISTES"})
+
+
+class CatalogTests(SimpleTestCase):
+    def test_agrupacion_y_alias(self):
+        cat = Catalog(api_client.parse_candidaturas(CANDS))
+        self.assertEqual(cat.resolve("0041")["key"], "PSOE")       # PSC → agrupación PSOE
+        self.assertEqual(cat.resolve("0056")["key"], "BNG")        # B.N.G. → BNG
+        self.assertEqual(family_for("JxCAT - JUNTS")[0], family_for("JxCat")[0])
+        self.assertEqual(family_for("U.P.N.")[0], family_for("UPN-PP")[0])
+        key, color = family_for("PARTIDO DESCONOCIDO")
+        self.assertEqual((key, color), family_for("partido desconocido"))  # color estable
+
+    def test_build_totales(self):
+        cat = Catalog(api_client.parse_candidaturas(CANDS))
+        snap = data_transform.build_totales(api_client.parse_escrutinio_totales(TOTALES), cat)
+        self.assertEqual(snap["phase"], "escrutinio")
+        self.assertEqual(snap["national"]["total_seats"], 350)
+        self.assertEqual(snap["national"]["participation_pct"], 6659)  # el de la API, sin recalcular
+        self.assertEqual(snap["provinces"]["08"]["community_code"], "09")
+        self.assertEqual(snap["provinces"]["08"]["parties"][0]["key"], "PSOE")
+        self.assertEqual(snap["provinces"]["08"]["parties"][0]["siglas"], "PSC")
+        self.assertEqual(snap["last_seat"][0]["last_seat_winner"], "PSC")
+        self.assertEqual(snap["last_seat"][0]["closest_competitor"], "PP")
+        self.assertEqual(snap["last_seat"][0]["votes_difference"], 57)
+
+
+class _FakeTransport(httpx.BaseTransport):
+    def __init__(self, status=200):
+        self.status, self.calls = status, []
+
+    def handle_request(self, request):
+        self.calls.append(request)
+        path = request.url.path
+        body = "7" if "getEnvio" in path else CANDS if "getCandidaturas" in path else TOTALES
+        return httpx.Response(self.status, text=body)
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class ProtectionTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+        api_client._blocked_until = 0.0
+        api_client._request_times.clear()
+        store._state.update(envio=None, snapshot=None, checked_at=0.0, updated_at=None,
+                            error="", municipios={}, catalog=None, catalog_at=0.0)
+
+    def _client(self, transport):
+        return httpx.Client(transport=transport, headers={"User-Agent": "test-agent"})
+
+    def test_envio_sin_cambios_no_vuelve_a_descargar(self):
+        t = _FakeTransport()
+        with mock.patch.object(api_client, "_client", self._client(t)), \
+                mock.patch.object(api_client.config, "ELECTORAL_API_USER", "u"), \
+                mock.patch.object(store.config, "ENVIO_POLL_SECONDS", 0):
+            snap, info = store.get_live()
+            self.assertEqual(snap["envio"], 7)
+            first = len(t.calls)                       # envío + candidaturas + totales + avances
+            for _ in range(5):
+                store.get_live()
+            self.assertEqual(len(t.calls) - first, 5)  # solo getEnvio
+            self.assertTrue(all(c.headers["user-agent"] for c in t.calls))
+
+    def test_403_abre_cortacircuitos(self):
+        t = _FakeTransport(status=403)
+        with mock.patch.object(api_client, "_client", self._client(t)), \
+                mock.patch.object(api_client.config, "ELECTORAL_API_USER", "u"):
+            with self.assertRaises(api_client.ApiError):
+                api_client.get_envio()
+            with self.assertRaises(api_client.ApiBlocked):
+                api_client.get_envio()
+            self.assertEqual(len(t.calls), 1)          # sin reintentos tras el 403
+            self.assertTrue(api_client.status()["blocked"])
+
+    def test_tope_de_peticiones(self):
+        t = _FakeTransport()
+        with mock.patch.object(api_client, "_client", self._client(t)), \
+                mock.patch.object(api_client.config, "ELECTORAL_API_USER", "u"), \
+                mock.patch.object(api_client.config, "RATE_LIMIT_MAX", 3):
+            for _ in range(3):
+                api_client.get_envio()
+            with self.assertRaises(api_client.ApiBlocked):
+                api_client.get_envio()
+            self.assertEqual(len(t.calls), 3)

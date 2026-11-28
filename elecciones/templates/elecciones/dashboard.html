@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elecciones Cortes de Castilla y Le&oacute;n 2026 &mdash; Resultados en Directo</title>
+    <title>Elecciones Generales 2026 &mdash; Resultados en Directo</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}">
 </head>
 <body>
     <!-- HEADER -->
@@ -22,8 +22,8 @@
                 </svg>
             </a>
             <div class="header-text">
-                <h1>Elecciones a las Cortes de Castilla y Le&oacute;n</h1>
-                <p class="subtitle">15 de marzo de 2026 &middot; Recuento provisional</p>
+                <h1>Elecciones Generales 2026 &middot; Congreso de los Diputados</h1>
+                <p class="subtitle">29 de noviembre de 2026 &middot; Recuento provisional</p>
             </div>
         </div>
         <div class="header-right">
@@ -82,37 +82,45 @@
 
     <!-- MAIN GRID -->
     <main class="dashboard-grid">
-        <!-- PROVINCE BREAKDOWN (top) -->
+        <!-- AVANCES DE PARTICIPACIÓN -->
+        <section class="panel panel-avances" id="panel-avances" style="display:none;">
+            <div class="panel-header">
+                <h2>Avances de participaci&oacute;n</h2>
+                <span class="panel-badge" id="avances-badge"></span>
+            </div>
+            <div id="avances-body" class="province-detail"></div>
+        </section>
+
+        <!-- TERRITORY DETAIL -->
         <section class="panel panel-provinces">
             <div class="panel-header">
-                <h2>Detalle por provincia</h2>
+                <h2>Detalle por territorio</h2>
+                <div class="results-controls">
+                    <select id="detail-scope" class="scope-select" aria-label="Territorio"></select>
+                </div>
             </div>
-            <div class="province-buttons" id="province-buttons"></div>
             <div id="province-detail" class="province-detail"></div>
         </section>
 
-        <!-- LEFT: Results Chart -->
-        <section class="panel panel-results">
+        <!-- RESULTS CHART -->
+        <section class="panel panel-results"{% if not livestream_id %} style="grid-column:1 / -1;"{% endif %}>
             <div class="panel-header">
                 <h2>Resultados por candidatura</h2>
                 <div class="results-controls">
-                    <select id="results-province">
-                        <option value="">Comunidad</option>
-                    </select>
-                    <select id="results-metric">
+                    <select id="results-scope" class="scope-select" aria-label="Territorio"></select>
+                    <select id="results-metric" aria-label="Magnitud">
                         <option value="seats">Esca&ntilde;os</option>
                         <option value="pct">% Voto v&aacute;lido</option>
                         <option value="votes">Total votos</option>
                     </select>
-                    <span class="panel-badge" id="total-seats-badge">81 esca&ntilde;os</span>
+                    <span class="panel-badge" id="total-seats-badge"></span>
                 </div>
             </div>
             <div class="results-chart-wrap">
                 <canvas id="results-chart"></canvas>
             </div>
         </section>
-
-        <!-- RIGHT: Live Stream -->
+{% if livestream_id %}
         <section class="panel panel-livestream">
             <div class="panel-header">
                 <h2>Emisi&oacute;n en directo</h2>
@@ -121,8 +129,8 @@
             <div class="livestream-container">
                 <iframe
                     id="yt-livestream"
-                    src="https://www.youtube-nocookie.com/embed/-EMq2qscIw0?autoplay=1&mute=1&rel=0&modestbranding=1"
-                    title="Emisi&oacute;n en directo elecciones CyL 2026"
+                    src="https://www.youtube-nocookie.com/embed/{{ livestream_id|urlencode }}?autoplay=1&mute=1&rel=0&modestbranding=1"
+                    title="Emisi&oacute;n en directo elecciones generales 2026"
                     frameborder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="no-referrer-when-downgrade"
@@ -130,27 +138,31 @@
                 ></iframe>
             </div>
         </section>
-
+{% endif %}
         <!-- MAP -->
         <section class="panel panel-map">
             <div class="panel-header">
                 <h2>Mapa interactivo</h2>
                 <div class="map-controls">
-                    <select id="map-level">
+                    <select id="map-year" aria-label="Convocatoria">
+                        <option value="cur">{{ year }}</option>
+                        <option value="prev">{{ prev_year }}</option>
+                    </select>
+                    <select id="map-level" aria-label="Nivel">
                         <option value="provinces">Provincias</option>
                         <option value="municipalities">Municipios</option>
                     </select>
-                    <select id="map-province">
-                        <option value="">Toda CyL</option>
+                    <select id="map-province" aria-label="Provincia">
+                        <option value="">Toda Espa&ntilde;a</option>
                     </select>
-                    <select id="map-metric">
+                    <select id="map-metric" aria-label="Magnitud">
                         <option value="winner">Partido ganador</option>
                         <option value="participation">Participaci&oacute;n</option>
                         <option value="scrutiny">% Escrutado</option>
                         <option value="party">% Voto por partido</option>
                     </select>
-                    <select id="map-party" style="display:none;">
-                    </select>
+                    <select id="map-party" style="display:none;" aria-label="Partido"></select>
+                    <button type="button" id="map-canarias" class="province-btn">Canarias</button>
                 </div>
             </div>
             <div id="map" class="map-container"></div>
@@ -161,41 +173,27 @@
         <section class="panel panel-last-seat">
             <div class="panel-header">
                 <h2>Seguimiento del &uacute;ltimo esca&ntilde;o</h2>
+                <button type="button" id="last-seat-toggle" class="province-btn" style="display:none;"></button>
             </div>
             <div class="last-seat-grid" id="last-seat-grid"></div>
         </section>
 
-        <!-- COMPARISON 2022 vs 2026 -->
+        <!-- COMPARISON -->
         <section class="panel panel-comparison">
             <div class="panel-header">
-                <h2>Comparativa 2022 vs 2026</h2>
+                <h2>Comparativa {{ prev_year }} vs {{ year }}</h2>
                 <div class="comparison-controls">
-                    <select id="comparison-level">
-                        <option value="community">Comunidad aut&oacute;noma</option>
-                        <option value="province">Por provincia</option>
+                    <select id="comparison-level" aria-label="Nivel">
+                        <option value="scope">Por candidaturas</option>
                         <option value="municipality">Por municipios</option>
                     </select>
-                    <select id="comparison-province" style="display:none;">
-                        <option value="">Seleccionar provincia</option>
-                    </select>
+                    <select id="comparison-scope" class="scope-select" aria-label="Territorio"></select>
+                    <select id="comparison-province" style="display:none;" aria-label="Provincia"></select>
                 </div>
             </div>
             <div class="comparison-table-wrap">
                 <table id="comparison-table">
-                    <thead>
-                        <tr>
-                            <th>Candidatura</th>
-                            <th>2022 %</th>
-                            <th>2026 %</th>
-                            <th>Var. (pp)</th>
-                            <th>2022 Votos</th>
-                            <th>2026 Votos</th>
-                            <th>Var. Votos</th>
-                            <th>2022 Esc.</th>
-                            <th>2026 Esc.</th>
-                            <th>Var.</th>
-                        </tr>
-                    </thead>
+                    <thead></thead>
                     <tbody id="comparison-tbody"></tbody>
                 </table>
             </div>
@@ -207,18 +205,14 @@
     <footer>
         <p>
             <a href="/" style="color:var(--text-muted);text-decoration:none;">resultadoselectoralesendirecto.com</a>
-            &middot; Elecciones a las Cortes de Castilla y Le&oacute;n 2026 &middot; Datos provisionales
+            &middot; Elecciones Generales 2026 &middot; Congreso &middot; Datos provisionales &middot;
+            Fuente: Ministerio del Interior &middot; Cartograf&iacute;a: IGN (es-atlas)
         </p>
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-    <script>
-        const APP_CONFIG = {{ config_json|safe }};
-        const API_BASE = "/elecciones/castilla-y-leon-2026";
-        const GEOJSON_PROVINCES_URL = "{% static 'elecciones/data/provinces.geojson' %}";
-        const GEOJSON_MUNICIPALITIES_URL = "{% static 'elecciones/data/municipalities.geojson' %}";
-    </script>
-    <script src="{% static 'elecciones/js/app.js' %}?v=10"></script>
+    {{ app_config|json_script:"app-config" }}
+    <script src="{% static 'elecciones/js/app.js' %}"></script>
 </body>
 </html>

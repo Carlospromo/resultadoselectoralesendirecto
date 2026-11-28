@@ -25,3 +25,8 @@ db.sqlite3
 
 # Scripts auxiliares (no subir)
 setup_git.sh
+
+# Caché local y clave generada
+.cache/
+.secret_key
+staticfiles/

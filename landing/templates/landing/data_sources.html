@@ -30,7 +30,7 @@
                 </svg>
             </a>
             <div class="nav-menu">
-                <a href="{% url 'elecciones:castilla-y-leon-2026' %}" class="nav-menu-link">Elecciones CyL 2026</a>
+                <a href="{% url 'elecciones:generales-2026' %}" class="nav-menu-link">Elecciones Generales 2026</a>
                 <a href="{% url 'landing:como-se-obtienen-los-datos' %}" class="nav-menu-link nav-menu-link--active">C&oacute;mo se obtienen los datos</a>
             </div>
         </div>
@@ -45,7 +45,7 @@
                 <h1>C&oacute;mo se obtienen los datos</h1>
                 <p class="datasource-lead">
                     Todos los datos electorales que mostramos en esta plataforma proceden de fuentes oficiales
-                    de la Junta de Castilla y Le&oacute;n, a trav&eacute;s de su sistema de difusi&oacute;n de resultados para medios acreditados.
+                    del Ministerio del Interior, a trav&eacute;s de su sistema de difusi&oacute;n de resultados para medios acreditados.
                 </p>
             </div>
 
@@ -60,7 +60,7 @@
                             </svg>
                         </div>
                         <h3>Mesas electorales</h3>
-                        <p>Los resultados se recogen en cada una de las mesas electorales distribuidas por los 2.248 municipios de Castilla y Le&oacute;n.</p>
+                        <p>Los resultados se recogen en cada una de las mesas electorales distribuidas por los m&aacute;s de 8.100 municipios de Espa&ntilde;a.</p>
                     </div>
                     <div class="flow-arrow">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -71,8 +71,8 @@
                                 <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                             </svg>
                         </div>
-                        <h3>Junta de Castilla y Le&oacute;n</h3>
-                        <p>Los datos se centralizan en los servidores de la Junta y se publican a trav&eacute;s del portal de prensa para descarga de datos electorales.</p>
+                        <h3>Ministerio del Interior</h3>
+                        <p>Los datos se centralizan en los servidores del Ministerio del Interior y se publican a trav&eacute;s del portal de prensa para descarga de datos electorales.</p>
                     </div>
                     <div class="flow-arrow">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -96,11 +96,11 @@
                     <div class="source-card-header">
                         <div class="source-card-badge">Fuente oficial</div>
                         <h3>Portal de prensa para descarga de datos electorales</h3>
-                        <p class="source-card-org">Junta de Castilla y Le&oacute;n &mdash; Consejer&iacute;a de la Presidencia</p>
+                        <p class="source-card-org">Ministerio del Interior &mdash; Gobierno de Espa&ntilde;a</p>
                     </div>
                     <div class="source-card-body">
                         <p>
-                            La Junta de Castilla y Le&oacute;n pone a disposici&oacute;n de los medios de comunicaci&oacute;n acreditados
+                            El Ministerio del Interior pone a disposici&oacute;n de los medios de comunicaci&oacute;n acreditados
                             un portal web de descarga de datos electorales en formato CSV. Este sistema permite acceder
                             en tiempo real a los resultados del escrutinio provisional durante la noche electoral.
                         </p>
@@ -115,19 +115,19 @@
                                 <span class="source-feature-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                                 </span>
-                                Resultados por comunidad, provincia y municipio
+                                Resultados del total estatal, por comunidad, provincia y municipio
                             </div>
                             <div class="source-feature">
                                 <span class="source-feature-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                                 </span>
-                                Avances de participaci&oacute;n a las 12:00, 15:00 y 18:00
+                                Avances de participaci&oacute;n a las 14:00 y a las 18:00
                             </div>
                             <div class="source-feature">
                                 <span class="source-feature-icon">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                                 </span>
-                                Comparativa con resultados de las elecciones de 2022
+                                Comparativa con resultados de las elecciones de 2023
                             </div>
                             <div class="source-feature">
                                 <span class="source-feature-icon">
@@ -153,7 +153,7 @@
                     <div class="endpoint-card">
                         <div class="endpoint-method">GET</div>
                         <code class="endpoint-path">/getEscrutinioTotales/{codEleccion}/{numEnvio}</code>
-                        <p>Resultados agregados del escrutinio: totales por comunidad aut&oacute;noma y desglosados por provincia. Incluye votos, porcentajes y esca&ntilde;os por candidatura.</p>
+                        <p>Resultados agregados del escrutinio: total estatal, por comunidad aut&oacute;noma y por provincia. Incluye votos, porcentajes y esca&ntilde;os por candidatura.</p>
                     </div>
                     <div class="endpoint-card">
                         <div class="endpoint-method">GET</div>
@@ -163,12 +163,12 @@
                     <div class="endpoint-card">
                         <div class="endpoint-method">GET</div>
                         <code class="endpoint-path">/getAvancesTotales/{codEleccion}/{numEnvio}</code>
-                        <p>Avances de participaci&oacute;n en tres fases horarias (12:00, 15:00 y 18:00), desglosados por provincia.</p>
+                        <p>Avances de participaci&oacute;n en dos fases horarias (14:00 y 18:00), con total estatal, comunidades y provincias.</p>
                     </div>
                     <div class="endpoint-card">
                         <div class="endpoint-method">GET</div>
                         <code class="endpoint-path">/fijos/getEscrutinioTotales/ANT/{codEleccion}/{refAnterior}</code>
-                        <p>Resultados hist&oacute;ricos de la elecci&oacute;n anterior (febrero 2022) para comparativas. Datos fijos que no cambian durante la noche electoral.</p>
+                        <p>Resultados hist&oacute;ricos de la elecci&oacute;n anterior (julio de 2023) para comparativas. Datos fijos que no cambian durante la noche electoral.</p>
                     </div>
                 </div>
             </section>
@@ -180,7 +180,7 @@
                     <div class="process-card">
                         <div class="process-number">1</div>
                         <h3>Consulta autom&aacute;tica</h3>
-                        <p>Cada 30 segundos nuestro servidor consulta la API de la Junta para detectar nuevos env&iacute;os con datos actualizados del escrutinio.</p>
+                        <p>Nuestro servidor consulta peri&oacute;dicamente la API oficial para detectar nuevos env&iacute;os y solo descarga los datos cuando el n&uacute;mero de env&iacute;o cambia.</p>
                     </div>
                     <div class="process-card">
                         <div class="process-number">2</div>
@@ -189,8 +189,8 @@
                     </div>
                     <div class="process-card">
                         <div class="process-number">3</div>
-                        <h3>C&aacute;lculo D'Hondt</h3>
-                        <p>Aplicamos el sistema D'Hondt de reparto proporcional con barrera electoral del 3% para calcular la asignaci&oacute;n de esca&ntilde;os por circunscripci&oacute;n.</p>
+                        <h3>Esca&ntilde;os oficiales</h3>
+                        <p>La asignaci&oacute;n de esca&ntilde;os por circunscripci&oacute;n y el seguimiento del &uacute;ltimo esca&ntilde;o se muestran tal y como los publica la fuente oficial, sin c&aacute;lculos propios.</p>
                     </div>
                     <div class="process-card">
                         <div class="process-number">4</div>
@@ -207,7 +207,7 @@
                     <p>
                         Los datos mostrados durante la noche electoral corresponden al <strong>escrutinio provisional</strong>
                         y pueden variar respecto al escrutinio definitivo realizado por las Juntas Electorales.
-                        Esta plataforma no tiene vinculaci&oacute;n oficial con la Junta de Castilla y Le&oacute;n ni con
+                        Esta plataforma no tiene vinculaci&oacute;n oficial con el Ministerio del Interior ni con
                         ning&uacute;n &oacute;rgano electoral. Los datos se ofrecen &uacute;nicamente con fines informativos.
                     </p>
                 </div>

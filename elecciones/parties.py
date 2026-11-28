@@ -1,0 +1,118 @@
+"""Catálogo de formaciones: colores y equivalencias entre convocatorias.
+
+Los códigos de candidatura NO son estables entre elecciones (PSOE es 0001 en
+2026 y 0002 en 2023), así que la comparación 2026↔2023 se hace por «familia»:
+cada candidatura se lleva a su agrupación (fichero getCandidaturas) y las
+siglas de la agrupación se normalizan y se buscan en FAMILIES.
+
+Para enlazar dos marcas distintas entre convocatorias basta con añadir el
+alias a la misma familia.
+"""
+
+import re
+import unicodedata
+
+# (clave, color, [alias de siglas])
+FAMILIES = [
+    ("PSOE", "#E30613", ["PSOE"]),
+    ("PP", "#1D84CE", ["PP"]),
+    ("VOX", "#63BE21", ["VOX"]),
+    ("SUMAR", "#E51C55", ["SUMAR"]),
+    ("FA", "#C2185B", ["FA", "FRENTE AMPLIO"]),
+    ("PODEMOS", "#6B2F6B", ["PODEMOS"]),
+    ("ERC", "#FFB232", ["ERC"]),
+    ("JUNTS", "#00C3B2", ["JXCAT", "JXCAT - JUNTS", "JUNTS"]),
+    ("EH BILDU", "#B5CF18", ["EH BILDU"]),
+    ("EAJ-PNV", "#008F4C", ["EAJ-PNV", "PNV"]),
+    ("BNG", "#76B3DD", ["BNG"]),
+    ("CC", "#FFD700", ["CCA", "CCA-1ºCAN", "1ºCAN-CCA", "CC"]),
+    ("UPN", "#2A52BE", ["UPN", "UPN-PP"]),
+    ("NC", "#7AB800", ["NC-BC", "NC-BC, PODEMOS, IU, SUMAR"]),
+    ("COMPROMÍS", "#E65F00", ["COMPROMIS-EUPV-PODEM-ERPV", "COMPROMIS"]),
+    ("TERUEL EXISTE", "#037252", ["EXISTE", "TERUEL EXISTE"]),
+    ("SORIA ¡YA!", "#8B45A6", ["SY", "SORIA YA", "SORIA ¡YA!"]),
+    ("GBAI", "#F75E42", ["GBAI"]),
+    ("CUP", "#FFED00", ["CUP-PR", "CUP"]),
+    ("PDeCAT", "#0D4D8B", ["PDECAT-E-CIU"]),
+    ("ADELANTE ANDALUCÍA", "#00A38B", ["ADELANTE ANDALUCIA"]),
+    ("SALF", "#7A5C3E", ["SALF"]),
+    ("PACMA", "#A8B400", ["PACMA"]),
+    ("UPL", "#B5266B", ["UPL"]),
+    ("XAV", "#FF8C00", ["XAV"]),
+    ("FO", "#9B1B1B", ["FO", "FRENTE OBRERO"]),
+    ("PCTE", "#B71C1C", ["PCTE"]),
+    ("ESCAÑOS EN BLANCO", "#9E9E9E", ["ESCANOS EN BLANCO", "ESCONS EN BLANC"]),
+    ("FE de las JONS", "#5D4037", ["FE DE LAS JONS"]),
+    ("PUM+J", "#F4A300", ["PUM+J", "MUNDO+JUSTO"]),
+    ("PH", "#FF7043", ["PH"]),
+    ("PREPAL", "#8E6BBF", ["PREPAL"]),
+    ("FIA", "#5C6BC0", ["FIA"]),
+    ("3e", "#26A69A", ["3E"]),
+    ("PUEDE", "#AB47BC", ["PUEDE"]),
+    ("PARTIDO AUTÓNOMOS", "#78909C", ["PARTIDO AUTONOMOS"]),
+]
+
+# Colores para formaciones que no están en el catálogo (estables por siglas)
+_FALLBACK_PALETTE = [
+    "#8D6E63", "#5E97F6", "#9CCC65", "#BA68C8", "#4DB6AC", "#FFB74D",
+    "#F06292", "#7986CB", "#A1887F", "#4DD0E1", "#DCE775", "#90A4AE",
+]
+
+
+def normalize(siglas):
+    """Siglas en mayúsculas, sin tildes, sin puntos y con espacios compactados."""
+    s = unicodedata.normalize("NFD", str(siglas or ""))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = s.upper().replace(".", "")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+_ALIAS = {}
+_COLOR = {}
+for _key, _color, _aliases in FAMILIES:
+    _COLOR[_key] = _color
+    for _a in _aliases + [_key]:
+        _ALIAS[normalize(_a)] = _key
+
+
+def family_for(siglas):
+    """(clave de familia, color) para unas siglas; nunca falla."""
+    norm = normalize(siglas)
+    key = _ALIAS.get(norm)
+    if key:
+        return key, _COLOR[key]
+    if not norm:
+        return "?", "#666666"
+    idx = sum(ord(c) * (i + 1) for i, c in enumerate(norm)) % len(_FALLBACK_PALETTE)
+    return norm, _FALLBACK_PALETTE[idx]
+
+
+class Catalog:
+    """Resuelve códigos de candidatura de UNA convocatoria a familia y color."""
+
+    def __init__(self, candidaturas=None):
+        self._by_code = {}
+        cands = candidaturas or []
+        heads = {}
+        for c in cands:  # cabecera de agrupación: la candidatura cuyo código = agrupación
+            if c["code"] == c["group"]:
+                heads[c["group"]] = c["siglas"]
+        for c in cands:
+            heads.setdefault(c["group"], c["siglas"])
+        for c in cands:
+            key, color = family_for(heads[c["group"]])
+            self._by_code[c["code"]] = {
+                "key": key, "color": color, "siglas": c["siglas"], "name": c.get("name", ""),
+            }
+
+    def __len__(self):
+        return len(self._by_code)
+
+    def resolve(self, code, siglas=""):
+        """Devuelve {"key", "color", "siglas"} para un código (o por siglas si no está)."""
+        info = self._by_code.get(str(code or "").strip())
+        if info:
+            return info
+        key, color = family_for(siglas)
+        return {"key": key, "color": color, "siglas": siglas or str(code or ""), "name": ""}

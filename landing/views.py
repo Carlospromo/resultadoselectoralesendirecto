@@ -4,13 +4,13 @@ from django.shortcuts import render
 def home(request):
     elections = [
         {
-            "title": "Elecciones Castilla y Le\u00f3n 2026",
-            "date": "15 de marzo de 2026",
-            "description": "Elecciones a las Cortes de Castilla y Le\u00f3n. Sigue el recuento en directo con hemiciclo, mapa interactivo y an\u00e1lisis completo.",
-            "url_name": "elecciones:castilla-y-leon-2026",
+            "title": "Elecciones Generales 2026",
+            "date": "29 de noviembre de 2026",
+            "description": "Elecciones al Congreso de los Diputados. Sigue el recuento en directo en toda Espa\u00f1a: resultados por comunidad, provincia y municipio, mapa interactivo y comparativa con 2023.",
+            "url_name": "elecciones:generales-2026",
             "status": "active",
-            "region_code": "CyL",
-            "seats": 82,
+            "region_code": "ES",
+            "seats": 350,
         },
     ]
     return render(request, "landing/home.html", {"elections": elections})

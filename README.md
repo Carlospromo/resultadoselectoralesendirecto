@@ -1,120 +1,72 @@
-# Elecciones a las Cortes de Castilla y León 2026 — Dashboard Electoral
+# Resultados Electorales en Directo — Elecciones Generales 29N 2026 (Congreso)
 
-Dashboard interactivo en tiempo real para el seguimiento de la noche electoral del 15 de marzo de 2026.
+Panel en tiempo real del recuento provisional de las elecciones al Congreso de los
+Diputados, con datos de la API de descargas para medios del Ministerio del Interior.
 
-## Características
+## Qué muestra
 
-- **Auto-refresh** cada 30 segundos con toggle on/off
-- **6 KPIs en tiempo real**: escrutado, participación, censo, abstención, nulos, blancos
-- **Tabla de resultados** por candidatura con barras de distribución y escaños
-- **Hemiciclo parlamentario** semicircular con reparto de 82 escaños
-- **Seguimiento del último escaño** por provincia (D'Hondt)
-- **Mapa interactivo** de provincias con Leaflet + CARTO dark tiles
-- **Buscador de municipios** por provincia con partido ganador
-- **Comparativa 2022 vs 2026** con variación en pp y votos
-- **Detalle por provincia** con tabla de resultados y KPIs
-- **Modo demo** con datos ficticios cuando no hay conexión al servidor electoral
-- **Análisis de pactos** con cálculo de mayorías
+- Total estatal, 19 comunidades/ciudades autónomas y 52 circunscripciones (tal cual los publica la API).
+- Avances de participación (14:00 y 18:00) durante la jornada.
+- Gráfico y tabla comparativa con julio de 2023 (emparejando candidaturas por agrupación).
+- Seguimiento del último escaño por provincia (dato oficial de la API).
+- Mapa de provincias de toda España y mapa de municipios por provincia (carga bajo demanda),
+  para 2026 o 2023, por ganador, participación, % escrutado o % de voto de un partido.
 
-## Stack tecnológico
+## Arquitectura
 
-| Componente | Tecnología |
+```
+navegador ──(cada 30 s)──► Django ──(solo si cambia el envío)──► API oficial
+```
+
+| Fichero | Función |
 |---|---|
-| Backend | Python 3.11 + FastAPI |
-| Frontend | HTML5, CSS3 (custom), JavaScript vanilla |
-| Mapas | Leaflet.js + CARTO dark basemap |
-| Gráficos | Canvas API (hemiciclo), Chart.js |
-| Despliegue | Railway / Docker |
+| `config.py` | Configuración por variables de entorno (sin credenciales) |
+| `elecciones/api_client.py` | Llamadas documentadas y parsers; tope de peticiones y cortacircuitos 401/403 |
+| `elecciones/parties.py` | Colores y equivalencias de candidaturas entre convocatorias |
+| `elecciones/data_transform.py` | Registros de la API → JSON del panel |
+| `elecciones/store.py` | Caché en servidor por número de envío; ficheros fijos (2023) en disco |
+| `elecciones/static/elecciones/js/app.js` | Panel (Leaflet + Chart.js) |
+| `tools/build_geojson.py` | Genera los GeoJSON a partir de `es-atlas` (IGN, CC-BY 4.0) |
 
-## Instalación local
+### Protección frente al límite de la API (3.000 peticiones / 5 min por IP)
+
+Los visitantes nunca provocan peticiones directas a la API. Por proceso: una consulta a
+`getEnvio` cada `ENVIO_POLL_SECONDS` (20 s); totales y avances solo cuando cambia el envío;
+municipios una vez por provincia y envío, cuando alguien los pide; 2023 una sola vez.
+Además hay un tope propio (`RATE_LIMIT_MAX`, 500 por ventana) y, ante un 401/403, no se
+reintenta durante `AUTH_BACKOFF_SECONDS` (10 min). Si la API falla se sirve el último dato bueno.
+
+## Puesta en marcha
 
 ```bash
-# Clonar e instalar
-cd elecciones-cyl
 pip install -r requirements.txt
-
-# Copiar configuración
-cp .env.example .env
-
-# Ejecutar (modo demo)
-python app.py
+cp .env.example .env   # y rellenar ELECTORAL_API_USER / ELECTORAL_API_PASSWORD
 ```
 
-Acceder a `http://localhost:8000`
-
-## Despliegue en Railway
-
-1. Crear nuevo proyecto en [railway.app](https://railway.app)
-2. Conectar repositorio GitHub o subir código
-3. Configurar variables de entorno:
-   - `DEMO_MODE=false` (para noche electoral)
-   - `ELECTORAL_BASE_URL=https://tu-servidor-electoral.es` (URL base del API)
-   - `REFRESH_INTERVAL=30`
-4. Railway detecta automáticamente el `Procfile` y despliega
-5. Configurar dominio personalizado en Settings → Domains
-
-## Configuración para noche electoral
-
-Cuando el servidor electoral esté disponible, configurar:
-
-```env
-ELECTORAL_BASE_URL=https://servidor-electoral.jcyl.es
-DEMO_MODE=false
+```bash
+DJANGO_DEBUG=true python manage.py runserver
 ```
 
-El dashboard consultará automáticamente:
-- `GET /descargas/csv/data/getEnvio/508` — número de envío actual
-- `GET /descargas/csv/data/getEscrutinioTotales/508/{numEnv}` — escrutinio por comunidad y provincia
-- `GET /descargas/csv/data/getEscrutinioMunicipios/508/{codPrv}/{numEnv}` — escrutinio por municipios
-- `GET /descargas/csv/data/getAvancesTotales/508/{numEnv}` — avances de participación
-- `GET /descargas/csv/fijos/getEscrutinioTotales/ANT/508/02-22` — resultados 2022
+Panel en `http://localhost:8000/elecciones/generales-2026/`. Pruebas: `python manage.py test`.
 
-Si la conexión falla, el dashboard cambia automáticamente a modo demo.
+## Despliegue (Railway u otro)
 
-## Estructura del proyecto
+Variables de entorno **obligatorias**: `ELECTORAL_API_USER`, `ELECTORAL_API_PASSWORD`.
+Recomendadas: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`. Opcionales: `LIVESTREAM_YOUTUBE_ID`,
+`MAPBOX_TOKEN`, `REFRESH_INTERVAL`, `ENVIO_POLL_SECONDS`.
 
-```
-elecciones-cyl/
-├── app.py                  # FastAPI backend
-├── config.py               # Configuración
-├── demo_data.py            # Generador de datos demo
-├── requirements.txt        # Dependencias Python
-├── Procfile                # Railway/Heroku
-├── railway.json            # Railway config
-├── .env.example            # Variables de entorno
-├── templates/
-│   └── index.html          # Dashboard principal
-└── static/
-    ├── css/
-    │   └── style.css       # Estilos
-    └── js/
-        └── app.js          # Motor JS del dashboard
-```
+El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con 2 procesos y
+8 hilos; los estáticos los sirve WhiteNoise. Comprobación de vida en `/healthz` (no sale a la API).
+El manual de la API desaconseja desplegar sobre planes gratuitos.
 
-## Endpoints API
+## Rutas
 
 | Ruta | Descripción |
 |---|---|
-| `GET /` | Dashboard principal |
-| `GET /api/envio` | Número de envío actual |
-| `GET /api/data` | Datos completos de la elección |
-| `GET /api/participation` | Avances de participación |
-| `GET /api/municipalities/{prov}` | Municipios por provincia |
-| `GET /api/config` | Configuración del dashboard |
+| `/elecciones/generales-2026/` | Panel |
+| `…/api/data` | Datos en directo (estatal, comunidades, provincias, último escaño) |
+| `…/api/prev` | Resultados de 2023 |
+| `…/api/municipalities/{prov}` | Municipios (y distritos) de una provincia, 2026 y 2023 |
+| `/healthz` | Estado del servicio y del cortacircuitos |
 
-## Colores de partidos
-
-| Partido | Color |
-|---|---|
-| PP | `#1D6FB4` |
-| PSOE | `#E30613` |
-| VOX | `#63BE21` |
-| Soria ¡Ya! | `#8B45A6` |
-| UPL | `#7B2D8E` |
-| Por Ávila | `#FF8C00` |
-| Podemos-IU | `#6B2F6B` |
-| Cs | `#EB6109` |
-
----
-
-*Dashboard desarrollado para el seguimiento electoral de las elecciones autonómicas de Castilla y León 2026.*
+No implementado: Senado y ficheros de mesas.

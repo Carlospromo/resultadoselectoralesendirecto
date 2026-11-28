@@ -95,6 +95,24 @@ class ParserTests(SimpleTestCase):
         self.assertEqual(rec["type"], "TO")
         self.assertEqual([a["pct"] for a in rec["avances"]], [4012, 0])
 
+    def test_avances_municipios(self):
+        def line(muni, district, name, a1, a2):
+            f = ["2611291400", "12", "28", "9", muni, district, name.ljust(50), "99", "99",
+                 n(10, 5), n(10, 5), n(0, 5), n(9000, 8), n(9000, 8), n(0, 8),
+                 n(10, 5), n(9000, 8), n(a1, 5), n(10, 5), n(9000, 8), n(a2, 5)]
+            return ";".join(f) + ";"
+        raw = "\n".join([line("079", "99", "MADRID", 4100, 5800), line("079", "01", "Centro", 3900, 5500)])
+        av = api_client.parse_avances_municipios(raw)
+        self.assertEqual([(a["muni"], a["district"], [x["pct"] for x in a["avances"]]) for a in av],
+                         [("079", "99", [4100, 5800]), ("079", "01", [3900, 5500])])
+        recs = api_client.parse_escrutinio_municipios("\n".join([
+            muni_line("28", "079", "99", "MADRID", [("0007", "PP", 90, 5000)]),
+            muni_line("28", "079", "01", "Centro", [("0001", "PSOE", 40, 5500)]),
+        ]))
+        out = data_transform.build_municipios(recs, Catalog(), av)
+        self.assertEqual(out["municipalities"][0]["avances"], [4100, 5800])
+        self.assertEqual(out["districts"][0]["avances"], [3900, 5500])
+
     def test_candidaturas_crlf(self):
         cands = api_client.parse_candidaturas(CANDS)
         self.assertEqual(len(cands), 5)
@@ -108,6 +126,7 @@ class CatalogTests(SimpleTestCase):
         self.assertEqual(cat.resolve("0056")["key"], "BNG")        # B.N.G. → BNG
         self.assertEqual(family_for("JxCAT - JUNTS")[0], family_for("JxCat")[0])
         self.assertEqual(family_for("U.P.N.")[0], family_for("UPN-PP")[0])
+        self.assertEqual(family_for("FA")[0], family_for("SUMAR")[0])   # Frente Amplio ↔ Sumar
         key, color = family_for("PARTIDO DESCONOCIDO")
         self.assertEqual((key, color), family_for("partido desconocido"))  # color estable
 
@@ -123,6 +142,17 @@ class CatalogTests(SimpleTestCase):
         self.assertEqual(snap["last_seat"][0]["last_seat_winner"], "PSC")
         self.assertEqual(snap["last_seat"][0]["closest_competitor"], "PP")
         self.assertEqual(snap["last_seat"][0]["votes_difference"], 57)
+
+    def test_avances_de_la_convocatoria_anterior(self):
+        from elecciones import prev_avances
+        data = prev_avances.load()
+        self.assertEqual(data["national"], [4048, 5312])
+        self.assertEqual(len(data["communities"]), 19)
+        snap = data_transform.build_totales(
+            api_client.parse_escrutinio_totales(TOTALES), Catalog(), None, data)
+        self.assertEqual(snap["national"]["avances_prev"], [4048, 5312])
+        self.assertEqual(snap["communities"]["09"]["avances_prev"], [3678, 4872])
+        self.assertNotIn("avances_prev", snap["provinces"]["08"])
 
 
 class _FakeTransport(httpx.BaseTransport):
@@ -143,7 +173,7 @@ class ProtectionTests(SimpleTestCase):
         api_client._blocked_until = 0.0
         api_client._request_times.clear()
         store._state.update(envio=None, snapshot=None, checked_at=0.0, updated_at=None,
-                            error="", municipios={}, catalog=None, catalog_at=0.0)
+                            error="", municipios={}, avances_muni={}, catalog=None, catalog_at=0.0)
 
     def _client(self, transport):
         return httpx.Client(transport=transport, headers={"User-Agent": "test-agent"})

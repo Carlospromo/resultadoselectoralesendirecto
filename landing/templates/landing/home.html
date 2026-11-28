@@ -88,6 +88,17 @@
                 <p class="section-subtitle">Selecciona unas elecciones para acceder al dashboard en directo</p>
             </div>
 
+            <div class="nav-menu" style="flex-wrap:wrap;justify-content:center;margin-bottom:28px;">
+                <a class="nav-menu-link nav-menu-link--active" href="{% url 'elecciones:generales-2026' %}">Generales 2026 &middot; panel completo</a>
+                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-resultados">Resultados</a>
+                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-mapa">Mapa (provincias, municipios y distritos)</a>
+                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#panel-avances">Participaci&oacute;n</a>
+                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#panel-analysis">An&aacute;lisis de participaci&oacute;n</a>
+                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-escano">&Uacute;ltimo esca&ntilde;o</a>
+                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-comparativa">Comparativa con 2023</a>
+                <a class="nav-menu-link" href="{% url 'landing:como-se-obtienen-los-datos' %}">C&oacute;mo se obtienen los datos</a>
+            </div>
+
             <div class="elections-grid">
                 {% for election in elections %}
                 <a href="{% url election.url_name %}" class="election-card {% if election.status == 'active' %}election-card--active{% endif %}">
@@ -111,19 +122,6 @@
                 {% endfor %}
 
                 <!-- Placeholder cards for future elections -->
-                <div class="election-card election-card--upcoming">
-                    <div class="election-card-top">
-                        <div class="election-region-badge election-region-badge--muted">ESP</div>
-                        <div class="election-upcoming-badge">PR&Oacute;XIMAMENTE</div>
-                    </div>
-                    <h3 class="election-card-title election-card-title--muted">Elecciones Generales</h3>
-                    <p class="election-card-date">Fecha por confirmar</p>
-                    <p class="election-card-desc">Congreso de los Diputados y Senado. 350 esca&ntilde;os del Congreso y 208 del Senado.</p>
-                    <div class="election-card-meta">
-                        <span class="election-meta-item">350 + 208 esca&ntilde;os</span>
-                    </div>
-                </div>
-
                 <div class="election-card election-card--upcoming">
                     <div class="election-card-top">
                         <div class="election-region-badge election-region-badge--muted">EUR</div>

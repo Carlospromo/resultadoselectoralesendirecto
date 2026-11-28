@@ -33,6 +33,18 @@ PREV_ELECTION_YEAR = 2023
 ELECTION_DATE_ISO = "2026-11-29"
 TOTAL_SEATS = 350
 
+# Hitos de la jornada (hora peninsular), para el panel previo al escrutinio
+ELECTION_SCHEDULE = [
+    {"time": "08:00", "label": "Constitución de las mesas"},
+    {"time": "09:00", "label": "Apertura de los colegios"},
+    {"time": "14:00", "label": "Primer avance de participación"},
+    {"time": "18:00", "label": "Segundo avance de participación"},
+    {"time": "20:00", "label": "Cierre de los colegios e inicio del escrutinio"},
+    {"time": "21:00", "label": "Publicación de resultados (cierre en Canarias)"},
+]
+# Provincias cuyas capitales tienen datos por distrito municipal en la API
+DISTRICT_PROVINCES = ["08", "28", "29", "41", "46", "48", "50"]
+
 # Horas de los avances de participación (tabla de 2 elementos del manual)
 AVANCE_LABELS = ["14:00", "18:00"]
 

@@ -1,0 +1,43 @@
+"""Avances de participación de la convocatoria anterior (fichero estático).
+
+La API de prensa solo da los avances de 2026. Los de 2023 se cargan de
+`elecciones/data/avances_prev.json` (o de la ruta PREV_AVANCES_FILE), con
+porcentajes en centésimas y una lista por territorio, [14:00, 18:00]:
+
+    national        -> [4048, 5312]
+    communities     -> {"08": [...]}            código de comunidad de la API
+    provinces       -> {"28": [...]}
+    municipalities  -> {"28079": [...]}         provincia + municipio
+    districts       -> {"28079-01": [...]}      municipio + distrito
+
+Los niveles que falten simplemente no se comparan hora a hora.
+"""
+
+import functools
+import json
+import logging
+import os
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+_DEFAULT = Path(__file__).resolve().parent / "data" / "avances_prev.json"
+_LEVELS = ("communities", "provinces", "municipalities", "districts")
+
+
+@functools.lru_cache(maxsize=1)
+def load():
+    path = os.getenv("PREV_AVANCES_FILE") or _DEFAULT
+    data = {"national": None, **{level: {} for level in _LEVELS}}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError) as exc:
+        logger.warning("Sin fichero de avances anteriores (%s): %s", path, exc)
+        return data
+    if isinstance(raw.get("national"), list):
+        data["national"] = raw["national"]
+    for level in _LEVELS:
+        if isinstance(raw.get(level), dict):
+            data[level] = raw[level]
+    return data

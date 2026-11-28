@@ -20,7 +20,7 @@ import time
 from django.core.cache import cache
 
 import config
-from elecciones import api_client, data_transform
+from elecciones import api_client, data_transform, prev_avances
 from elecciones.parties import Catalog
 
 logger = logging.getLogger(__name__)
@@ -39,6 +39,7 @@ _state = {
     "updated_at": None,    # time.time() del último snapshot bueno
     "error": "",
     "municipios": {},      # prov -> datos del envío actual
+    "avances_muni": {},    # prov -> (envío, registros de avances municipales)
     "catalog": None,
     "catalog_at": 0.0,
 }
@@ -93,7 +94,8 @@ def _refresh():
             except api_client.ApiError as exc:
                 logger.warning("Sin avances para el envío %s: %s", envio, exc)
                 avances = None
-            snapshot = data_transform.build_totales(records, catalog, avances)
+            snapshot = data_transform.build_totales(
+                records, catalog, avances, prev_avances.load())
             if snapshot is None:
                 raise api_client.ApiError(f"envío {envio} sin registro de total estatal")
             snapshot["envio"] = envio
@@ -138,6 +140,21 @@ def get_prev():
         return None
 
 
+def _avances_municipios(prov, envio, phase):
+    """Avances municipales. Solo cambian durante la jornada: con el escrutinio
+    ya en marcha se reutiliza lo último descargado y no se vuelve a pedir."""
+    entry = _state["avances_muni"].get(prov)
+    if entry is not None and (entry[0] == envio or phase != "previo"):
+        return entry[1]
+    try:
+        records = api_client.get_avances_municipios(prov, envio)
+    except api_client.ApiError as exc:
+        logger.warning("Sin avances municipales de %s (envío %s): %s", prov, envio, exc)
+        return entry[1] if entry else None
+    _state["avances_muni"][prov] = (envio, records)
+    return records
+
+
 def get_municipios(prov):
     """Municipios de una provincia: envío actual y 2023."""
     snapshot, _ = get_live()
@@ -148,8 +165,11 @@ def get_municipios(prov):
             entry = _state["municipios"].get(prov)
             if entry is None or entry[0] != envio:
                 try:
+                    records = api_client.get_escrutinio_municipios(prov, envio)
                     data = data_transform.build_municipios(
-                        api_client.get_escrutinio_municipios(prov, envio), _catalog())
+                        records, _catalog(),
+                        _avances_municipios(prov, envio, snapshot["phase"]),
+                        prev_avances.load())
                     if _state["envio"] == envio:
                         _state["municipios"][prov] = (envio, data)
                     entry = (envio, data)

@@ -17,8 +17,8 @@ FAMILIES = [
     ("PSOE", "#E30613", ["PSOE"]),
     ("PP", "#1D84CE", ["PP"]),
     ("VOX", "#63BE21", ["VOX"]),
-    ("SUMAR", "#E51C55", ["SUMAR"]),
-    ("FA", "#C2185B", ["FA", "FRENTE AMPLIO"]),
+    # Frente Amplio (2026) se compara con Sumar (2023): misma familia.
+    ("SUMAR", "#E51C55", ["SUMAR", "FA", "FRENTE AMPLIO"]),
     ("PODEMOS", "#6B2F6B", ["PODEMOS"]),
     ("ERC", "#FFB232", ["ERC"]),
     ("JUNTS", "#00C3B2", ["JXCAT", "JXCAT - JUNTS", "JUNTS"]),

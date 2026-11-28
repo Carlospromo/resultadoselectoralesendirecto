@@ -44,6 +44,27 @@
         </div>
     </header>
 
+    <!-- NAVEGACIÓN POR SECCIONES -->
+    <nav id="section-nav" class="section-nav" aria-label="Secciones">
+        <a href="/" class="section-nav-home" title="Portada">&larr; Inicio</a>
+        <div class="section-nav-links">
+            <a href="#kpis" data-section="kpis">Resumen</a>
+            <a href="#panel-jornada" data-section="panel-jornada">Jornada</a>
+            <a href="#panel-avances" data-section="panel-avances">Participaci&oacute;n</a>
+            <a href="#panel-analysis" data-section="panel-analysis">An&aacute;lisis</a>
+            <a href="#sec-territorio" data-section="sec-territorio">Territorio</a>
+            <a href="#sec-resultados" data-section="sec-resultados">Resultados</a>
+            <a href="#sec-mapa" data-section="sec-mapa">Mapa</a>
+            <a href="#sec-escano" data-section="sec-escano">&Uacute;ltimo esca&ntilde;o</a>
+            <a href="#sec-comparativa" data-section="sec-comparativa">Comparativa {{ prev_year }}</a>
+            <a href="{% url 'landing:como-se-obtienen-los-datos' %}">Fuentes</a>
+        </div>
+        <label class="section-nav-scope">
+            <span>Territorio</span>
+            <select id="global-scope" class="scope-select" aria-label="Territorio para todos los paneles"></select>
+        </label>
+    </nav>
+
     <!-- API STATUS BANNER -->
     <div id="api-status" class="api-status api-status--waiting" style="display:flex;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -82,6 +103,15 @@
 
     <!-- MAIN GRID -->
     <main class="dashboard-grid">
+        <!-- LA JORNADA (antes del escrutinio) -->
+        <section class="panel panel-avances" id="panel-jornada" style="display:none;">
+            <div class="panel-header">
+                <h2>La jornada electoral &middot; 29 de noviembre</h2>
+                <span class="panel-badge" id="jornada-badge"></span>
+            </div>
+            <div id="jornada-body" class="province-detail"></div>
+        </section>
+
         <!-- AVANCES DE PARTICIPACIÓN -->
         <section class="panel panel-avances" id="panel-avances" style="display:none;">
             <div class="panel-header">
@@ -91,8 +121,52 @@
             <div id="avances-body" class="province-detail"></div>
         </section>
 
+        <!-- ANÁLISIS DE PARTICIPACIÓN -->
+        <section class="panel panel-avances" id="panel-analysis">
+            <div class="panel-header">
+                <h2>An&aacute;lisis de participaci&oacute;n frente a {{ prev_year }}</h2>
+                <div class="results-controls">
+                    <select id="an-level" aria-label="Unidad de an&aacute;lisis">
+                        <option value="provinces">Provincias (toda Espa&ntilde;a)</option>
+                        <option value="communities">Comunidades aut&oacute;nomas</option>
+                        <option value="municipalities">Municipios de una provincia</option>
+                        <option value="districts">Distritos (grandes ciudades)</option>
+                    </select>
+                    <select id="an-province" style="display:none;" aria-label="Provincia"></select>
+                    <select id="an-measure" aria-label="Medida">
+                        <option value="auto">Medida: autom&aacute;tica</option>
+                        <option value="a0">Avance 14:00</option>
+                        <option value="a1">Avance 18:00</option>
+                        <option value="esc">Participaci&oacute;n del escrutinio</option>
+                        <option value="p23">Solo {{ prev_year }}: participaci&oacute;n final</option>
+                    </select>
+                    <select id="an-party" aria-label="Candidatura {{ prev_year }}"></select>
+                </div>
+            </div>
+            <div class="province-detail">
+                <p id="an-summary" class="an-summary"></p>
+                <div class="an-grid">
+                    <div class="an-chart"><canvas id="an-chart"></canvas></div>
+                    <div class="comparison-table-wrap an-corr">
+                        <table id="an-corr-table" class="an-table"><thead></thead><tbody></tbody></table>
+                    </div>
+                </div>
+                <div class="comparison-table-wrap" style="max-height:420px;margin-top:14px;">
+                    <table id="an-units-table" class="an-table"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="an-note">
+                    C&oacute;mo leerlo: durante la jornada la API solo da el avance de {{ year }}. Donde se conoce el avance de {{ prev_year }}
+                    a la misma hora (total nacional y comunidades), el &laquo;diferencial&raquo; es la diferencia directa en puntos.
+                    En el resto, compara el avance de cada territorio con el que le corresponder&iacute;a si se movilizara
+                    igual que el conjunto, seg&uacute;n su participaci&oacute;n final de {{ prev_year }} (positivo = se moviliza m&aacute;s de lo esperado).
+                    Con el escrutinio en marcha es la diferencia real de participaci&oacute;n en puntos. La correlaci&oacute;n (ponderada por censo)
+                    relaciona ese diferencial con el voto de {{ prev_year }}; es una asociaci&oacute;n entre territorios, no una predicci&oacute;n de voto.
+                </p>
+            </div>
+        </section>
+
         <!-- TERRITORY DETAIL -->
-        <section class="panel panel-provinces">
+        <section class="panel panel-provinces" id="sec-territorio">
             <div class="panel-header">
                 <h2>Detalle por territorio</h2>
                 <div class="results-controls">
@@ -103,7 +177,7 @@
         </section>
 
         <!-- RESULTS CHART -->
-        <section class="panel panel-results"{% if not livestream_id %} style="grid-column:1 / -1;"{% endif %}>
+        <section class="panel panel-results" id="sec-resultados"{% if not livestream_id %} style="grid-column:1 / -1;"{% endif %}>
             <div class="panel-header">
                 <h2>Resultados por candidatura</h2>
                 <div class="results-controls">
@@ -140,7 +214,7 @@
         </section>
 {% endif %}
         <!-- MAP -->
-        <section class="panel panel-map">
+        <section class="panel panel-map" id="sec-mapa">
             <div class="panel-header">
                 <h2>Mapa interactivo</h2>
                 <div class="map-controls">
@@ -151,6 +225,7 @@
                     <select id="map-level" aria-label="Nivel">
                         <option value="provinces">Provincias</option>
                         <option value="municipalities">Municipios</option>
+                        <option value="districts">Distritos (grandes ciudades)</option>
                     </select>
                     <select id="map-province" aria-label="Provincia">
                         <option value="">Toda Espa&ntilde;a</option>
@@ -160,6 +235,7 @@
                         <option value="participation">Participaci&oacute;n</option>
                         <option value="scrutiny">% Escrutado</option>
                         <option value="party">% Voto por partido</option>
+                        <option value="partdiff">Diferencial de participaci&oacute;n</option>
                     </select>
                     <select id="map-party" style="display:none;" aria-label="Partido"></select>
                     <button type="button" id="map-canarias" class="province-btn">Canarias</button>
@@ -170,7 +246,7 @@
         </section>
 
         <!-- LAST SEAT TRACKER -->
-        <section class="panel panel-last-seat">
+        <section class="panel panel-last-seat" id="sec-escano">
             <div class="panel-header">
                 <h2>Seguimiento del &uacute;ltimo esca&ntilde;o</h2>
                 <button type="button" id="last-seat-toggle" class="province-btn" style="display:none;"></button>
@@ -179,13 +255,14 @@
         </section>
 
         <!-- COMPARISON -->
-        <section class="panel panel-comparison">
+        <section class="panel panel-comparison" id="sec-comparativa">
             <div class="panel-header">
                 <h2>Comparativa {{ prev_year }} vs {{ year }}</h2>
                 <div class="comparison-controls">
                     <select id="comparison-level" aria-label="Nivel">
                         <option value="scope">Por candidaturas</option>
                         <option value="municipality">Por municipios</option>
+                        <option value="district">Por distritos (grandes ciudades)</option>
                     </select>
                     <select id="comparison-scope" class="scope-select" aria-label="Territorio"></select>
                     <select id="comparison-province" style="display:none;" aria-label="Provincia"></select>
@@ -194,7 +271,7 @@
             <div class="comparison-table-wrap">
                 <table id="comparison-table">
                     <thead></thead>
-                    <tbody id="comparison-tbody"></tbody>
+                    <tbody></tbody>
                 </table>
             </div>
         </section>

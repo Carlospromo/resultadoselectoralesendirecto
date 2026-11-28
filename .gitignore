@@ -25,3 +25,12 @@ db.sqlite3
 
 # Scripts auxiliares (no subir)
 setup_git.sh
+
+# Caché local y clave generada
+.cache/
+.secret_key
+staticfiles/
+
+# Geometrías sobrantes de es-atlas (Gibraltar y condominios): no se usan
+elecciones/static/elecciones/data/municipalities/53.geojson
+elecciones/static/elecciones/data/municipalities/54.geojson

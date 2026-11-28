@@ -126,6 +126,7 @@ class CatalogTests(SimpleTestCase):
         self.assertEqual(cat.resolve("0056")["key"], "BNG")        # B.N.G. → BNG
         self.assertEqual(family_for("JxCAT - JUNTS")[0], family_for("JxCat")[0])
         self.assertEqual(family_for("U.P.N.")[0], family_for("UPN-PP")[0])
+        self.assertEqual(family_for("FA")[0], family_for("SUMAR")[0])   # Frente Amplio ↔ Sumar
         key, color = family_for("PARTIDO DESCONOCIDO")
         self.assertEqual((key, color), family_for("partido desconocido"))  # color estable
 
@@ -141,6 +142,17 @@ class CatalogTests(SimpleTestCase):
         self.assertEqual(snap["last_seat"][0]["last_seat_winner"], "PSC")
         self.assertEqual(snap["last_seat"][0]["closest_competitor"], "PP")
         self.assertEqual(snap["last_seat"][0]["votes_difference"], 57)
+
+    def test_avances_de_la_convocatoria_anterior(self):
+        from elecciones import prev_avances
+        data = prev_avances.load()
+        self.assertEqual(data["national"], [4048, 5312])
+        self.assertEqual(len(data["communities"]), 19)
+        snap = data_transform.build_totales(
+            api_client.parse_escrutinio_totales(TOTALES), Catalog(), None, data)
+        self.assertEqual(snap["national"]["avances_prev"], [4048, 5312])
+        self.assertEqual(snap["communities"]["09"]["avances_prev"], [3678, 4872])
+        self.assertNotIn("avances_prev", snap["provinces"]["08"])
 
 
 class _FakeTransport(httpx.BaseTransport):

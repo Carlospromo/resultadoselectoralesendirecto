@@ -70,7 +70,7 @@ def _last_seat(rec, catalog):
     }
 
 
-def build_totales(records, catalog, avances=None):
+def build_totales(records, catalog, avances=None, avances_prev=None):
     """Estructura estatal / comunidades / provincias a partir de los registros.
 
     Devuelve None si no hay registro de Total Estatal.
@@ -79,6 +79,7 @@ def build_totales(records, catalog, avances=None):
     for a in avances or []:
         av_index[(a["type"], a["ccaa"], a["prov"])] = a
 
+    prev = avances_prev or {}
     national = None
     communities, provinces, last_seat = {}, {}, []
     timestamp = ""
@@ -88,6 +89,14 @@ def build_totales(records, catalog, avances=None):
         if av:
             t["avances"] = [x["pct"] for x in av["avances"]]
         timestamp = max(timestamp, rec["timestamp"])
+        if rec["type"] == "TO":
+            previous = prev.get("national")
+        elif rec["type"] == "CM":
+            previous = prev.get("communities", {}).get(rec["ccaa"])
+        else:
+            previous = prev.get("provinces", {}).get(rec["prov"])
+        if previous:
+            t["avances_prev"] = previous
         if rec["type"] == "TO":
             national = t
         elif rec["type"] == "CM":
@@ -120,7 +129,7 @@ def build_totales(records, catalog, avances=None):
     }
 
 
-def build_municipios(records, catalog, avances=None):
+def build_municipios(records, catalog, avances=None, avances_prev=None):
     """Municipios de una provincia (los distritos van aparte, sin mezclar).
 
     `avances`: registros de getAvancesMunicipios; se añaden como lista de
@@ -129,6 +138,7 @@ def build_municipios(records, catalog, avances=None):
     av_index = {
         (a["muni"], a["district"]): [x["pct"] for x in a["avances"]] for a in avances or []
     }
+    prev = avances_prev or {}
     municipalities, districts = [], []
     for rec in records:
         m = {
@@ -146,6 +156,12 @@ def build_municipios(records, catalog, avances=None):
         av = av_index.get((rec["muni"], rec["district"]))
         if av is not None:
             m["avances"] = av
+        if rec["district"] == "99":
+            previous = prev.get("municipalities", {}).get(m["code"])
+        else:
+            previous = prev.get("districts", {}).get(f'{m["code"]}-{rec["district"]}')
+        if previous:
+            m["avances_prev"] = previous
         if rec["district"] == "99":
             municipalities.append(m)
         else:

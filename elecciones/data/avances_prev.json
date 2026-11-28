@@ -1,0 +1,93 @@
+{
+ "_comment": "Avances de participación de la convocatoria anterior (23J 2023), en centésimas de punto: [14:00, 18:00]. La API de prensa no los ofrece. Para ampliar a provincias, municipios o distritos, usar tools/import_avances_prev.py.",
+ "source": "Ministerio del Interior, vía Wikipedia (Elecciones generales de España de 2023, tabla de participación). Verificar con la fuente oficial.",
+ "labels": [
+  "14:00",
+  "18:00"
+ ],
+ "national": [
+  4048,
+  5312
+ ],
+ "communities": {
+  "01": [
+   4205,
+   5318
+  ],
+  "02": [
+   4207,
+   5256
+  ],
+  "03": [
+   3904,
+   5411
+  ],
+  "04": [
+   3727,
+   4858
+  ],
+  "05": [
+   2890,
+   4539
+  ],
+  "06": [
+   4299,
+   6044
+  ],
+  "07": [
+   4470,
+   5626
+  ],
+  "08": [
+   4137,
+   5483
+  ],
+  "09": [
+   3678,
+   4872
+  ],
+  "10": [
+   4516,
+   5581
+  ],
+  "11": [
+   3901,
+   5596
+  ],
+  "12": [
+   4082,
+   5369
+  ],
+  "13": [
+   4127,
+   5175
+  ],
+  "14": [
+   3720,
+   5242
+  ],
+  "15": [
+   4424,
+   5506
+  ],
+  "16": [
+   4575,
+   5712
+  ],
+  "17": [
+   4624,
+   5792
+  ],
+  "18": [
+   2744,
+   3930
+  ],
+  "19": [
+   2329,
+   3193
+  ]
+ },
+ "provinces": {},
+ "municipalities": {},
+ "districts": {}
+}

@@ -238,7 +238,7 @@
         av.forEach(function (v, i) {
             html += '<div class="province-kpi"><div class="province-kpi-val">' + (v > 0 ? pct(v) + "<small>%</small>" : "—") +
                 '</div><div class="province-kpi-label">Avance de las ' + esc(CFG.avance_labels[i] || (i + 1)) + ' · España</div>' +
-                prevAvance(v, i) + "</div>";
+                prevAvance(v, (n.avances_prev || [])[i]) + "</div>";
         });
         html += "</div>";
         if (any) {
@@ -247,6 +247,14 @@
             html += '<div class="avances-grid">';
             list.forEach(function (c) {
                 var vals = (c.avances || []).map(function (v) { return v > 0 ? pct(v) + "%" : "—"; }).join(" · ");
+                // diferencia del último avance con el de 2023 a la misma hora, si se conoce
+                var av = c.avances || [], pv = c.avances_prev || [];
+                for (var k = av.length - 1; k >= 0; k--) {
+                    if (av[k] > 0) {
+                        if (pv[k] > 0) vals += ' <span class="' + clsVar(av[k] - pv[k]) + '">(' + pp(av[k] - pv[k]) + ")</span>";
+                        break;
+                    }
+                }
                 html += '<div class="avances-row"><span>' + esc(c.name) + "</span><span>" + vals + "</span></div>";
             });
             html += "</div>";
@@ -254,8 +262,7 @@
         $("#avances-body").innerHTML = html;
     }
 
-    function prevAvance(v, i) {
-        var pv = (CFG.prev_avances || [])[i];
+    function prevAvance(v, pv) {
         if (!pv) return "";
         if (!(v > 0)) return '<div class="kpi-delta">' + YP + " a esa hora: " + pct(pv) + "%</div>";
         return '<div class="kpi-delta ' + clsDelta(v - pv) + '">' + YP + " a esa hora: " + pct(pv) + "% (" + pp(v - pv) + ")</div>";
@@ -307,7 +314,7 @@
     function unit(id, name, c, p) {
         return { id: id, name: name, census: c.census || 0,
             p23: p && p.total_voters > 0 ? p.participation_pct : null,
-            av: c.avances || [], part: c.total_voters > 0 ? c.participation_pct : null,
+            av: c.avances || [], avp: c.avances_prev || [], part: c.total_voters > 0 ? c.participation_pct : null,
             parties: (p && p.parties) || [] };
     }
     function provUnits() {
@@ -315,6 +322,13 @@
         return Object.keys(state.cur.provinces).map(function (code) {
             var c = state.cur.provinces[code];
             return unit(code, c.name, c, state.prev.provinces[code]);
+        });
+    }
+    function commUnits() {
+        if (!state.cur || !state.prev) return [];
+        return Object.keys(state.cur.communities).map(function (code) {
+            var c = state.cur.communities[code];
+            return unit(code, c.name, c, state.prev.communities[code]);
         });
     }
     function muniUnits(entry) {
@@ -360,18 +374,29 @@
     function computeDiff(units, m) {
         var valid = units.filter(function (u) { return measureValue(u, m) != null && u.p23 != null && u.census > 0; });
         if (!valid.length) return null;
+        // Si se conoce el avance de 2023 a la misma hora (fichero estático), la comparación es directa.
+        var k = m === "a0" ? 0 : m === "a1" ? 1 : -1, direct = false;
+        if (k >= 0) {
+            var known = valid.filter(function (u) { return u.avp[k] > 0; });
+            if (known.length >= valid.length * 0.8) { valid = known; direct = true; }
+        }
         var sw = 0, sv = 0, sp = 0;
-        valid.forEach(function (u) { sw += u.census; sv += u.census * measureValue(u, m); sp += u.census * u.p23; });
+        var sa = 0;
+        valid.forEach(function (u) {
+            sw += u.census; sv += u.census * measureValue(u, m); sp += u.census * u.p23;
+            if (direct) sa += u.census * u.avp[k];
+        });
         var ratio = sv / sp;
         var rows = valid.map(function (u) {
             var value = measureValue(u, m);
-            var expected = m === "esc" ? u.p23 : m === "p23" ? null : u.p23 * ratio;
+            var expected = m === "esc" ? u.p23 : m === "p23" ? null : direct ? u.avp[k] : u.p23 * ratio;
             var w = u.parties[0];
             return { id: u.id, name: u.name, census: u.census, p23: u.p23, value: value, expected: expected,
                 diff: m === "p23" ? null : value - expected, y: m === "p23" ? value : value - expected,
                 parties: u.parties, winner: w ? w.siglas : "", winnerColor: w ? w.color : "" };
         });
-        return { measure: m, rows: rows, ratio: ratio, meanValue: sv / sw, meanP23: sp / sw, total: units.length };
+        return { measure: m, rows: rows, ratio: ratio, meanValue: sv / sw, meanP23: sp / sw, total: units.length,
+            direct: direct, meanPrevAvance: direct ? sa / sw : null };
     }
 
     function share(row, key) {
@@ -416,7 +441,7 @@
     function renderAnalysis() {
         if (!state.cur) return;
         var level = $("#an-level").value, provSel = $("#an-province");
-        provSel.style.display = level === "provinces" ? "none" : "";
+        provSel.style.display = level === "provinces" || level === "communities" ? "none" : "";
         // En distritos solo tienen sentido las provincias de las siete grandes ciudades
         Array.prototype.forEach.call(provSel.options, function (o) {
             o.hidden = o.disabled = level === "districts" && DISTRICT_PROVS.indexOf(o.value) < 0;
@@ -425,9 +450,9 @@
         if (level === "municipalities" && !provSel.value) provSel.value = "28";
         var token = ++anToken;
 
-        if (level === "provinces") {
+        if (level === "provinces" || level === "communities") {
             if (!state.prev) return anMessage("Cargando resultados de " + YP + "…");
-            return drawAnalysis(provUnits(), "provincias");
+            return level === "provinces" ? drawAnalysis(provUnits(), "provincias") : drawAnalysis(commUnits(), "comunidades");
         }
         var prov = provSel.value, cached = state.muni[prov];
         if (!cached || !cached.data) anMessage("Cargando datos municipales…");
@@ -461,7 +486,11 @@
         // Resumen
         var txt = "<strong>" + rows.length + "</strong> de " + res.total + " " + noun + " con dato · " + esc(measureLabel(m)) +
             ": <strong>" + pct(res.meanValue) + "%</strong> de media ponderada";
-        if (m === "a0" || m === "a1") {
+        if (res.direct) {
+            txt += " · " + YP + " a la misma hora: " + pct(res.meanPrevAvance) + "% (<strong>" + pp(res.meanValue - res.meanPrevAvance) +
+                "</strong>) · comparación directa hora a hora";
+        } else if (m === "a0" || m === "a1") {
+            txt += " · estimación relativa (no hay avance de " + YP + " cargado para este nivel)";
             txt += " · equivale al <strong>" + dec(res.ratio * 100, 1) + "%</strong> de la participación final de " +
                 YP + " (" + pct(res.meanP23) + "%)";
         } else if (m === "esc") {
@@ -532,7 +561,7 @@
         ];
         if (!isLevel) {
             cols.push({ id: "value", label: m === "esc" ? "Part. " + Y : "Avance " + Y, html: function (r) { return td(pct(r.value) + "%"); } });
-            if (m !== "esc") cols.push({ id: "expected", label: "Esperado", html: function (r) { return td(pct(r.expected) + "%"); } });
+            if (m !== "esc") cols.push({ id: "expected", label: res.direct ? "Avance " + YP : "Esperado", html: function (r) { return td(pct(r.expected) + "%"); } });
             cols.push({ id: "y", label: "Diferencial", html: function (r) { return td(pp(r.diff), clsVar(r.diff)); } });
         }
         cols.push({ id: "winner", label: "Ganador " + YP, html: function (r) { return td(r.winner ? dot(r.winnerColor) + " " + esc(r.winner) : "—"); } });

@@ -54,8 +54,7 @@ Panel en `http://localhost:8000/elecciones/generales-2026/`. Pruebas: `python ma
 ## Despliegue (Railway u otro)
 
 Variables de entorno **obligatorias**: `ELECTORAL_API_USER`, `ELECTORAL_API_PASSWORD`.
-Recomendadas: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`. Opcionales: `PREV_AVANCES`
-(avances nacionales de 2023 a las 14:00 y 18:00, en centésimas, para la comparación directa), `LIVESTREAM_YOUTUBE_ID`,
+Recomendadas: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`. Opcionales: `LIVESTREAM_YOUTUBE_ID`,
 `MAPBOX_TOKEN`, `REFRESH_INTERVAL`, `ENVIO_POLL_SECONDS`.
 
 El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con 2 procesos y
@@ -71,5 +70,13 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 | `…/api/prev` | Resultados de 2023 |
 | `…/api/municipalities/{prov}` | Municipios (y distritos) de una provincia, 2026 y 2023 |
 | `/healthz` | Estado del servicio y del cortacircuitos |
+
+### Avances de 2023
+
+La API no ofrece los avances de la convocatoria anterior. Se cargan del fichero estático
+`elecciones/data/avances_prev.json` (ahora con el total nacional y las comunidades). Para añadir
+provincias, municipios o distritos: `python tools/import_avances_prev.py fichero.csv`
+(formato en la cabecera del script). Donde hay dato, el panel compara hora a hora; donde no,
+estima el diferencial a partir de la participación final de 2023.
 
 No implementado: Senado y ficheros de mesas.

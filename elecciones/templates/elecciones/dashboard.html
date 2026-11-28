@@ -98,6 +98,7 @@
                 <div class="results-controls">
                     <select id="an-level" aria-label="Unidad de an&aacute;lisis">
                         <option value="provinces">Provincias (toda Espa&ntilde;a)</option>
+                        <option value="communities">Comunidades aut&oacute;nomas</option>
                         <option value="municipalities">Municipios de una provincia</option>
                         <option value="districts">Distritos (grandes ciudades)</option>
                     </select>
@@ -124,8 +125,9 @@
                     <table id="an-units-table" class="an-table"><thead></thead><tbody></tbody></table>
                 </div>
                 <p class="an-note">
-                    C&oacute;mo leerlo: durante la jornada la API solo da el avance de {{ year }}, no el de {{ prev_year }} a la misma hora.
-                    El &laquo;diferencial&raquo; compara el avance de cada territorio con el que le corresponder&iacute;a si se movilizara
+                    C&oacute;mo leerlo: durante la jornada la API solo da el avance de {{ year }}. Donde se conoce el avance de {{ prev_year }}
+                    a la misma hora (total nacional y comunidades), el &laquo;diferencial&raquo; es la diferencia directa en puntos.
+                    En el resto, compara el avance de cada territorio con el que le corresponder&iacute;a si se movilizara
                     igual que el conjunto, seg&uacute;n su participaci&oacute;n final de {{ prev_year }} (positivo = se moviliza m&aacute;s de lo esperado).
                     Con el escrutinio en marcha es la diferencia real de participaci&oacute;n en puntos. La correlaci&oacute;n (ponderada por censo)
                     relaciona ese diferencial con el voto de {{ prev_year }}; es una asociaci&oacute;n entre territorios, no una predicci&oacute;n de voto.

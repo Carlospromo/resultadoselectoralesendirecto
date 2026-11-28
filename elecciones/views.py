@@ -20,7 +20,6 @@ def dashboard(request):
         "year": config.ELECTION_YEAR,
         "prev_year": config.PREV_ELECTION_YEAR,
         "avance_labels": config.AVANCE_LABELS,
-        "prev_avances": config.PREV_AVANCES,
         "mapbox_token": config.MAPBOX_TOKEN,
         "api_base": request.path.rstrip("/"),
         "geo_provinces": static("elecciones/data/provinces.geojson"),

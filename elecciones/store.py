@@ -20,7 +20,7 @@ import time
 from django.core.cache import cache
 
 import config
-from elecciones import api_client, data_transform
+from elecciones import api_client, data_transform, prev_avances
 from elecciones.parties import Catalog
 
 logger = logging.getLogger(__name__)
@@ -94,7 +94,8 @@ def _refresh():
             except api_client.ApiError as exc:
                 logger.warning("Sin avances para el envío %s: %s", envio, exc)
                 avances = None
-            snapshot = data_transform.build_totales(records, catalog, avances)
+            snapshot = data_transform.build_totales(
+                records, catalog, avances, prev_avances.load())
             if snapshot is None:
                 raise api_client.ApiError(f"envío {envio} sin registro de total estatal")
             snapshot["envio"] = envio
@@ -167,7 +168,8 @@ def get_municipios(prov):
                     records = api_client.get_escrutinio_municipios(prov, envio)
                     data = data_transform.build_municipios(
                         records, _catalog(),
-                        _avances_municipios(prov, envio, snapshot["phase"]))
+                        _avances_municipios(prov, envio, snapshot["phase"]),
+                        prev_avances.load())
                     if _state["envio"] == envio:
                         _state["municipios"][prov] = (envio, data)
                     entry = (envio, data)

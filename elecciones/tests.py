@@ -95,6 +95,24 @@ class ParserTests(SimpleTestCase):
         self.assertEqual(rec["type"], "TO")
         self.assertEqual([a["pct"] for a in rec["avances"]], [4012, 0])
 
+    def test_avances_municipios(self):
+        def line(muni, district, name, a1, a2):
+            f = ["2611291400", "12", "28", "9", muni, district, name.ljust(50), "99", "99",
+                 n(10, 5), n(10, 5), n(0, 5), n(9000, 8), n(9000, 8), n(0, 8),
+                 n(10, 5), n(9000, 8), n(a1, 5), n(10, 5), n(9000, 8), n(a2, 5)]
+            return ";".join(f) + ";"
+        raw = "\n".join([line("079", "99", "MADRID", 4100, 5800), line("079", "01", "Centro", 3900, 5500)])
+        av = api_client.parse_avances_municipios(raw)
+        self.assertEqual([(a["muni"], a["district"], [x["pct"] for x in a["avances"]]) for a in av],
+                         [("079", "99", [4100, 5800]), ("079", "01", [3900, 5500])])
+        recs = api_client.parse_escrutinio_municipios("\n".join([
+            muni_line("28", "079", "99", "MADRID", [("0007", "PP", 90, 5000)]),
+            muni_line("28", "079", "01", "Centro", [("0001", "PSOE", 40, 5500)]),
+        ]))
+        out = data_transform.build_municipios(recs, Catalog(), av)
+        self.assertEqual(out["municipalities"][0]["avances"], [4100, 5800])
+        self.assertEqual(out["districts"][0]["avances"], [3900, 5500])
+
     def test_candidaturas_crlf(self):
         cands = api_client.parse_candidaturas(CANDS)
         self.assertEqual(len(cands), 5)
@@ -143,7 +161,7 @@ class ProtectionTests(SimpleTestCase):
         api_client._blocked_until = 0.0
         api_client._request_times.clear()
         store._state.update(envio=None, snapshot=None, checked_at=0.0, updated_at=None,
-                            error="", municipios={}, catalog=None, catalog_at=0.0)
+                            error="", municipios={}, avances_muni={}, catalog=None, catalog_at=0.0)
 
     def _client(self, transport):
         return httpx.Client(transport=transport, headers={"User-Agent": "test-agent"})

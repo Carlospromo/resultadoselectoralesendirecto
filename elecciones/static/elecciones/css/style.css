@@ -929,4 +929,20 @@ footer {
 .api-status--info { background: rgba(77,201,230,0.10); color: #9fdcec; border-bottom: 1px solid rgba(77,201,230,0.25); }
 @media (max-width: 1024px) { .panel-avances { grid-column: 1; } }
 .comparison-table-wrap { max-height: 640px; overflow-y: auto; }
-#comparison-table thead th { position: sticky; top: 0; background: var(--bg-card); z-index: 1; }
+#comparison-table thead th, .an-table thead th { position: sticky; top: 0; background: var(--bg-card); z-index: 1; }
+
+/* ---- ANÁLISIS DE PARTICIPACIÓN ---- */
+.an-summary { font-size: 13px; color: var(--text-primary); margin: 0 0 12px; line-height: 1.5; }
+.an-summary strong { font-family: var(--font-mono); }
+.an-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+.an-chart { position: relative; height: 340px; }
+.an-corr { max-height: 340px; }
+.an-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.an-table th { text-align: right; padding: 7px 8px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.an-table td { text-align: right; padding: 6px 8px; font-family: var(--font-mono); color: var(--text-primary);
+    border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.an-table tr.an-selected td { background: rgba(77,201,230,0.10); }
+.an-table tr[data-key] { cursor: pointer; }
+.an-note { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin: 12px 0 0; }
+@media (max-width: 1024px) { .an-grid { grid-template-columns: 1fr; } }

@@ -243,6 +243,29 @@ def parse_avances_totales(raw):
     return out
 
 
+def parse_avances_municipios(raw):
+    """getAvancesMunicipios (manual 3.1). Municipios y distritos.
+
+    Campos: 1 fecha · 2 comunidad · 3 provincia · 4 «9» · 5 municipio ·
+    6 distrito («99» = municipio) · 7 nombre · 8-9 «99» · 10-12 mesas ·
+    13-15 censo · 16 tabla de 2 avances (mesas, censo, % participación).
+    """
+    out = []
+    for f in _records(raw, 21):
+        avances = []
+        for i in range(15, len(f) - 2, 3):
+            avances.append({"mesas": _i(f[i]), "census": _i(f[i + 1]), "pct": _i(f[i + 2])})
+        out.append({
+            "prov": f[2].strip(),
+            "muni": f[4].strip(),
+            "district": f[5].strip(),
+            "name": f[6].strip(),
+            "census": _i(f[12]),
+            "avances": avances[:2],
+        })
+    return out
+
+
 def parse_candidaturas(raw):
     """getCandidaturas (manual 3.5): código, agrupación, siglas, denominación."""
     out = []
@@ -286,6 +309,11 @@ def get_escrutinio_municipios(prov, envio):
 def get_avances_totales(envio):
     return parse_avances_totales(
         _get(f"/descargas/csv/data/getAvancesTotales/{_C}/{envio}"))
+
+
+def get_avances_municipios(prov, envio):
+    return parse_avances_municipios(
+        _get(f"/descargas/csv/data/getAvancesMunicipios/{_C}/{prov}/{envio}"))
 
 
 def get_candidaturas():

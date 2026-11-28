@@ -36,6 +36,13 @@ TOTAL_SEATS = 350
 # Horas de los avances de participación (tabla de 2 elementos del manual)
 AVANCE_LABELS = ["14:00", "18:00"]
 
+# Avances NACIONALES de la convocatoria anterior a esas mismas horas, en
+# centésimas y separados por comas (p. ej. "4048,5312"). La API no los ofrece:
+# si se indican, el panel muestra la diferencia directa hora a hora.
+PREV_AVANCES = [
+    int(x) for x in os.getenv("PREV_AVANCES", "").replace(" ", "").split(",") if x.isdigit()
+]
+
 # ── Protección frente al límite de la API (3.000 peticiones / 5 min por IP) ──
 # Cada cuántos segundos, como mucho, se consulta getEnvio (por proceso).
 ENVIO_POLL_SECONDS = _int("ENVIO_POLL_SECONDS", 20)

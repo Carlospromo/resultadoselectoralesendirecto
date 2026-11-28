@@ -7,6 +7,8 @@ Diputados, con datos de la API de descargas para medios del Ministerio del Inter
 
 - Total estatal, 19 comunidades/ciudades autónomas y 52 circunscripciones (tal cual los publica la API).
 - Avances de participación (14:00 y 18:00) durante la jornada.
+- Análisis de participación frente a 2023: diferencial por provincia, municipio o distrito,
+  correlación (ponderada por censo) con el voto de 2023 y mapa del diferencial.
 - Gráfico y tabla comparativa con julio de 2023 (emparejando candidaturas por agrupación).
 - Seguimiento del último escaño por provincia (dato oficial de la API).
 - Mapa de provincias de toda España y mapa de municipios por provincia (carga bajo demanda),
@@ -52,7 +54,8 @@ Panel en `http://localhost:8000/elecciones/generales-2026/`. Pruebas: `python ma
 ## Despliegue (Railway u otro)
 
 Variables de entorno **obligatorias**: `ELECTORAL_API_USER`, `ELECTORAL_API_PASSWORD`.
-Recomendadas: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`. Opcionales: `LIVESTREAM_YOUTUBE_ID`,
+Recomendadas: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`. Opcionales: `PREV_AVANCES`
+(avances nacionales de 2023 a las 14:00 y 18:00, en centésimas, para la comparación directa), `LIVESTREAM_YOUTUBE_ID`,
 `MAPBOX_TOKEN`, `REFRESH_INTERVAL`, `ENVIO_POLL_SECONDS`.
 
 El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con 2 procesos y

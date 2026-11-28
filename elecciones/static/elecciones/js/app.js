@@ -117,11 +117,29 @@
                 var idx = {};
                 ((res.json[k] || {}).municipalities || []).forEach(function (x) { idx[x.code] = x; });
                 entry[k] = idx;
+                var didx = {};
+                ((res.json[k] || {}).districts || []).forEach(function (x) { didx[x.code + "-" + x.district] = x; });
+                entry["d" + k] = didx;
             });
             return entry;
         }).catch(function (e) { delete state.muni[prov]; throw e; });
         state.muni[prov] = entry;
         return entry.promise;
+    }
+
+    function loadDistrictGeo(prov) {
+        var key = "d" + prov;
+        if (state.muniGeo[key]) return Promise.resolve(state.muniGeo[key]);
+        return fetch(CFG.geo_districts + prov + ".geojson").then(function (r) { return r.json(); })
+            .then(function (g) { state.muniGeo[key] = g; return g; });
+    }
+
+    /** Limita un selector de provincia a las que tienen distritos (o lo restaura). */
+    function restrictToDistrictProvs(sel, on) {
+        Array.prototype.forEach.call(sel.options, function (o) {
+            o.hidden = o.disabled = on && o.value !== "" && CFG.district_provinces.indexOf(o.value) < 0;
+        });
+        if (on && CFG.district_provinces.indexOf(sel.value) < 0) sel.value = "28";
     }
 
     function loadMuniGeo(prov) {
@@ -155,6 +173,12 @@
 
     function safeRender() {
         try { renderAll(); } catch (e) { console.error("Error al pintar:", e); }
+        // Enlaces con ancla (#sec-mapa): se recoloca una vez pintados los paneles
+        if (!state.anchored && state.cur && state.prev) {
+            state.anchored = true;
+            var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+            if (target) setTimeout(function () { target.scrollIntoView(); }, 300);
+        }
     }
 
     function renderAll() {
@@ -162,6 +186,7 @@
         populateSelects();
         renderMeta();
         renderKPIs();
+        renderJornada();
         renderAvances();
         renderAnalysis();
         renderDetail();
@@ -262,6 +287,48 @@
         $("#avances-body").innerHTML = html;
     }
 
+    // ── La jornada (antes del escrutinio) ──
+    function madridNow() {
+        // "2026-11-29 13:05:00" en hora peninsular, leído como si fuera UTC para poder restar
+        try {
+            var s = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit",
+                hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date());
+            return Date.parse(s.replace(" ", "T") + "Z");
+        } catch (e) { return Date.now(); }
+    }
+    function renderJornada() {
+        var panel = $("#panel-jornada");
+        if (!state.cur || state.cur.phase !== "previo") { panel.style.display = "none"; return; }
+        panel.style.display = "";
+        var n = state.cur.national, p = state.prev && state.prev.national, now = madridNow();
+        var steps = CFG.schedule.map(function (s) { return { time: s.time, label: s.label, at: Date.parse(CFG.election_date + "T" + s.time + ":00Z") }; });
+        var next = steps.filter(function (s) { return s.at > now; })[0];
+        var badge = "Esperando los primeros resultados";
+        if (next) {
+            var mins = Math.round((next.at - now) / 60000), h = Math.floor(mins / 60), d = Math.floor(h / 24);
+            badge = "Faltan " + (d ? d + " d " : "") + (h % 24 ? (h % 24) + " h " : "") + (mins % 60) + " min · " + next.label.toLowerCase();
+        }
+        $("#jornada-badge").textContent = badge;
+
+        var html = '<div class="jornada-steps">';
+        steps.forEach(function (s) {
+            var cls = s.at <= now ? "done" : (s === next ? "next" : "");
+            html += '<div class="jornada-step ' + cls + '"><span class="jornada-time">' + esc(s.time) + "</span><span>" + esc(s.label) + "</span></div>";
+        });
+        html += '</div><div class="province-kpis" style="margin-top:14px;">';
+        html += kpiBox("Electores llamados a votar", n.census, p && p.census, false);
+        html += kpiBox("Mesas electorales", n.mesas, null, false);
+        html += kpiBox("Mesas constituidas", n.mesas_constituidas > 0 ? n.mesas_constituidas : null, null, false);
+        html += kpiBox("Escaños en juego", n.total_seats, null, false);
+        html += kpiBox("Mayoría absoluta", Math.floor(n.total_seats / 2) + 1, null, false);
+        html += kpiBox("Circunscripciones", Object.keys(state.cur.provinces).length, null, false);
+        html += '</div><p class="an-note">Hasta que empiece el recuento puedes consultar ya los resultados de ' + YP +
+            ' por <a href="#sec-territorio">territorio</a>, el <a href="#sec-mapa">mapa</a> por provincias, municipios y distritos, ' +
+            'la <a href="#sec-comparativa">tabla completa</a> y el <a href="#panel-analysis">análisis de participación</a>. ' +
+            "Los avances de participación aparecerán aquí a las " + esc(CFG.avance_labels.join(" y a las ")) + ".</p>";
+        $("#jornada-body").innerHTML = html;
+    }
+
     function prevAvance(v, pv) {
         if (!pv) return "";
         if (!(v > 0)) return '<div class="kpi-delta">' + YP + " a esa hora: " + pct(pv) + "%</div>";
@@ -300,10 +367,19 @@
         });
         // Antes del escrutinio el mapa arranca con la convocatoria anterior
         if (d.phase === "previo") $("#map-year").value = "prev";
+        // Territorio inicial desde la URL (?t=p:28), para poder compartir enlaces
+        var t = new URL(window.location.href).searchParams.get("t");
+        if (t && /^[cp]:\d{2}$/.test(t)) {
+            ["#global-scope", "#detail-scope", "#results-scope", "#comparison-scope"].forEach(function (s) { $(s).value = t; });
+            if ($("#global-scope").selectedIndex < 0) t = "";
+            if (t.indexOf("p:") === 0) {
+                ["#map-province", "#comparison-province", "#an-province"].forEach(function (s) { $(s).value = t.slice(2); });
+            }
+            if (!t) ["#global-scope", "#detail-scope", "#results-scope", "#comparison-scope"].forEach(function (s) { $(s).value = ""; });
+        }
     }
 
     // ── Análisis de participación frente a la convocatoria anterior ──
-    var DISTRICT_PROVS = ["08", "28", "29", "41", "46", "48", "50"];
     var DIFF_COLORS = ["#C0392B", "#E59866", "#7F8C8D", "#76D7C4", "#1ABC9C"];
     function diffColor(d) {
         var v = d / 100;
@@ -443,10 +519,7 @@
         var level = $("#an-level").value, provSel = $("#an-province");
         provSel.style.display = level === "provinces" || level === "communities" ? "none" : "";
         // En distritos solo tienen sentido las provincias de las siete grandes ciudades
-        Array.prototype.forEach.call(provSel.options, function (o) {
-            o.hidden = o.disabled = level === "districts" && DISTRICT_PROVS.indexOf(o.value) < 0;
-        });
-        if (level === "districts" && DISTRICT_PROVS.indexOf(provSel.value) < 0) provSel.value = "28";
+        restrictToDistrictProvs(provSel, level === "districts");
         if (level === "municipalities" && !provSel.value) provSel.value = "28";
         var token = ++anToken;
 
@@ -758,10 +831,11 @@
     function td(html, cls) { return "<td" + (cls ? ' class="' + cls + '"' : "") + ">" + html + "</td>"; }
 
     function renderComparison() {
-        var byMuni = $("#comparison-level").value === "municipality";
+        var lvl = $("#comparison-level").value, byMuni = lvl !== "scope";
         $("#comparison-scope").style.display = byMuni ? "none" : "";
         $("#comparison-province").style.display = byMuni ? "" : "none";
-        if (byMuni) return renderComparisonMuni($("#comparison-province").value);
+        restrictToDistrictProvs($("#comparison-province"), lvl === "district");
+        if (byMuni) return renderComparisonMuni($("#comparison-province").value, lvl === "district");
 
         var scope = $("#comparison-scope").value;
         var c = terr(state.cur, scope), p = terr(state.prev, scope);
@@ -796,20 +870,23 @@
         drawTable("#comparison-table", cols, rows, partySort, footer);
     }
 
-    function renderComparisonMuni(prov) {
+    function renderComparisonMuni(prov, isDist) {
         if (!prov) return tableMessage("Selecciona una provincia para ver sus municipios.");
+        var lvl = isDist ? "district" : "municipality";
         var m = state.muni[prov];
         if (!m || !m.data) {
             tableMessage("Cargando municipios…");
             loadMuni(prov).then(function () {
-                if ($("#comparison-level").value === "municipality" && $("#comparison-province").value === prov) renderComparisonMuni(prov);
+                if ($("#comparison-level").value === lvl && $("#comparison-province").value === prov) renderComparisonMuni(prov, isDist);
             }).catch(function () { tableMessage("Datos municipales no disponibles en este momento."); });
             return;
         }
         var live = state.cur.phase !== "previo";
-        var base = (m.data.current || m.data.prev || {}).municipalities || [];
+        var base = (m.data.current || m.data.prev || {})[isDist ? "districts" : "municipalities"] || [];
+        var curIdx = isDist ? m.dcurrent : m.current, prevIdx = isDist ? m.dprev : m.prev;
         var rows = base.map(function (x) {
-            var c = m.current[x.code] || {}, p = m.prev[x.code] || {};
+            var id = isDist ? x.code + "-" + x.district : x.code;
+            var c = curIdx[id] || {}, p = prevIdx[id] || {};
             var wc = (c.parties || [])[0], wp = (p.parties || [])[0];
             var counted = live && c.total_voters > 0;
             return {
@@ -825,7 +902,7 @@
         function p100(v) { return v == null ? "—" : pct(v) + "%"; }
         function win(s, color) { return s ? dot(color) + " " + esc(s) : "—"; }
         var cols = [
-            { id: "name", label: "Municipio", left: true, html: function (r) {
+            { id: "name", label: isDist ? "Distrito" : "Municipio", left: true, html: function (r) {
                 return '<td style="text-align:left;font-family:var(--font-main);font-weight:500;color:var(--text-primary);">' + esc(r.name) + "</td>"; } },
             { id: "census", label: "Censo", html: function (r) { return td(fmt(r.census)); } },
             { id: "scr", label: "Escrutado", html: function (r) { return td(p100(r.scr)); } },
@@ -1018,22 +1095,25 @@
         var ready = state.provinceGeo ? Promise.resolve(state.provinceGeo) :
             fetch(CFG.geo_provinces).then(function (r) { return r.json(); }).then(function (g) { state.provinceGeo = g; return g; });
 
-        if (level === "municipalities" && prov) {
-            renderLegend(metric, partyKey, "Cargando municipios…");
-            Promise.all([loadMuniGeo(prov), loadMuni(prov)]).then(function (res) {
+        var isDist = level === "districts";
+        restrictToDistrictProvs($("#map-province"), isDist);
+        if (isDist) prov = $("#map-province").value;
+        if ((level === "municipalities" || isDist) && prov) {
+            renderLegend(metric, partyKey, isDist ? "Cargando distritos…" : "Cargando municipios…");
+            Promise.all([isDist ? loadDistrictGeo(prov) : loadMuniGeo(prov), loadMuni(prov)]).then(function (res) {
                 if (token !== mapToken) return;
-                var idx = res[1][year === "prev" ? "prev" : "current"] || {};
+                var idx = res[1][(isDist ? "d" : "") + (year === "prev" ? "prev" : "current")] || {};
                 if (diffMode) {
-                    var dm = diffIndex(muniUnits(res[1]));
+                    var dm = diffIndex(isDist ? districtUnits(res[1]) : muniUnits(res[1]));
                     setLayer(res[0], function (f) { return diffStyle(dm.idx, f.properties.code); },
-                        function (f, layer) { layer.bindPopup(function () { return diffPopup(f.properties.name, dm.idx[f.properties.code]); }); },
-                        "m:" + prov, 0.5);
+                        function (f, layer) { layer.bindPopup(function () { return diffPopup((dm.idx[f.properties.code] || idx[f.properties.code] || {}).name || f.properties.name, dm.idx[f.properties.code]); }); },
+                        (isDist ? "d:" : "m:") + prov, isDist ? 1 : 0.5);
                     renderLegend(metric, partyKey, diffNote(dm));
                     return;
                 }
                 setLayer(res[0], function (f) { return fillFor(idx[f.properties.code], metric, partyKey); },
                     function (f, layer) { layer.bindPopup(function () { return popupHtml((idx[f.properties.code] || {}).name || f.properties.name, idx[f.properties.code], yearLabel); }); },
-                    "m:" + prov, 0.5);
+                    (isDist ? "d:" : "m:") + prov, isDist ? 1 : 0.5);
                 renderLegend(metric, partyKey, "");
             }).catch(function (e) {
                 console.warn("Municipios no disponibles:", e);
@@ -1076,9 +1156,54 @@
             // Si el envío cambió se habrá vaciado state.muni: las vistas municipales se recargan al repintar.
         }
         $("#countdown").textContent = state.countdown + "s";
+        if (state.countdown % 30 === 0) renderJornada();   // la cuenta atrás de la jornada avanza sola
+    }
+
+    // ── Territorio global y navegación ──
+    /** Aplica un territorio ("" España, "c:08", "p:28") a todos los paneles a la vez. */
+    function applyScope(scope, updateUrl) {
+        ["#global-scope", "#detail-scope", "#results-scope", "#comparison-scope"].forEach(function (s) {
+            $(s).value = scope;
+            if ($(s).selectedIndex < 0) $(s).value = "";
+        });
+        var prov = scope.indexOf("p:") === 0 ? scope.slice(2) : "";
+        $("#map-province").value = prov;
+        if (prov) { $("#comparison-province").value = prov; $("#an-province").value = prov; }
+        if (!prov && $("#map-level").value !== "provinces") $("#map-level").value = "provinces";
+        if (updateUrl && window.history && history.replaceState) {
+            var url = new URL(window.location.href);
+            if (scope) url.searchParams.set("t", scope); else url.searchParams.delete("t");
+            history.replaceState(null, "", url.toString());
+        }
+        renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
+    }
+
+    function initNav() {
+        var header = document.querySelector("header"), nav = $("#section-nav");
+        function place() {
+            var h = header.offsetHeight;
+            nav.style.top = h + "px";
+            document.documentElement.style.setProperty("--anchor-offset", (h + nav.offsetHeight + 10) + "px");
+        }
+        place();
+        window.addEventListener("resize", place);
+        var links = nav.querySelectorAll("a[data-section]");
+        if (!("IntersectionObserver" in window)) return;
+        var visible = {};
+        var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+            var current = null;
+            links.forEach(function (a) { if (!current && visible[a.getAttribute("data-section")]) current = a; });
+            links.forEach(function (a) { a.classList.toggle("active", a === current); });
+        }, { rootMargin: "-25% 0px -60% 0px" });
+        links.forEach(function (a) {
+            var el = document.getElementById(a.getAttribute("data-section"));
+            if (el) obs.observe(el);
+        });
     }
 
     function bind() {
+        $("#global-scope").addEventListener("change", function () { applyScope(this.value, true); });
         $("#auto-refresh-toggle").addEventListener("change", function () {
             state.autoRefresh = this.checked;
             if (this.checked) { state.countdown = CFG.refresh_interval; fetchLive(); }
@@ -1120,6 +1245,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         bind();
         $("#countdown").textContent = CFG.refresh_interval + "s";
+        initNav();
         fetchLive();
         fetchPrev();
         setInterval(tick, 1000);

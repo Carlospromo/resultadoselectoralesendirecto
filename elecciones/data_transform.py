@@ -41,6 +41,7 @@ def _party_list(parties, catalog, limit=None):
 def _territory(rec, catalog):
     t = {k: rec[k] for k in _COUNT_KEYS}
     t["name"] = rec["name"]
+    t["mesas"] = rec["mesas"]
     t["total_seats"] = rec["seats"]
     t["parties"] = _party_list(rec["parties"], catalog)
     return t
@@ -88,6 +89,7 @@ def build_totales(records, catalog, avances=None, avances_prev=None):
         av = av_index.get((rec["type"], rec["ccaa"], rec["prov"]))
         if av:
             t["avances"] = [x["pct"] for x in av["avances"]]
+            t["mesas_constituidas"] = av["mesas_constituidas"]
         timestamp = max(timestamp, rec["timestamp"])
         if rec["type"] == "TO":
             previous = prev.get("national")

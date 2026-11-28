@@ -24,6 +24,11 @@ def dashboard(request):
         "api_base": request.path.rstrip("/"),
         "geo_provinces": static("elecciones/data/provinces.geojson"),
         "geo_municipalities": static("elecciones/data/municipalities/"),
+        "geo_districts": static("elecciones/data/districts/"),
+        "district_provinces": config.DISTRICT_PROVINCES,
+        "election_date": config.ELECTION_DATE_ISO,
+        "schedule": config.ELECTION_SCHEDULE,
+        "home_url": "/",
     }
     return render(request, "elecciones/dashboard.html", {
         "app_config": app_config,

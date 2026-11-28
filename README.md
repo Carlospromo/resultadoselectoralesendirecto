@@ -11,7 +11,8 @@ Diputados, con datos de la API de descargas para medios del Ministerio del Inter
   correlación (ponderada por censo) con el voto de 2023 y mapa del diferencial.
 - Gráfico y tabla comparativa con julio de 2023 (emparejando candidaturas por agrupación).
 - Seguimiento del último escaño por provincia (dato oficial de la API).
-- Mapa de provincias de toda España y mapa de municipios por provincia (carga bajo demanda),
+- Mapa de provincias de toda España, de municipios por provincia y de distritos de las siete
+  grandes ciudades (carga bajo demanda),
   para 2026 o 2023, por ganador, participación, % escrutado o % de voto de un partido.
 
 ## Arquitectura
@@ -29,6 +30,7 @@ navegador ──(cada 30 s)──► Django ──(solo si cambia el envío)─�
 | `elecciones/store.py` | Caché en servidor por número de envío; ficheros fijos (2023) en disco |
 | `elecciones/static/elecciones/js/app.js` | Panel (Leaflet + Chart.js) |
 | `tools/build_geojson.py` | Genera los GeoJSON a partir de `es-atlas` (IGN, CC-BY 4.0) |
+| `tools/build_districts_geojson.py` | Genera los distritos de las siete grandes ciudades a partir de las secciones censales del INE |
 
 ### Protección frente al límite de la API (3.000 peticiones / 5 min por IP)
 
@@ -65,7 +67,7 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 
 | Ruta | Descripción |
 |---|---|
-| `/elecciones/generales-2026/` | Panel |
+| `/elecciones/generales-2026/` | Panel. Admite `?t=p:28` o `?t=c:09` (territorio) y anclas de sección (`#sec-mapa`…) |
 | `…/api/data` | Datos en directo (estatal, comunidades, provincias, último escaño) |
 | `…/api/prev` | Resultados de 2023 |
 | `…/api/municipalities/{prov}` | Municipios (y distritos) de una provincia, 2026 y 2023 |

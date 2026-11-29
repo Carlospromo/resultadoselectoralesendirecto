@@ -60,7 +60,7 @@
             <a href="#panel-mesas" data-section="panel-mesas">Mesas</a>
             <a href="#panel-evolucion" data-section="panel-evolucion">Evoluci&oacute;n</a>
             <a href="#panel-avances" data-section="panel-avances">Participaci&oacute;n</a>
-            <a href="#panel-analysis" data-section="panel-analysis">An&aacute;lisis</a>
+            <a href="#panel-analysis" data-section="panel-analysis">Diferencial</a>
             <a href="#sec-territorio" data-section="sec-territorio">Territorio</a>
             <a href="#sec-resultados" data-section="sec-resultados">Resultados</a>
             <a href="#sec-mapa" data-section="sec-mapa">Mapa</a>
@@ -192,12 +192,12 @@
         <!-- ANÁLISIS DE PARTICIPACIÓN -->
         <section class="panel panel-avances" id="panel-analysis">
             <div class="panel-header">
-                <h2>An&aacute;lisis de participaci&oacute;n frente a {{ prev_year }}</h2>
+                <h2>Diferencial de participaci&oacute;n frente a {{ prev_year }}</h2>
                 <div class="results-controls">
                     <select autocomplete="off" id="an-level" aria-label="Unidad de an&aacute;lisis">
+                        <option value="municipalities">Municipios de una provincia</option>
                         <option value="provinces">Provincias (toda Espa&ntilde;a)</option>
                         <option value="communities">Comunidades aut&oacute;nomas</option>
-                        <option value="municipalities">Municipios de una provincia</option>
                         <option value="districts">Distritos (grandes ciudades)</option>
                     </select>
                     <select autocomplete="off" id="an-province" style="display:none;" aria-label="Provincia"></select>
@@ -208,18 +208,11 @@
                         <option value="esc">Participaci&oacute;n del escrutinio</option>
                         <option value="p23">Solo {{ prev_year }}: participaci&oacute;n final</option>
                     </select>
-                    <select autocomplete="off" id="an-party" aria-label="Candidatura {{ prev_year }}"></select>
                 </div>
             </div>
             <div class="province-detail">
                 <p id="an-summary" class="an-summary"></p>
-                <div class="an-grid">
-                    <div class="an-chart"><canvas id="an-chart"></canvas></div>
-                    <div class="comparison-table-wrap an-corr">
-                        <table id="an-corr-table" class="an-table"><thead></thead><tbody></tbody></table>
-                    </div>
-                </div>
-                <div class="comparison-table-wrap" style="max-height:420px;margin-top:14px;">
+                <div class="comparison-table-wrap" style="max-height:640px;">
                     <table id="an-units-table" class="an-table"><thead></thead><tbody></tbody></table>
                 </div>
                 <p class="an-note">
@@ -227,8 +220,8 @@
                     a la misma hora (total nacional y comunidades), el &laquo;diferencial&raquo; es la diferencia directa en puntos.
                     En el resto, compara el avance de cada territorio con el que le corresponder&iacute;a si se movilizara
                     igual que el conjunto, seg&uacute;n su participaci&oacute;n final de {{ prev_year }} (positivo = se moviliza m&aacute;s de lo esperado).
-                    Con el escrutinio en marcha es la diferencia real de participaci&oacute;n en puntos. La correlaci&oacute;n (ponderada por censo)
-                    relaciona ese diferencial con el voto de {{ prev_year }}; es una asociaci&oacute;n entre territorios, no una predicci&oacute;n de voto.
+                    Con el escrutinio en marcha es la diferencia real de participaci&oacute;n en puntos.
+                    Pulsa cualquier cabecera para ordenar la tabla: por diferencial, por censo o por el porcentaje de voto que tuvo cada candidatura en {{ prev_year }}.
                 </p>
             </div>
         </section>

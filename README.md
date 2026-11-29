@@ -11,8 +11,8 @@ Diputados, con datos de la API de descargas para medios del Ministerio del Inter
 - Evolución envío a envío del total estatal (mesas constituidas, escrutado, escaños y % de voto);
   los envíos anteriores al arranque se recuperan de la propia API.
 - Avances de participación (14:00 y 18:00) durante la jornada.
-- Análisis de participación frente a 2023: diferencial por provincia, municipio o distrito,
-  correlación (ponderada por censo) con el voto de 2023 y mapa del diferencial.
+- Diferencial de participación frente a 2023 en tabla ordenable (comunidad, provincia, municipio o
+  distrito), con el voto de 2023 de cada candidatura, y mapa del diferencial.
 - Gráfico y tabla comparativa con julio de 2023 (emparejando candidaturas por agrupación).
 - Seguimiento del último escaño por provincia (dato oficial de la API).
 - Mapa de provincias de toda España, de municipios por provincia y de distritos de las siete

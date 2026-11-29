@@ -60,7 +60,9 @@ Panel en `http://localhost:8000/elecciones/generales-2026/`. Pruebas: `python ma
 ## Despliegue (Railway u otro)
 
 Variables de entorno **obligatorias**: `ELECTORAL_API_USER`, `ELECTORAL_API_PASSWORD`.
-Recomendadas: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`. Opcionales: `LIVESTREAM_YOUTUBE_ID`,
+Recomendadas: `DJANGO_SECRET_KEY`. El dominio público (`SITE_DOMAIN`, por defecto
+`resultadoselectoralesendirecto.es`) se admite siempre con y sin `www`, igual que el dominio de Railway;
+`www` redirige al dominio sin `www`. Opcionales: `LIVESTREAM_YOUTUBE_ID`,
 `MAPBOX_TOKEN`, `REFRESH_INTERVAL`, `ENVIO_POLL_SECONDS`.
 
 El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con 2 procesos y

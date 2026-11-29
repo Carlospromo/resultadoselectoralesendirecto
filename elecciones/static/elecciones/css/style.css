@@ -981,3 +981,8 @@ section[id], #kpis { scroll-margin-top: var(--anchor-offset, 120px); }
     .section-nav-links { order: 3; flex-basis: 100%; }
     .section-nav-scope span { display: none; }
 }
+
+/* ---- CONSTITUCIÓN DE MESAS ---- */
+.ms-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: rgba(243,156,18,0.35); margin-top: 12px; }
+.ms-bar i { display: block; height: 100%; transition: width .6s ease; }
+@media (min-width: 1025px) { .ms-grid { grid-template-columns: 2fr 3fr; } }

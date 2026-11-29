@@ -45,7 +45,8 @@ def api_data(request):
     snapshot, info = store.get_live()
     if snapshot is None:
         return JsonResponse(
-            {"error": "Todavía no hay datos de la API electoral", "detail": info["error"]},
+            {"error": "Todavía no hay datos de la API electoral", "detail": info["error"],
+             "hints": store.diagnostics()["hints"]},
             status=503,
         )
     return JsonResponse({
@@ -79,4 +80,4 @@ def api_municipalities(request, prov_code):
 @require_GET
 def healthz(request):
     """Comprobación de vida: no sale a la API."""
-    return JsonResponse({"ok": True, "api": api_client.status()})
+    return JsonResponse({"ok": True, "api": api_client.status(), "data": store.diagnostics()})

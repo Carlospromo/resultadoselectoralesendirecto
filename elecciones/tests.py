@@ -94,6 +94,8 @@ class ParserTests(SimpleTestCase):
         rec = api_client.parse_avances_totales(";".join(f) + ";\n")[0]
         self.assertEqual(rec["type"], "TO")
         self.assertEqual([a["pct"] for a in rec["avances"]], [4012, 0])
+        self.assertEqual((rec["mesas"], rec["mesas_constituidas"], rec["mesas_suspendidas"]), (60000, 59990, 0))
+        self.assertEqual((rec["census"], rec["census_constituidas"]), (35000000, 34990000))
 
     def test_avances_municipios(self):
         def line(muni, district, name, a1, a2):
@@ -112,6 +114,10 @@ class ParserTests(SimpleTestCase):
         out = data_transform.build_municipios(recs, Catalog(), av)
         self.assertEqual(out["municipalities"][0]["avances"], [4100, 5800])
         self.assertEqual(out["districts"][0]["avances"], [3900, 5500])
+        c = out["municipalities"][0]["constitucion"]
+        self.assertEqual((c["mesas"], c["constituidas"], c["suspendidas"]), (10, 10, 0))
+        self.assertEqual((c["census"], c["census_constituidas"], c["census_suspendidas"]), (9000, 9000, 0))
+        self.assertEqual(c["avances"][0], {"mesas": 10, "census": 9000})
 
     def test_candidaturas_crlf(self):
         cands = api_client.parse_candidaturas(CANDS)

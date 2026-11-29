@@ -13,6 +13,19 @@ _COUNT_KEYS = (
 )
 
 
+def _constitucion(av):
+    """Constitución de mesas y cobertura de cada avance (registro de avances)."""
+    return {
+        "mesas": av["mesas"],
+        "constituidas": av["mesas_constituidas"],
+        "suspendidas": av["mesas_suspendidas"],
+        "census": av["census"],
+        "census_constituidas": av["census_constituidas"],
+        "census_suspendidas": av["census_suspendidas"],
+        "avances": [{"mesas": x["mesas"], "census": x["census"]} for x in av["avances"]],
+    }
+
+
 def _party_list(parties, catalog, limit=None):
     """Candidaturas con votos, con familia y color, ordenadas por votos."""
     merged = {}
@@ -90,6 +103,7 @@ def build_totales(records, catalog, avances=None, avances_prev=None):
         if av:
             t["avances"] = [x["pct"] for x in av["avances"]]
             t["mesas_constituidas"] = av["mesas_constituidas"]
+            t["constitucion"] = _constitucion(av)
         timestamp = max(timestamp, rec["timestamp"])
         if rec["type"] == "TO":
             previous = prev.get("national")
@@ -137,9 +151,7 @@ def build_municipios(records, catalog, avances=None, avances_prev=None):
     `avances`: registros de getAvancesMunicipios; se añaden como lista de
     porcentajes (uno por avance) a cada municipio o distrito.
     """
-    av_index = {
-        (a["muni"], a["district"]): [x["pct"] for x in a["avances"]] for a in avances or []
-    }
+    av_index = {(a["muni"], a["district"]): a for a in avances or []}
     prev = avances_prev or {}
     municipalities, districts = [], []
     for rec in records:
@@ -157,7 +169,8 @@ def build_municipios(records, catalog, avances=None, avances_prev=None):
         }
         av = av_index.get((rec["muni"], rec["district"]))
         if av is not None:
-            m["avances"] = av
+            m["avances"] = [x["pct"] for x in av["avances"]]
+            m["constitucion"] = _constitucion(av)
         if rec["district"] == "99":
             previous = prev.get("municipalities", {}).get(m["code"])
         else:

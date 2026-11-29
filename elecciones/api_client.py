@@ -238,6 +238,8 @@ def parse_avances_totales(raw):
             "mesas_constituidas": _i(f[7]),
             "mesas_suspendidas": _i(f[8]),
             "census": _i(f[9]),
+            "census_constituidas": _i(f[10]),
+            "census_suspendidas": _i(f[11]),
             "avances": avances[:2],
         })
     return out
@@ -260,7 +262,12 @@ def parse_avances_municipios(raw):
             "muni": f[4].strip(),
             "district": f[5].strip(),
             "name": f[6].strip(),
+            "mesas": _i(f[9]),
+            "mesas_constituidas": _i(f[10]),
+            "mesas_suspendidas": _i(f[11]),
             "census": _i(f[12]),
+            "census_constituidas": _i(f[13]),
+            "census_suspendidas": _i(f[14]),
             "avances": avances[:2],
         })
     return out

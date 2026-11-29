@@ -25,6 +25,8 @@ from elecciones.parties import Catalog
 
 logger = logging.getLogger(__name__)
 
+EXPECTED_HOST = "prensa.29neleccionesgenerales.es"
+
 _V = "v1"  # subir para invalidar lo guardado en disco
 _FIXED_TTL = 7 * 24 * 3600
 
@@ -110,6 +112,36 @@ def _refresh():
         _state["checked_at"] = (time.monotonic() - config.ENVIO_POLL_SECONDS
                                 + config.ERROR_BACKOFF_SECONDS)
         logger.warning("No se pudo refrescar el envío: %s", exc)
+
+
+def diagnostics():
+    """Estado para /healthz: qué está configurado y cuál fue el último error (sin secretos)."""
+    from urllib.parse import urlparse
+    host = urlparse(config.ELECTORAL_BASE_URL).hostname or ""
+    hints = []
+    if not config.ELECTORAL_API_USER or not config.ELECTORAL_API_PASSWORD:
+        hints.append("Faltan las variables ELECTORAL_API_USER y/o ELECTORAL_API_PASSWORD.")
+    if host != EXPECTED_HOST:
+        hints.append(f"ELECTORAL_BASE_URL apunta a {host!r}; para el 29N debe ser https://{EXPECTED_HOST} "
+                     "(o borrar la variable).")
+    if config.ELECTION_CODE != "2":
+        hints.append(f"ELECTION_CODE vale {config.ELECTION_CODE!r}; para el Congreso debe ser 2 (o borrar la variable).")
+    error = _state["error"]
+    if "401" in error:
+        hints.append("La API rechaza las credenciales (401): revisar usuario y contraseña.")
+    if "403" in error:
+        hints.append("La API devuelve 403: puede ser un bloqueo por IP del servidor; contactar con soporte de la API.")
+    return {
+        "api_host": host,
+        "api_user_configured": bool(config.ELECTORAL_API_USER),
+        "api_password_configured": bool(config.ELECTORAL_API_PASSWORD),
+        "election_code": config.ELECTION_CODE,
+        "envio": _state["envio"],
+        "has_data": _state["snapshot"] is not None,
+        "updated_at": _state["updated_at"],
+        "last_error": error,
+        "hints": hints,
+    }
 
 
 def get_live():

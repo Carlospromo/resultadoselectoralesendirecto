@@ -76,7 +76,10 @@
     function fetchLive() {
         return getJSON("/api/data").then(function (res) {
             if (!res.ok || !res.json.data) {
-                if (!state.cur) showStatus("waiting", res.json.error || "Sin datos todavía");
+                if (!state.cur) {
+                    var why = (res.json.hints && res.json.hints[0]) || res.json.detail || "";
+                    showStatus("waiting", (res.json.error || "Sin datos todavía") + (why ? " · " + why : ""));
+                }
                 return;
             }
             var d = res.json.data;
@@ -187,6 +190,7 @@
         renderMeta();
         renderKPIs();
         renderJornada();
+        renderMesas();
         renderAvances();
         renderAnalysis();
         renderDetail();
@@ -363,8 +367,10 @@
         provs.forEach(function (p) {
             opt($("#map-province"), p.code, p.name);
             opt($("#an-province"), p.code, p.name);
+            opt($("#ms-province"), p.code, p.name);
             opt($("#comparison-province"), p.code, p.name);
         });
+        $("#ms-province").value = "28";
         // Antes del escrutinio el mapa arranca con la convocatoria anterior
         if (d.phase === "previo") $("#map-year").value = "prev";
         // Territorio inicial desde la URL (?t=p:28), para poder compartir enlaces
@@ -643,6 +649,147 @@
         if (isLevel && unitSort.col === "y") unitSort.col = "p23";
         if (!isLevel && unitSort.col === "p23") unitSort.col = "y";
         drawTable("#an-units-table", cols, rows, unitSort, "");
+    }
+
+    // ── Constitución de mesas ──
+    /** Unidad: {id, name, c: {mesas, constituidas, suspendidas, census, census_constituidas, census_suspendidas, avances[]}}. */
+    function mesasUnits(level, entry) {
+        var out = [];
+        if (level === "communities" || level === "provinces") {
+            var src = level === "communities" ? state.cur.communities : state.cur.provinces;
+            Object.keys(src).forEach(function (k) { if (src[k].constitucion) out.push({ id: k, name: src[k].name, c: src[k].constitucion }); });
+        } else if (entry && entry.data.current) {
+            var names = {};
+            entry.data.current.municipalities.forEach(function (m) { names[m.code] = m.name; });
+            (level === "districts" ? entry.data.current.districts : entry.data.current.municipalities).forEach(function (x) {
+                if (!x.constitucion) return;
+                out.push({ id: level === "districts" ? x.code + "-" + x.district : x.code,
+                    name: level === "districts" ? (names[x.code] || "") + " · " + x.name : x.name, c: x.constitucion });
+            });
+        }
+        return out;
+    }
+    function sumMesas(units) {
+        var t = { mesas: 0, constituidas: 0, suspendidas: 0, census: 0, census_constituidas: 0, census_suspendidas: 0, avances: [] };
+        units.forEach(function (u) {
+            ["mesas", "constituidas", "suspendidas", "census", "census_constituidas", "census_suspendidas"].forEach(function (k) { t[k] += u.c[k] || 0; });
+            (u.c.avances || []).forEach(function (a, i) {
+                t.avances[i] = t.avances[i] || { mesas: 0, census: 0 };
+                t.avances[i].mesas += a.mesas; t.avances[i].census += a.census;
+            });
+        });
+        return t;
+    }
+    function ratio(a, b) { return b > 0 ? Math.round(a / b * 10000) : null; }
+    function mesasColor(p) {   // p en centésimas
+        if (p == null) return EMPTY_FILL;
+        var v = p / 100;
+        return v >= 99.5 ? "#2ECC71" : v >= 97 ? "#8BC34A" : v >= 90 ? "#F39C12" : v >= 50 ? "#FF9800" : "#E74C3C";
+    }
+
+    var mesasChart = null, mesasToken = 0, mesasSort = { col: "pend", asc: false };
+
+    function renderMesas() {
+        if (!state.cur) return;
+        var level = $("#ms-level").value, provSel = $("#ms-province");
+        var needsProv = level === "municipalities" || level === "districts";
+        provSel.style.display = needsProv ? "" : "none";
+        restrictToDistrictProvs(provSel, level === "districts");
+        if (needsProv && !provSel.value) provSel.value = "28";
+        var token = ++mesasToken;
+        if (!needsProv) return drawMesas(level, mesasUnits(level), state.cur.national.constitucion);
+        var prov = provSel.value, cached = state.muni[prov];
+        if (!cached || !cached.data) $("#ms-summary").textContent = "Cargando datos municipales…";
+        loadMuni(prov).then(function (entry) {
+            if (token !== mesasToken) return;
+            var units = mesasUnits(level, entry);
+            drawMesas(level, units, level === "municipalities" ? (state.cur.provinces[prov] || {}).constitucion : null);
+        }).catch(function () { if (token === mesasToken) $("#ms-summary").textContent = "Datos municipales no disponibles en este momento."; });
+    }
+
+    function drawMesas(level, units, total) {
+        var noun = { communities: "comunidades", provinces: "provincias", municipalities: "municipios", districts: "distritos" }[level];
+        var t = total || sumMesas(units);
+        var started = t.constituidas > 0 || t.suspendidas > 0;
+        var pend = Math.max(0, t.mesas - t.constituidas - t.suspendidas);
+        var pC = ratio(t.constituidas, t.mesas);
+
+        $("#ms-badge").textContent = !started ? "Aún sin datos" : pend === 0 && t.suspendidas === 0 ? "Todas constituidas" :
+            pct(pC) + " % constituidas";
+        $("#ms-summary").innerHTML = !started
+            ? "La constitución de las mesas empieza a las 08:00. La API todavía no ha comunicado ninguna mesa constituida; debajo tienes las mesas y el censo de cada territorio."
+            : "<strong>" + fmt(t.constituidas) + "</strong> de " + fmt(t.mesas) + " mesas constituidas (<strong>" + pct(pC) + " %</strong>) · " +
+              (pend ? "<strong>" + fmt(pend) + "</strong> pendientes" : "ninguna pendiente") + " · " +
+              (t.suspendidas ? '<strong class="var-negative">' + fmt(t.suspendidas) + " suspendidas</strong>, con " + fmt(t.census_suspendidas) + " electores afectados"
+                  : "ninguna suspendida");
+
+        var html = '<div class="province-kpis">';
+        html += kpiBox("Mesas totales", t.mesas, null, false);
+        html += kpiBox("Constituidas", started ? t.constituidas : null, null, false);
+        html += kpiBox("% constituidas", started ? pC : null, null, true);
+        html += kpiBox("Pendientes", started ? pend : null, null, false);
+        html += kpiBox("Suspendidas", started ? t.suspendidas : null, null, false);
+        html += kpiBox("% del censo en mesas constituidas", started ? ratio(t.census_constituidas, t.census) : null, null, true);
+        html += "</div>";
+        html += '<div class="ms-bar" title="Constituidas / suspendidas / pendientes">' +
+            '<i style="width:' + (started ? pC / 100 : 0) + '%;background:#2ECC71"></i>' +
+            '<i style="width:' + (started ? (ratio(t.suspendidas, t.mesas) || 0) / 100 : 0) + '%;background:#E74C3C"></i></div>';
+        // Cobertura de cada avance: cuántas mesas lo han comunicado
+        var cov = (t.avances || []).map(function (a, i) {
+            if (!a || !(a.mesas > 0)) return "";
+            return '<div class="avances-row"><span>Avance de las ' + esc(CFG.avance_labels[i] || (i + 1)) + ": mesas que lo han comunicado</span><span>" +
+                fmt(a.mesas) + " de " + fmt(t.mesas) + " (" + pct(ratio(a.mesas, t.mesas)) + " %) · " + pct(ratio(a.census, t.census)) + " % del censo</span></div>";
+        }).join("");
+        if (cov) html += '<div class="avances-grid" style="grid-template-columns:1fr;">' + cov + "</div>";
+        $("#ms-kpis").innerHTML = html;
+
+        var rows = units.map(function (u) {
+            var c = u.c, p = Math.max(0, c.mesas - c.constituidas - c.suspendidas);
+            return { id: u.id, name: u.name, mesas: c.mesas, cons: c.constituidas, pc: ratio(c.constituidas, c.mesas), pend: started ? p : 0,
+                susp: c.suspendidas, census: c.census, pcens: ratio(c.census_constituidas, c.census), csusp: c.census_suspendidas };
+        });
+        if (!started && mesasSort.col === "pend") mesasSort.col = "mesas";
+        if (started && mesasSort.col === "mesas") mesasSort.col = "pend";
+        function v(x, isPct) { return !started ? "—" : isPct ? (x == null ? "—" : pct(x) + "%") : fmt(x); }
+        drawTable("#ms-table", [
+            { id: "name", label: noun.charAt(0).toUpperCase() + noun.slice(1), left: true, html: function (r) {
+                return '<td style="text-align:left;font-family:var(--font-main);">' + esc(r.name) + "</td>"; } },
+            { id: "mesas", label: "Mesas", html: function (r) { return td(fmt(r.mesas)); } },
+            { id: "cons", label: "Constituidas", html: function (r) { return td(v(r.cons)); } },
+            { id: "pc", label: "% const.", html: function (r) {
+                return td(started && r.pc != null ? '<span class="party-dot" style="background:' + mesasColor(r.pc) + '"></span> ' + pct(r.pc) + "%" : "—"); } },
+            { id: "pend", label: "Pendientes", html: function (r) { return td(v(r.pend), started && r.pend > 0 ? "var-negative" : ""); } },
+            { id: "susp", label: "Suspendidas", html: function (r) { return td(v(r.susp), started && r.susp > 0 ? "var-negative" : ""); } },
+            { id: "census", label: "Censo", html: function (r) { return td(fmt(r.census)); } },
+            { id: "pcens", label: "% censo const.", html: function (r) { return td(v(r.pcens, true)); } },
+            { id: "csusp", label: "Electores en suspendidas", html: function (r) { return td(v(r.csusp), started && r.csusp > 0 ? "var-negative" : ""); } },
+        ], rows, mesasSort, "");
+
+        // Gráfico: los territorios con más mesas sin constituir (o con más mesas, antes de empezar)
+        if (mesasChart) { mesasChart.destroy(); mesasChart = null; }
+        if (typeof Chart === "undefined") return;
+        var top = rows.slice().sort(function (a, b) { return started ? (b.pend + b.susp) - (a.pend + a.susp) || b.mesas - a.mesas : b.mesas - a.mesas; }).slice(0, 15);
+        var sets = started ? [
+            { label: "Constituidas", data: top.map(function (r) { return r.cons; }), backgroundColor: "#2ECC71" },
+            { label: "Pendientes", data: top.map(function (r) { return r.pend; }), backgroundColor: "#F39C12" },
+            { label: "Suspendidas", data: top.map(function (r) { return r.susp; }), backgroundColor: "#E74C3C" },
+        ] : [{ label: "Mesas electorales", data: top.map(function (r) { return r.mesas; }), backgroundColor: "#2A9BB5" }];
+        mesasChart = new Chart($("#ms-chart").getContext("2d"), {
+            type: "bar",
+            data: { labels: top.map(function (r) { return r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name; }), datasets: sets },
+            options: {
+                indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
+                plugins: {
+                    legend: { labels: { color: "#c0d0d8", boxWidth: 12, font: { size: 11 } } },
+                    title: { display: true, color: "#c0d0d8", font: { size: 12 },
+                        text: started ? "Los 15 " + noun + " con más mesas sin constituir" : "Los 15 " + noun + " con más mesas" },
+                },
+                scales: {
+                    x: { stacked: true, ticks: { color: "#8ca0a8", font: { size: 10 } }, grid: { color: "rgba(140,160,168,0.10)" } },
+                    y: { stacked: true, ticks: { color: "#8ca0a8", font: { size: 10 } }, grid: { display: false } },
+                },
+            },
+        });
     }
 
     // ── Detalle por territorio ──
@@ -1017,6 +1164,10 @@
                 '<span style="display:inline-block;width:60px;height:12px;border-radius:3px;background:linear-gradient(to right,' +
                 gradient(color, 500) + "," + gradient(color, 2000) + "," + gradient(color, 5000) + ');"></span> Menos → Más</span>';
         }
+        if (metric === "mesas") {
+            html = '<span class="map-legend-title">Mesas constituidas (' + Y + '):</span>' + item("#E74C3C", "&lt;50%") + item("#FF9800", "50-90%") +
+                item("#F39C12", "90-97%") + item("#8BC34A", "97-99,5%") + item("#2ECC71", "&gt;99,5%") + item(EMPTY_FILL, "sin dato");
+        }
         if (metric === "partdiff") {
             html = '<span class="map-legend-title">Diferencial (pp):</span>' + item(DIFF_COLORS[0], "&lt;−3") + item(DIFF_COLORS[1], "−3 a −1") +
                 item(DIFF_COLORS[2], "±1") + item(DIFF_COLORS[3], "+1 a +3") + item(DIFF_COLORS[4], "&gt;+3");
@@ -1084,6 +1235,19 @@
             return d.res && d.res.measure !== "p23" ? measureLabel(d.res.measure) + " frente a " + YP :
                 "Aún no hay datos de participación de " + Y;
         }
+        function mesasStyle(x) {
+            var c = x && x.constitucion;
+            if (!c || !(c.constituidas + c.suspendidas > 0)) return { fill: EMPTY_FILL, opacity: 0.4 };
+            return { fill: mesasColor(ratio(c.constituidas, c.mesas)), opacity: 0.75 };
+        }
+        function mesasPopup(name, x) {
+            var c = x && x.constitucion, html = '<div class="popup-title">' + esc(name) + "</div>";
+            if (!c) return html + '<div style="color:#8ca0a8;font-size:11px;">Sin dato todavía</div>';
+            return html + '<div class="popup-row"><span>Mesas</span><span class="popup-val">' + fmt(c.mesas) + "</span></div>" +
+                '<div class="popup-row"><span>Constituidas</span><span class="popup-val">' + fmt(c.constituidas) + " (" + pct(ratio(c.constituidas, c.mesas) || 0) + "%)</span></div>" +
+                '<div class="popup-row"><span>Suspendidas</span><span class="popup-val">' + fmt(c.suspendidas) + "</span></div>";
+        }
+        var mesasMode = metric === "mesas";
         function diffPopup(name, r) {
             var html = '<div class="popup-title">' + esc(name) + "</div>";
             if (!r) return html + '<div style="color:#8ca0a8;font-size:11px;">Sin dato todavía</div>';
@@ -1103,6 +1267,14 @@
             Promise.all([isDist ? loadDistrictGeo(prov) : loadMuniGeo(prov), loadMuni(prov)]).then(function (res) {
                 if (token !== mapToken) return;
                 var idx = res[1][(isDist ? "d" : "") + (year === "prev" ? "prev" : "current")] || {};
+                if (mesasMode) {
+                    var cidx = res[1][isDist ? "dcurrent" : "current"] || {};
+                    setLayer(res[0], function (f) { return mesasStyle(cidx[f.properties.code]); },
+                        function (f, layer) { layer.bindPopup(function () { return mesasPopup((cidx[f.properties.code] || {}).name || f.properties.name, cidx[f.properties.code]); }); },
+                        (isDist ? "d:" : "m:") + prov, isDist ? 1 : 0.5);
+                    renderLegend(metric, partyKey, "");
+                    return;
+                }
                 if (diffMode) {
                     var dm = diffIndex(isDist ? districtUnits(res[1]) : muniUnits(res[1]));
                     setLayer(res[0], function (f) { return diffStyle(dm.idx, f.properties.code); },
@@ -1127,6 +1299,14 @@
             var shown = geo;
             if (prov) shown = { type: "FeatureCollection", features: geo.features.filter(function (f) { return f.properties.code === prov; }) };
             var provs = (data && data.provinces) || {};
+            if (mesasMode) {
+                var cp = state.cur.provinces;
+                setLayer(shown, function (f) { return mesasStyle(cp[f.properties.code]); },
+                    function (f, layer) { layer.bindPopup(function () { return mesasPopup((cp[f.properties.code] || {}).name || f.properties.name, cp[f.properties.code]); }); },
+                    prov ? "p:" + prov : "all", 1.2);
+                renderLegend(metric, partyKey, "");
+                return;
+            }
             if (diffMode) {
                 var dp = diffIndex(provUnits());
                 setLayer(shown, function (f) { return diffStyle(dp.idx, f.properties.code); },
@@ -1168,14 +1348,14 @@
         });
         var prov = scope.indexOf("p:") === 0 ? scope.slice(2) : "";
         $("#map-province").value = prov;
-        if (prov) { $("#comparison-province").value = prov; $("#an-province").value = prov; }
+        if (prov) { $("#comparison-province").value = prov; $("#an-province").value = prov; $("#ms-province").value = prov; }
         if (!prov && $("#map-level").value !== "provinces") $("#map-level").value = "provinces";
         if (updateUrl && window.history && history.replaceState) {
             var url = new URL(window.location.href);
             if (scope) url.searchParams.set("t", scope); else url.searchParams.delete("t");
             history.replaceState(null, "", url.toString());
         }
-        renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
+        renderMesas(); renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
     }
 
     function initNav() {
@@ -1217,6 +1397,7 @@
         ["#comparison-level", "#comparison-scope", "#comparison-province"].forEach(function (s) {
             $(s).addEventListener("change", renderComparison);
         });
+        ["#ms-level", "#ms-province"].forEach(function (s) { $(s).addEventListener("change", renderMesas); });
         ["#an-level", "#an-province", "#an-measure", "#an-party"].forEach(function (s) {
             $(s).addEventListener("change", renderAnalysis);
         });

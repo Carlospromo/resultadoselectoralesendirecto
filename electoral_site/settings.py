@@ -41,7 +41,24 @@ def _secret_key():
 
 SECRET_KEY = _secret_key()
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(",") if h.strip()]
+def _hosts(value):
+    """Lista de hosts a partir de una variable: admite comas o espacios y
+    tolera que se pegue una URL completa (se queda con el nombre del host)."""
+    out = []
+    for item in value.replace(";", ",").replace(" ", ",").split(","):
+        item = item.strip().split("://")[-1].split("/")[0].split(":")[0]
+        if item:
+            out.append(item)
+    return out
+
+
+ALLOWED_HOSTS = _hosts(os.getenv("DJANGO_ALLOWED_HOSTS", "*"))
+if "*" not in ALLOWED_HOSTS:
+    # El dominio que asigna Railway y su comprobación de vida entran siempre,
+    # aunque DJANGO_ALLOWED_HOSTS solo liste el dominio propio.
+    ALLOWED_HOSTS += _hosts(os.getenv("RAILWAY_PUBLIC_DOMAIN", "")) + [
+        ".up.railway.app", "healthcheck.railway.app", "localhost", "127.0.0.1",
+    ]
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
 ]

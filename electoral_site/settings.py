@@ -52,8 +52,13 @@ def _hosts(value):
     return out
 
 
+# Dominio público de la web (sin www). Se admite siempre, con y sin www.
+SITE_DOMAIN = (_hosts(os.getenv("SITE_DOMAIN", "resultadoselectoralesendirecto.es")) or [""])[0]
+
 ALLOWED_HOSTS = _hosts(os.getenv("DJANGO_ALLOWED_HOSTS", "*"))
 if "*" not in ALLOWED_HOSTS:
+    if SITE_DOMAIN:
+        ALLOWED_HOSTS += [SITE_DOMAIN, "www." + SITE_DOMAIN]
     # El dominio que asigna Railway y su comprobación de vida entran siempre,
     # aunque DJANGO_ALLOWED_HOSTS solo liste el dominio propio.
     ALLOWED_HOSTS += _hosts(os.getenv("RAILWAY_PUBLIC_DOMAIN", "")) + [
@@ -62,6 +67,8 @@ if "*" not in ALLOWED_HOSTS:
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
 ]
+if SITE_DOMAIN:
+    CSRF_TRUSTED_ORIGINS += [f"https://{SITE_DOMAIN}", f"https://www.{SITE_DOMAIN}"]
 # Detrás del proxy de la plataforma (Railway, etc.)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -81,6 +88,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "electoral_site.middleware.CanonicalHostMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -101,6 +109,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "electoral_site.context_processors.site",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],

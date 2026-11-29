@@ -26,6 +26,19 @@ _LEVELS = ("communities", "provinces", "municipalities", "districts")
 
 
 @functools.lru_cache(maxsize=1)
+def load_historico():
+    """Participación de generales anteriores (CER): [14:00, 18:00, final] por elección."""
+    path = _DEFAULT.with_name("participacion_historica.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError) as exc:
+        logger.warning("Sin serie histórica de participación (%s): %s", path, exc)
+        return {}
+    return {k: raw.get(k) for k in ("elections", "national", "communities", "source")}
+
+
+@functools.lru_cache(maxsize=1)
 def load_residentes():
     """Censo y votantes de 2023 solo de residentes en España: [censo, votantes]."""
     path = os.getenv("PREV_RESIDENTES_FILE") or _DEFAULT.with_name("residentes_prev.json")

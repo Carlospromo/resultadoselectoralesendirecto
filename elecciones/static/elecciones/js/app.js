@@ -131,7 +131,7 @@
         state.prevLoading = true;
         getJSON("/api/prev").then(function (res) {
             state.prevLoading = false;
-            if (res.ok && res.json.data) { state.prev = res.json.data; safeRender(); }
+            if (res.ok && res.json.data) { state.prev = res.json.data; state.partHist = res.json.participation_history || null; safeRender(); }
         }).catch(function () { state.prevLoading = false; });
     }
 
@@ -315,6 +315,7 @@
             });
             html += "</div>";
         }
+        html += historyTable();
         $("#avances-body").innerHTML = html;
     }
 
@@ -358,6 +359,40 @@
             'la <a href="#sec-comparativa">tabla completa</a> y el <a href="#panel-analysis">análisis de participación</a>. ' +
             "Los avances de participación aparecerán aquí a las " + esc(CFG.avance_labels.join(" y a las ")) + ".</p>";
         $("#jornada-body").innerHTML = html;
+    }
+
+    /** Serie histórica de participación (CER) para España o la comunidad elegida arriba. */
+    function historyTable() {
+        var H = state.partHist;
+        if (!H || !H.elections) return "";
+        var scope = $("#global-scope").value, cur = state.cur.national, name = "España", series = H.national;
+        var code = scope.indexOf("c:") === 0 ? scope.slice(2) : scope.indexOf("p:") === 0 ? (state.cur.provinces[scope.slice(2)] || {}).community_code : "";
+        if (code && state.cur.communities[code] && H.communities[code]) {
+            cur = state.cur.communities[code]; name = cur.name; series = H.communities[code];
+        }
+        var av = cur.avances || [];
+        var fin = cur.censo_escrutado > 0 ? cur.participation_pct : null;
+        var now = [av[0] > 0 ? av[0] : null, av[1] > 0 ? av[1] : null, fin];
+        function cell(v) { return "<td>" + (v == null ? "—" : pct(v) + "%") + "</td>"; }
+        function diff(a, b) { return "<td" + (a != null && b != null ? ' class="' + clsVar(a - b) + '">' + pp(a - b) : ">—") + "</td>"; }
+        var rows = "";
+        H.elections.forEach(function (e) {
+            var s = series[e.id];
+            if (!s) return;
+            rows += '<tr><td style="text-align:left;">' + esc(e.label) + "</td>" + cell(s[0]) + cell(s[1]) + cell(s[2]) + "</tr>";
+        });
+        rows += '<tr class="an-selected"><td style="text-align:left;"><strong>29N ' + Y + "</strong></td>" + cell(now[0]) + cell(now[1]) +
+            "<td>" + (fin == null ? "—" : pct(fin) + "%" + (cur.scrutiny_pct < 10000 ? " *" : "")) + "</td></tr>";
+        H.elections.slice().reverse().forEach(function (e) {
+            var s = series[e.id];
+            if (!s) return;
+            rows += '<tr><td style="text-align:left;color:var(--text-muted);">' + Y + " − " + esc(e.label) + "</td>" + diff(now[0], s[0]) + diff(now[1], s[1]) + diff(now[2], s[2]) + "</tr>";
+        });
+        return '<h3 class="hist-title">Serie histórica · ' + esc(name) + '</h3><div class="comparison-table-wrap an-corr"><table class="an-table">' +
+            '<thead><tr><th style="text-align:left;">Elecciones generales</th><th>14:00</th><th>18:00</th><th>Final</th></tr></thead><tbody>' + rows +
+            '</tbody></table></div><p class="an-note">Participación sobre el censo de residentes en España, sin voto por correo en los avances. ' +
+            "De 2015 solo hay dato nacional. Los avances de años anteriores proceden de una fuente secundaria (Wikipedia, que cita al Ministerio del Interior); " +
+            "el final de 2023 está calculado con los datos oficiales. * Recuento aún en curso.</p>";
     }
 
     function prevAvance(v, pv) {
@@ -1499,7 +1534,7 @@
             if (scope) url.searchParams.set("t", scope); else url.searchParams.delete("t");
             history.replaceState(null, "", url.toString());
         }
-        renderMesas(); renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
+        renderAvances(); renderMesas(); renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
     }
 
     function initNav() {

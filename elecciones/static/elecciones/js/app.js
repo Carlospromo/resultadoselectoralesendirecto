@@ -70,7 +70,12 @@
     // ── Carga de datos ──
     function getJSON(path) {
         return fetch(CFG.api_base + path, { headers: { Accept: "application/json" } })
-            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+            .then(function (r) {
+                return r.json().then(function (j) { return { ok: r.ok, json: j }; }, function () {
+                    // respuesta que no es JSON: normalmente la plataforma mientras el servicio arranca
+                    return { ok: false, json: { error: "El servidor no está disponible (HTTP " + r.status + "). Puede estar reiniciándose; se reintenta solo." } };
+                });
+            });
     }
 
     function fetchLive() {
@@ -95,7 +100,8 @@
             if (changed) safeRender();
         }).catch(function (e) {
             console.error("Error de carga:", e);
-            showStatus("error", "Error de conexión con el servidor. Reintentando…");
+            if (!state.cur) showStatus("error", "No se pudo contactar con el servidor de la web. Reintentando…");
+            else showStatus("waiting", "Conexión interrumpida: se muestra el último dato recibido. Reintentando…");
         });
     }
 

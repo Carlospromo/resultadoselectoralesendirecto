@@ -34,7 +34,7 @@ class ApiBlocked(ApiError):
 _client = httpx.Client(
     auth=(config.ELECTORAL_API_USER, config.ELECTORAL_API_PASSWORD),
     headers={"User-Agent": config.ELECTORAL_USER_AGENT, "Accept": "text/csv, */*"},
-    timeout=httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0),
+    timeout=httpx.Timeout(connect=6.0, read=20.0, write=10.0, pool=10.0),
     limits=httpx.Limits(max_connections=4, max_keepalive_connections=4),
 )
 
@@ -87,10 +87,12 @@ def _get(path):
         _reserve_slot()
         try:
             resp = _client.get(url)
-        except httpx.HTTPError as exc:
+        except httpx.ConnectError as exc:   # único caso que se reintenta (una vez)
             last_exc = exc
-            logger.warning("Fallo de red [%s] intento %d: %s", path, attempt + 1, exc)
+            logger.warning("Fallo de conexión [%s] intento %d: %s", path, attempt + 1, exc)
             continue
+        except httpx.HTTPError as exc:
+            raise ApiError(f"la API no responde ({type(exc).__name__}) en {path}")
         if resp.status_code == 200:
             return resp.content.decode("utf-8", errors="replace")
         if resp.status_code in (401, 403):
@@ -99,7 +101,7 @@ def _get(path):
         elif resp.status_code == 429:
             _block(config.RATE_LIMIT_WINDOW, "HTTP 429: demasiadas peticiones")
         raise ApiError(f"HTTP {resp.status_code} en {path}")
-    raise ApiError(f"sin conexión con la API ({last_exc})")
+    raise ApiError(f"sin conexión con la API ({type(last_exc).__name__}: {last_exc})")
 
 
 # ── Parsers ─────────────────────────────────────────────────

@@ -1,3 +1,5 @@
+import functools
+import logging
 import re
 
 from django.http import JsonResponse
@@ -8,6 +10,24 @@ from django.views.decorators.http import require_GET
 
 import config
 from elecciones import api_client, store
+
+logger = logging.getLogger(__name__)
+
+
+def json_errors(view):
+    """Las rutas de datos responden siempre JSON, también ante un fallo inesperado."""
+    @functools.wraps(view)
+    def wrapper(request, *args, **kwargs):
+        try:
+            return view(request, *args, **kwargs)
+        except Exception as exc:
+            logger.exception("Error en %s", request.path)
+            return JsonResponse(
+                {"error": "Error interno del servidor", "detail": f"{type(exc).__name__}: {exc}"},
+                status=500,
+            )
+    return wrapper
+
 
 _PROV_RE = re.compile(r"^(0[1-9]|[1-4][0-9]|5[0-2])$")
 
@@ -39,6 +59,7 @@ def dashboard(request):
 
 
 @require_GET
+@json_errors
 @cache_control(public=True, max_age=10)
 def api_data(request):
     """Datos en directo: total estatal, comunidades, provincias y último escaño."""
@@ -57,6 +78,7 @@ def api_data(request):
 
 
 @require_GET
+@json_errors
 @cache_control(public=True, max_age=3600)
 def api_prev(request):
     """Resultados de la convocatoria anterior (fijos)."""
@@ -67,6 +89,7 @@ def api_prev(request):
 
 
 @require_GET
+@json_errors
 @cache_control(public=True, max_age=10)
 def api_municipalities(request, prov_code):
     if not _PROV_RE.match(prov_code):

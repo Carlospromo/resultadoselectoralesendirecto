@@ -128,9 +128,23 @@
             tip.hidden = false;
         });
         el.addEventListener("mouseleave", function () { tip.hidden = true; });
+        var touch = window.matchMedia("(hover: none)").matches, armed = null;
         el.addEventListener("click", function (ev) {
             var p = ev.target.closest("path");
-            if (p) window.location.href = CFG.dashboard + "?t=p:" + p.getAttribute("data-code") + "#sec-mapa";
+            if (!p) return;
+            var code = p.getAttribute("data-code");
+            // En táctil: el primer toque enseña el dato, el segundo abre la provincia
+            if (touch && armed !== code) {
+                armed = code;
+                var t = territory(code), box = wrap.getBoundingClientRect(), w = t && t.data.parties[0];
+                tip.innerHTML = "<b>" + esc(t ? t.data.name : p._name) + "</b>" +
+                    (w ? esc(w.siglas) + " · " + pct(w.pct) + " % · " + t.label : "Sin datos todavía") + "<br>Toca otra vez para abrirla";
+                tip.style.left = Math.min(Math.max(ev.clientX - box.left, 120), box.width - 120) + "px";
+                tip.style.top = (ev.clientY - box.top) + "px";
+                tip.hidden = false;
+                return;
+            }
+            window.location.href = CFG.dashboard + "?t=p:" + code + "#sec-mapa";
         });
         state.mapReady = true;
         paintMap();
@@ -159,7 +173,9 @@
                 return '<span class="h-leg"><i style="background:' + esc(s.color) + '"></i>' + esc(s.siglas) + " <b>" + s.n + "</b></span>";
             }).join("");
         $("#h-map-caption").textContent = (anyLive ? "Recuento de " + CFG.year + " en directo. " : "Ahora mismo muestra el resultado de " + CFG.prev_year + "; cambiará sola cuando empiece el recuento. ") +
-            "El color indica la candidatura más votada. Pasa el cursor para ver el dato y haz clic para abrir esa provincia en el panel, con sus municipios.";
+            "El color indica la candidatura más votada. " + (window.matchMedia("(hover: none)").matches
+                ? "Toca una provincia para ver el dato y vuelve a tocarla para abrirla en el panel, con sus municipios."
+                : "Pasa el cursor para ver el dato y haz clic para abrir esa provincia en el panel, con sus municipios.");
     }
 
     // ── Cuenta atrás y horario ──

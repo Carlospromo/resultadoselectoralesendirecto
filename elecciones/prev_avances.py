@@ -26,6 +26,18 @@ _LEVELS = ("communities", "provinces", "municipalities", "districts")
 
 
 @functools.lru_cache(maxsize=1)
+def load_residentes():
+    """Censo y votantes de 2023 solo de residentes en España: [censo, votantes]."""
+    path = os.getenv("PREV_RESIDENTES_FILE") or _DEFAULT.with_name("residentes_prev.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError) as exc:
+        logger.warning("Sin fichero de residentes de la convocatoria anterior (%s): %s", path, exc)
+        return {}
+
+
+@functools.lru_cache(maxsize=1)
 def load():
     path = os.getenv("PREV_AVANCES_FILE") or _DEFAULT
     data = {"national": None, **{level: {} for level in _LEVELS}}

@@ -46,6 +46,26 @@
         return (scope[0] === "c" ? data.communities : data.provinces)[code] || null;
     }
 
+    /**
+     * 2023 comparable con 2026. Los totales de 2023 de la API incluyen a los residentes
+     * en el extranjero (CERA); los de 2026 durante la jornada solo las mesas, es decir,
+     * residentes en España. Mientras 2026 no incluya el CERA se compara con el 2023 de
+     * residentes (censo, participación y abstención); el resto de campos no cambia.
+     */
+    function comparable(c, p) {
+        if (!p || !p.cer || !c) return p;
+        var mesasCensus = c.constitucion && c.constitucion.census;
+        var curHasCera = mesasCensus > 0 && c.census > mesasCensus * 1.005;
+        if (curHasCera) return p;
+        var out = {};
+        for (var k in p) out[k] = p[k];
+        out.census = p.cer.census; out.total_voters = p.cer.total_voters;
+        out.participation_pct = p.cer.participation_pct; out.abstention_pct = p.cer.abstention_pct;
+        out.residentes = true;
+        return out;
+    }
+    function ypLabel(p) { return YP + (p && p.residentes ? " (residentes)" : ""); }
+
     /** Une las candidaturas de las dos convocatorias por familia (key). */
     function mergeParties(cur, prev) {
         var rows = [], idx = {};
@@ -231,7 +251,7 @@
     }
 
     function renderKPIs() {
-        var c = state.cur.national, p = state.prev && state.prev.national;
+        var c = state.cur.national, p = comparable(c, state.prev && state.prev.national);
         var counting = state.cur.phase !== "previo";
         var av = !counting ? lastAvance(c) : null;
         var part = counting ? c.participation_pct : (av ? av.pct : null);
@@ -248,14 +268,14 @@
 
         if (!p) return;
         var dc = c.census - p.census;
-        setDelta("kpi-censo", YP + ": " + fmt(p.census) + " (" + sign(dc) + fmt(dc) + ")", clsDelta(dc));
+        setDelta("kpi-censo", ypLabel(p) + ": " + fmt(p.census) + " (" + sign(dc) + fmt(dc) + ")", clsDelta(dc));
         [["kpi-participacion", "participation_pct"], ["kpi-abstencion", "abstention_pct"],
          ["kpi-nulos", "nulos_pct"], ["kpi-blancos", "blancos_pct"]].forEach(function (k) {
             if (counting) {
                 var diff = c[k[1]] - p[k[1]];
-                setDelta(k[0], YP + ": " + pct(p[k[1]]) + "% (" + pp(diff) + ")", clsDelta(diff));
+                setDelta(k[0], (k[1].indexOf("part") === 0 || k[1].indexOf("abst") === 0 ? ypLabel(p) : YP) + ": " + pct(p[k[1]]) + "% (" + pp(diff) + ")", clsDelta(diff));
             } else {
-                setDelta(k[0], YP + " (final): " + pct(p[k[1]]) + "%", "");
+                setDelta(k[0], YP + " (final" + (p.residentes && (k[1].indexOf("part") === 0 || k[1].indexOf("abst") === 0) ? ", residentes" : "") + "): " + pct(p[k[1]]) + "%", "");
             }
         });
     }
@@ -311,7 +331,7 @@
         var panel = $("#panel-jornada");
         if (!state.cur || state.cur.phase !== "previo") { panel.style.display = "none"; return; }
         panel.style.display = "";
-        var n = state.cur.national, p = state.prev && state.prev.national, now = madridNow();
+        var n = state.cur.national, p = comparable(n, state.prev && state.prev.national), now = madridNow();
         var steps = CFG.schedule.map(function (s) { return { time: s.time, label: s.label, at: Date.parse(CFG.election_date + "T" + s.time + ":00Z") }; });
         var next = steps.filter(function (s) { return s.at > now; })[0];
         var badge = "Esperando los primeros resultados";
@@ -327,7 +347,7 @@
             html += '<div class="jornada-step ' + cls + '"><span class="jornada-time">' + esc(s.time) + "</span><span>" + esc(s.label) + "</span></div>";
         });
         html += '</div><div class="province-kpis" style="margin-top:14px;">';
-        html += kpiBox("Electores llamados a votar", n.census, p && p.census, false);
+        html += kpiBox("Electores llamados a votar", n.census, p && p.census, false, ypLabel(p));
         html += kpiBox("Mesas electorales", n.mesas, null, false);
         html += kpiBox("Mesas constituidas", n.mesas_constituidas > 0 ? n.mesas_constituidas : null, null, false);
         html += kpiBox("Escaños en juego", n.total_seats, null, false);
@@ -410,14 +430,14 @@
         if (!state.cur || !state.prev) return [];
         return Object.keys(state.cur.provinces).map(function (code) {
             var c = state.cur.provinces[code];
-            return unit(code, c.name, c, state.prev.provinces[code]);
+            return unit(code, c.name, c, comparable(c, state.prev.provinces[code]));
         });
     }
     function commUnits() {
         if (!state.cur || !state.prev) return [];
         return Object.keys(state.cur.communities).map(function (code) {
             var c = state.cur.communities[code];
-            return unit(code, c.name, c, state.prev.communities[code]);
+            return unit(code, c.name, c, comparable(c, state.prev.communities[code]));
         });
     }
     function muniUnits(entry) {
@@ -908,14 +928,15 @@
     }
 
     // ── Detalle por territorio ──
-    function kpiBox(label, cur, prev, isPct) {
+    function kpiBox(label, cur, prev, isPct, prevLabel) {
+        var yl = prevLabel || YP;
         var val = cur == null ? "—" : (isPct ? pct(cur) + "<small>%</small>" : fmt(cur));
         var delta = "";
         if (prev != null) {
-            if (cur == null) delta = '<div class="kpi-delta">' + YP + ": " + (isPct ? pct(prev) + "%" : fmt(prev)) + "</div>";
+            if (cur == null) delta = '<div class="kpi-delta">' + yl + ": " + (isPct ? pct(prev) + "%" : fmt(prev)) + "</div>";
             else {
                 var diff = cur - prev;
-                delta = '<div class="kpi-delta ' + clsDelta(diff) + '">' + YP + ": " + (isPct ? pct(prev) + "% (" + pp(diff) + ")" :
+                delta = '<div class="kpi-delta ' + clsDelta(diff) + '">' + yl + ": " + (isPct ? pct(prev) + "% (" + pp(diff) + ")" :
                     fmt(prev) + " (" + sign(diff) + fmt(diff) + ")") + "</div>";
             }
         }
@@ -925,7 +946,7 @@
 
     function renderDetail() {
         var scope = $("#detail-scope").value;
-        var c = terr(state.cur, scope), p = terr(state.prev, scope), wrap = $("#province-detail");
+        var c = terr(state.cur, scope), p = comparable(c, terr(state.prev, scope)), wrap = $("#province-detail");
         if (!c) { wrap.innerHTML = ""; return; }
         var counting = c.censo_escrutado > 0;
         var av = !counting ? lastAvance(c) : null;
@@ -933,9 +954,9 @@
         var html = '<div class="province-kpis">';
         html += kpiBox("Escrutado", c.scrutiny_pct, null, true);
         html += kpiBox(av ? "Participación (avance " + av.label + ")" : "Participación",
-            counting ? c.participation_pct : (av ? av.pct : null), p && p.participation_pct, true);
-        html += kpiBox("Censo electoral", c.census, p && p.census, false);
-        html += kpiBox("Abstención", counting ? c.abstention_pct : null, p && p.abstention_pct, true);
+            counting ? c.participation_pct : (av ? av.pct : null), p && p.participation_pct, true, ypLabel(p));
+        html += kpiBox("Censo electoral", c.census, p && p.census, false, ypLabel(p));
+        html += kpiBox("Abstención", counting ? c.abstention_pct : null, p && p.abstention_pct, true, ypLabel(p));
         html += kpiBox("Votos nulos", counting ? c.nulos_pct : null, p && p.nulos_pct, true);
         html += kpiBox("Votos en blanco", counting ? c.blancos_pct : null, p && p.blancos_pct, true);
         html += "</div>";
@@ -1101,7 +1122,7 @@
         if (byMuni) return renderComparisonMuni($("#comparison-province").value, lvl === "district");
 
         var scope = $("#comparison-scope").value;
-        var c = terr(state.cur, scope), p = terr(state.prev, scope);
+        var c = terr(state.cur, scope), p = comparable(c, terr(state.prev, scope));
         var rows = mergeParties(c && c.parties, p && p.parties).filter(function (r) { return r.votesC > 0 || r.votesP > 0; });
         if (!rows.length) return tableMessage("Sin datos todavía");
         rows.forEach(function (r) { r.dPct = r.pctC - r.pctP; r.dVotes = r.votesC - r.votesP; r.dSeats = r.seatsC - r.seatsP; });
@@ -1127,7 +1148,7 @@
         var footer = "";
         if (c && p && c.censo_escrutado > 0) {
             var d = c.participation_pct - p.participation_pct;
-            footer = '<tr style="border-top:2px solid var(--border-medium);"><td><strong>Participación</strong></td>' +
+            footer = '<tr style="border-top:2px solid var(--border-medium);"><td><strong>Participación' + (p.residentes ? " (residentes)" : "") + '</strong></td>' +
                 td(pct(p.participation_pct) + "%") + td(pct(c.participation_pct) + "%") + td(pp(d), clsVar(d)) + '<td colspan="6"></td></tr>';
         }
         drawTable("#comparison-table", cols, rows, partySort, footer);

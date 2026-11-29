@@ -160,6 +160,17 @@ class CatalogTests(SimpleTestCase):
         self.assertEqual(snap["communities"]["09"]["avances_prev"], [3678, 4872])
         self.assertNotIn("avances_prev", snap["provinces"]["08"])
 
+    def test_residentes_de_la_convocatoria_anterior(self):
+        from elecciones import prev_avances
+        res = prev_avances.load_residentes()
+        self.assertEqual(len(res["provinces"]), 52)
+        # el censo de residentes de 2023 no incluye el CERA (37.469.458 con él)
+        self.assertEqual(res["national"][0], 35141198)
+        prev = {"national": {"census": 37469458}, "communities": {}, "provinces": {"28": {"census": 5224561}}}
+        out = store._with_residentes(prev)
+        self.assertEqual(out["national"]["cer"]["participation_pct"], 7041)
+        self.assertEqual(out["provinces"]["28"]["cer"]["census"], 4848057)
+
 
 class _FakeTransport(httpx.BaseTransport):
     def __init__(self, status=200):

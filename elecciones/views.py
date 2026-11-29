@@ -9,7 +9,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
 import config
-from elecciones import api_client, store
+from elecciones import api_client, prev_avances, store
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ def api_prev(request):
     prev = store.get_prev()
     if prev is None:
         return JsonResponse({"error": "Datos de 2023 no disponibles"}, status=503)
-    return JsonResponse({"data": prev})
+    return JsonResponse({"data": prev, "participation_history": prev_avances.load_historico()})
 
 
 @require_GET

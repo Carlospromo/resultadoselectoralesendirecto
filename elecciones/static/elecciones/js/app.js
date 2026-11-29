@@ -46,6 +46,26 @@
         return (scope[0] === "c" ? data.communities : data.provinces)[code] || null;
     }
 
+    /**
+     * 2023 comparable con 2026. Los totales de 2023 de la API incluyen a los residentes
+     * en el extranjero (CERA); los de 2026 durante la jornada solo las mesas, es decir,
+     * residentes en España. Mientras 2026 no incluya el CERA se compara con el 2023 de
+     * residentes (censo, participación y abstención); el resto de campos no cambia.
+     */
+    function comparable(c, p) {
+        if (!p || !p.cer || !c) return p;
+        var mesasCensus = c.constitucion && c.constitucion.census;
+        var curHasCera = mesasCensus > 0 && c.census > mesasCensus * 1.005;
+        if (curHasCera) return p;
+        var out = {};
+        for (var k in p) out[k] = p[k];
+        out.census = p.cer.census; out.total_voters = p.cer.total_voters;
+        out.participation_pct = p.cer.participation_pct; out.abstention_pct = p.cer.abstention_pct;
+        out.residentes = true;
+        return out;
+    }
+    function ypLabel(p) { return YP + (p && p.residentes ? " (residentes)" : ""); }
+
     /** Une las candidaturas de las dos convocatorias por familia (key). */
     function mergeParties(cur, prev) {
         var rows = [], idx = {};
@@ -111,7 +131,7 @@
         state.prevLoading = true;
         getJSON("/api/prev").then(function (res) {
             state.prevLoading = false;
-            if (res.ok && res.json.data) { state.prev = res.json.data; safeRender(); }
+            if (res.ok && res.json.data) { state.prev = res.json.data; state.partHist = res.json.participation_history || null; safeRender(); }
         }).catch(function () { state.prevLoading = false; });
     }
 
@@ -231,7 +251,7 @@
     }
 
     function renderKPIs() {
-        var c = state.cur.national, p = state.prev && state.prev.national;
+        var c = state.cur.national, p = comparable(c, state.prev && state.prev.national);
         var counting = state.cur.phase !== "previo";
         var av = !counting ? lastAvance(c) : null;
         var part = counting ? c.participation_pct : (av ? av.pct : null);
@@ -248,14 +268,14 @@
 
         if (!p) return;
         var dc = c.census - p.census;
-        setDelta("kpi-censo", YP + ": " + fmt(p.census) + " (" + sign(dc) + fmt(dc) + ")", clsDelta(dc));
+        setDelta("kpi-censo", ypLabel(p) + ": " + fmt(p.census) + " (" + sign(dc) + fmt(dc) + ")", clsDelta(dc));
         [["kpi-participacion", "participation_pct"], ["kpi-abstencion", "abstention_pct"],
          ["kpi-nulos", "nulos_pct"], ["kpi-blancos", "blancos_pct"]].forEach(function (k) {
             if (counting) {
                 var diff = c[k[1]] - p[k[1]];
-                setDelta(k[0], YP + ": " + pct(p[k[1]]) + "% (" + pp(diff) + ")", clsDelta(diff));
+                setDelta(k[0], (k[1].indexOf("part") === 0 || k[1].indexOf("abst") === 0 ? ypLabel(p) : YP) + ": " + pct(p[k[1]]) + "% (" + pp(diff) + ")", clsDelta(diff));
             } else {
-                setDelta(k[0], YP + " (final): " + pct(p[k[1]]) + "%", "");
+                setDelta(k[0], YP + " (final" + (p.residentes && (k[1].indexOf("part") === 0 || k[1].indexOf("abst") === 0) ? ", residentes" : "") + "): " + pct(p[k[1]]) + "%", "");
             }
         });
     }
@@ -295,6 +315,7 @@
             });
             html += "</div>";
         }
+        html += historyTable();
         $("#avances-body").innerHTML = html;
     }
 
@@ -311,7 +332,7 @@
         var panel = $("#panel-jornada");
         if (!state.cur || state.cur.phase !== "previo") { panel.style.display = "none"; return; }
         panel.style.display = "";
-        var n = state.cur.national, p = state.prev && state.prev.national, now = madridNow();
+        var n = state.cur.national, p = comparable(n, state.prev && state.prev.national), now = madridNow();
         var steps = CFG.schedule.map(function (s) { return { time: s.time, label: s.label, at: Date.parse(CFG.election_date + "T" + s.time + ":00Z") }; });
         var next = steps.filter(function (s) { return s.at > now; })[0];
         var badge = "Esperando los primeros resultados";
@@ -327,7 +348,7 @@
             html += '<div class="jornada-step ' + cls + '"><span class="jornada-time">' + esc(s.time) + "</span><span>" + esc(s.label) + "</span></div>";
         });
         html += '</div><div class="province-kpis" style="margin-top:14px;">';
-        html += kpiBox("Electores llamados a votar", n.census, p && p.census, false);
+        html += kpiBox("Electores llamados a votar", n.census, p && p.census, false, ypLabel(p));
         html += kpiBox("Mesas electorales", n.mesas, null, false);
         html += kpiBox("Mesas constituidas", n.mesas_constituidas > 0 ? n.mesas_constituidas : null, null, false);
         html += kpiBox("Escaños en juego", n.total_seats, null, false);
@@ -338,6 +359,40 @@
             'la <a href="#sec-comparativa">tabla completa</a> y el <a href="#panel-analysis">análisis de participación</a>. ' +
             "Los avances de participación aparecerán aquí a las " + esc(CFG.avance_labels.join(" y a las ")) + ".</p>";
         $("#jornada-body").innerHTML = html;
+    }
+
+    /** Serie histórica de participación (CER) para España o la comunidad elegida arriba. */
+    function historyTable() {
+        var H = state.partHist;
+        if (!H || !H.elections) return "";
+        var scope = $("#global-scope").value, cur = state.cur.national, name = "España", series = H.national;
+        var code = scope.indexOf("c:") === 0 ? scope.slice(2) : scope.indexOf("p:") === 0 ? (state.cur.provinces[scope.slice(2)] || {}).community_code : "";
+        if (code && state.cur.communities[code] && H.communities[code]) {
+            cur = state.cur.communities[code]; name = cur.name; series = H.communities[code];
+        }
+        var av = cur.avances || [];
+        var fin = cur.censo_escrutado > 0 ? cur.participation_pct : null;
+        var now = [av[0] > 0 ? av[0] : null, av[1] > 0 ? av[1] : null, fin];
+        function cell(v) { return "<td>" + (v == null ? "—" : pct(v) + "%") + "</td>"; }
+        function diff(a, b) { return "<td" + (a != null && b != null ? ' class="' + clsVar(a - b) + '">' + pp(a - b) : ">—") + "</td>"; }
+        var rows = "";
+        H.elections.forEach(function (e) {
+            var s = series[e.id];
+            if (!s) return;
+            rows += '<tr><td style="text-align:left;">' + esc(e.label) + "</td>" + cell(s[0]) + cell(s[1]) + cell(s[2]) + "</tr>";
+        });
+        rows += '<tr class="an-selected"><td style="text-align:left;"><strong>29N ' + Y + "</strong></td>" + cell(now[0]) + cell(now[1]) +
+            "<td>" + (fin == null ? "—" : pct(fin) + "%" + (cur.scrutiny_pct < 10000 ? " *" : "")) + "</td></tr>";
+        H.elections.slice().reverse().forEach(function (e) {
+            var s = series[e.id];
+            if (!s) return;
+            rows += '<tr><td style="text-align:left;color:var(--text-muted);">' + Y + " − " + esc(e.label) + "</td>" + diff(now[0], s[0]) + diff(now[1], s[1]) + diff(now[2], s[2]) + "</tr>";
+        });
+        return '<h3 class="hist-title">Serie histórica · ' + esc(name) + '</h3><div class="comparison-table-wrap an-corr"><table class="an-table">' +
+            '<thead><tr><th style="text-align:left;">Elecciones generales</th><th>14:00</th><th>18:00</th><th>Final</th></tr></thead><tbody>' + rows +
+            '</tbody></table></div><p class="an-note">Participación sobre el censo de residentes en España, sin voto por correo en los avances. ' +
+            "De 2015 solo hay dato nacional. Los avances de años anteriores proceden de una fuente secundaria (Wikipedia, que cita al Ministerio del Interior); " +
+            "el final de 2023 está calculado con los datos oficiales. * Recuento aún en curso.</p>";
     }
 
     function prevAvance(v, pv) {
@@ -378,6 +433,7 @@
             opt($("#comparison-province"), p.code, p.name);
         });
         $("#ms-province").value = "28";
+        $("#an-province").value = "28";
         // Antes del escrutinio el mapa arranca con la convocatoria anterior
         if (d.phase === "previo") $("#map-year").value = "prev";
         // Territorio inicial desde la URL (?t=p:28), para poder compartir enlaces
@@ -410,14 +466,14 @@
         if (!state.cur || !state.prev) return [];
         return Object.keys(state.cur.provinces).map(function (code) {
             var c = state.cur.provinces[code];
-            return unit(code, c.name, c, state.prev.provinces[code]);
+            return unit(code, c.name, c, comparable(c, state.prev.provinces[code]));
         });
     }
     function commUnits() {
         if (!state.cur || !state.prev) return [];
         return Object.keys(state.cur.communities).map(function (code) {
             var c = state.cur.communities[code];
-            return unit(code, c.name, c, state.prev.communities[code]);
+            return unit(code, c.name, c, comparable(c, state.prev.communities[code]));
         });
     }
     function muniUnits(entry) {
@@ -492,16 +548,6 @@
         for (var i = 0; i < row.parties.length; i++) if (row.parties[i].key === key) return row.parties[i].pct;
         return 0;
     }
-    /** Correlación de Pearson y pendiente, ponderadas por censo. x e y en centésimas. */
-    function weightedStats(rows, key) {
-        var sw = 0, mx = 0, my = 0;
-        rows.forEach(function (r) { r._x = share(r, key); sw += r.census; mx += r.census * r._x; my += r.census * r.y; });
-        mx /= sw; my /= sw;
-        var sxx = 0, syy = 0, sxy = 0;
-        rows.forEach(function (r) { var dx = r._x - mx, dy = r.y - my; sxx += r.census * dx * dx; syy += r.census * dy * dy; sxy += r.census * dx * dy; });
-        if (sxx <= 0 || syy <= 0) return null;
-        return { r: sxy / Math.sqrt(sxx * syy), slope: sxy / sxx, mx: mx, my: my };
-    }
     function topParties(rows, limit) {
         var agg = {};
         rows.forEach(function (r) {
@@ -512,18 +558,16 @@
         });
         var list = Object.keys(agg).map(function (k) { return agg[k]; }).sort(function (a, b) { return b.votes - a.votes; });
         var total = list.reduce(function (t, p) { return t + p.votes; }, 0);
-        // Las candidaturas por debajo del 1 % solo aportan ruido a la correlación
+        // Solo las candidaturas con peso real en el ámbito (1 % o más)
         return list.filter(function (p, i) { return i < 3 || p.votes >= total * 0.01; }).slice(0, limit);
     }
 
-    var anChart = null, anToken = 0;
-    var corrSort = { col: "r", asc: false }, unitSort = { col: "y", asc: false };
+    var anToken = 0;
+    var unitSort = { col: "y", asc: false };
     function dec(v, n) { return v.toFixed(n).replace(".", ","); }
 
     function anMessage(msg) {
         $("#an-summary").textContent = msg;
-        if (anChart) { anChart.destroy(); anChart = null; }
-        tableMessage("", "#an-corr-table");
         tableMessage("", "#an-units-table");
     }
 
@@ -561,23 +605,12 @@
         } else if (wanted === "auto" && m === "p23") {
             fallback = "Aún no hay participación de " + Y + " (el primer avance llega a las " + CFG.avance_labels[0] + "). ";
         }
-        if (fallback) fallback += "Mientras tanto se analiza solo " + YP + ": participación final frente al voto de cada candidatura. ";
+        if (fallback) fallback += "Mientras tanto se muestra solo " + YP + ": participación final y voto de cada candidatura. ";
         if (!res || res.rows.length < 3) {
             return anMessage("Todavía no hay datos suficientes de «" + measureLabel(m).toLowerCase() + "» en estos " + noun +
                 ". Elige «Solo " + YP + "» para analizar la convocatoria anterior.");
         }
         var rows = res.rows, isLevel = m === "p23";
-        var yName = isLevel ? "Participación " + YP + " (%)" : "Diferencial de participación (pp)";
-
-        // Selector de candidatura (las más votadas de 2023 en este ámbito)
-        var parties = topParties(rows, 12), sel = $("#an-party"), keep = sel.value;
-        sel.innerHTML = "";
-        parties.forEach(function (p) {
-            var o = document.createElement("option"); o.value = p.key; o.textContent = "Voto " + YP + ": " + p.siglas; sel.appendChild(o);
-        });
-        sel.value = keep;
-        if (sel.selectedIndex < 0 && parties.length) sel.value = parties[0].key;
-        var key = sel.value, party = parties.filter(function (p) { return p.key === key; })[0];
 
         // Resumen
         var txt = (fallback ? '<span class="an-fallback">' + esc(fallback) + "</span>" : "") + "<strong>" + rows.length + "</strong> de " + res.total + " " + noun + " con dato · " + esc(measureLabel(m)) +
@@ -594,77 +627,28 @@
         }
         $("#an-summary").innerHTML = txt;
 
-        // Correlaciones por candidatura
-        var corr = parties.map(function (p) {
-            var st = weightedStats(rows, p.key);
-            return { key: p.key, siglas: p.siglas, color: p.color, r: st ? st.r : null, slope: st ? st.slope * 10 : null };
+        // Tabla de unidades: diferencial y voto de 2023 de cada candidatura (todas las columnas se ordenan)
+        var parties = topParties(rows, 7);
+        rows.forEach(function (r) {
+            parties.forEach(function (p) { r["v_" + p.key] = share(r, p.key); });
         });
-        drawTable("#an-corr-table", [
-            { id: "siglas", label: "Voto " + YP, left: true, html: function (r) { return '<td style="text-align:left;">' + dot(r.color) + " " + esc(r.siglas) + "</td>"; } },
-            { id: "r", label: "Correlación", html: function (r) {
-                return td(r.r == null ? "—" : sign(r.r) + dec(r.r, 2), r.r == null ? "" : clsVar(Math.abs(r.r) < 0.1 ? 0 : r.r)); } },
-            { id: "slope", label: (isLevel ? "pts" : "pp") + " por +10 pts de voto", html: function (r) {
-                return td(r.slope == null ? "—" : sign(r.slope) + dec(r.slope, 2)); } },
-        ], corr, corrSort, "", function (r) {
-            return ' data-key="' + esc(r.key) + '"' + (r.key === key ? ' class="an-selected"' : "");
-        });
-
-        // Dispersión
-        var st = party ? weightedStats(rows, key) : null;
-        var maxC = Math.max.apply(null, rows.map(function (r) { return r.census; }));
-        var pts = rows.map(function (r) {
-            return { x: share(r, key) / 100, y: r.y / 100, name: r.name, r: 3 + 11 * Math.sqrt(r.census / maxC) };
-        });
-        var xs = pts.map(function (p) { return p.x; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
-        var line = st ? [x0, x1].map(function (x) { return { x: x, y: (st.my + st.slope * (x * 100 - st.mx)) / 100 }; }) : [];
-        var color = party ? party.color : "#4DC9E6";
-        if (anChart) { anChart.destroy(); anChart = null; }
-        if (typeof Chart !== "undefined") {
-            anChart = new Chart($("#an-chart").getContext("2d"), {
-                type: "scatter",
-                data: { datasets: [
-                    { label: noun, data: pts, backgroundColor: color + "99", borderColor: color,
-                      pointRadius: pts.map(function (p) { return p.r; }), pointHoverRadius: pts.map(function (p) { return p.r + 2; }) },
-                    { type: "line", label: "Tendencia", data: line, borderColor: "#c0d0d8", borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0 },
-                ] },
-                options: {
-                    responsive: true, maintainAspectRatio: false, animation: false,
-                    plugins: {
-                        legend: { display: false },
-                        title: { display: true, color: "#c0d0d8", font: { size: 12 },
-                            text: (party ? party.siglas : "") + " · correlación " + (st ? sign(st.r) + dec(st.r, 2) : "—") },
-                        tooltip: { filter: function (c) { return c.datasetIndex === 0; }, callbacks: { label: function (c) {
-                            return c.raw.name + ": " + dec(c.raw.x, 1) + "% voto · " +
-                                (isLevel ? "" : sign(c.raw.y)) + dec(c.raw.y, 2) + (isLevel ? "%" : " pp");
-                        } } },
-                    },
-                    scales: {
-                        x: { title: { display: true, text: "% de voto en " + YP + (party ? " · " + party.siglas : ""), color: "#8ca0a8", font: { size: 11 } },
-                             ticks: { color: "#8ca0a8", font: { size: 10 } }, grid: { color: "rgba(140,160,168,0.10)" } },
-                        y: { title: { display: true, text: yName, color: "#8ca0a8", font: { size: 11 } },
-                             ticks: { color: "#8ca0a8", font: { size: 10 } }, grid: { color: "rgba(140,160,168,0.10)" } },
-                    },
-                },
-            });
-        }
-
-        // Tabla de unidades
         var cols = [
             { id: "name", label: noun.charAt(0).toUpperCase() + noun.slice(1), left: true, html: function (r) {
                 return '<td style="text-align:left;font-family:var(--font-main);">' + esc(r.name) + "</td>"; } },
             { id: "census", label: "Censo", html: function (r) { return td(fmt(r.census)); } },
-            { id: "p23", label: "Part. final " + YP, html: function (r) { return td(pct(r.p23) + "%"); } },
         ];
         if (!isLevel) {
             cols.push({ id: "value", label: m === "esc" ? "Part. " + Y : "Avance " + Y, html: function (r) { return td(pct(r.value) + "%"); } });
-            if (m !== "esc") cols.push({ id: "expected", label: res.direct ? "Avance " + YP : "Esperado", html: function (r) { return td(pct(r.expected) + "%"); } });
-            cols.push({ id: "y", label: "Diferencial", html: function (r) { return td(pp(r.diff), clsVar(r.diff)); } });
+            cols.push({ id: "expected", label: m === "esc" ? "Part. " + YP : res.direct ? "Avance " + YP : "Esperado", html: function (r) { return td(pct(r.expected) + "%"); } });
+            cols.push({ id: "y", label: "Diferencial", html: function (r) { return '<td class="' + clsVar(r.diff) + '"><strong>' + pp(r.diff) + "</strong></td>"; } });
         }
+        cols.push({ id: "p23", label: "Part. final " + YP, html: function (r) { return td(pct(r.p23) + "%"); } });
         cols.push({ id: "winner", label: "Ganador " + YP, html: function (r) { return td(r.winner ? dot(r.winnerColor) + " " + esc(r.winner) : "—"); } });
-        cols.push({ id: "_x", label: "% " + (party ? party.siglas : "") + " " + YP, html: function (r) { return td(pct(r._x) + "%"); } });
-        rows.forEach(function (r) { r._x = share(r, key); });
-        if (isLevel && unitSort.col === "y") unitSort.col = "p23";
-        if (!isLevel && unitSort.col === "p23") unitSort.col = "y";
+        parties.forEach(function (p) {
+            cols.push({ id: "v_" + p.key, label: "% " + p.siglas + " " + YP, html: function (r) { return td(pct(r["v_" + p.key]) + "%"); } });
+        });
+        var valid = cols.some(function (c) { return c.id === unitSort.col; });
+        if (!valid || (isLevel && unitSort.col === "y")) unitSort.col = isLevel ? "p23" : "y";
         drawTable("#an-units-table", cols, rows, unitSort, "");
     }
 
@@ -908,14 +892,15 @@
     }
 
     // ── Detalle por territorio ──
-    function kpiBox(label, cur, prev, isPct) {
+    function kpiBox(label, cur, prev, isPct, prevLabel) {
+        var yl = prevLabel || YP;
         var val = cur == null ? "—" : (isPct ? pct(cur) + "<small>%</small>" : fmt(cur));
         var delta = "";
         if (prev != null) {
-            if (cur == null) delta = '<div class="kpi-delta">' + YP + ": " + (isPct ? pct(prev) + "%" : fmt(prev)) + "</div>";
+            if (cur == null) delta = '<div class="kpi-delta">' + yl + ": " + (isPct ? pct(prev) + "%" : fmt(prev)) + "</div>";
             else {
                 var diff = cur - prev;
-                delta = '<div class="kpi-delta ' + clsDelta(diff) + '">' + YP + ": " + (isPct ? pct(prev) + "% (" + pp(diff) + ")" :
+                delta = '<div class="kpi-delta ' + clsDelta(diff) + '">' + yl + ": " + (isPct ? pct(prev) + "% (" + pp(diff) + ")" :
                     fmt(prev) + " (" + sign(diff) + fmt(diff) + ")") + "</div>";
             }
         }
@@ -925,7 +910,7 @@
 
     function renderDetail() {
         var scope = $("#detail-scope").value;
-        var c = terr(state.cur, scope), p = terr(state.prev, scope), wrap = $("#province-detail");
+        var c = terr(state.cur, scope), p = comparable(c, terr(state.prev, scope)), wrap = $("#province-detail");
         if (!c) { wrap.innerHTML = ""; return; }
         var counting = c.censo_escrutado > 0;
         var av = !counting ? lastAvance(c) : null;
@@ -933,9 +918,9 @@
         var html = '<div class="province-kpis">';
         html += kpiBox("Escrutado", c.scrutiny_pct, null, true);
         html += kpiBox(av ? "Participación (avance " + av.label + ")" : "Participación",
-            counting ? c.participation_pct : (av ? av.pct : null), p && p.participation_pct, true);
-        html += kpiBox("Censo electoral", c.census, p && p.census, false);
-        html += kpiBox("Abstención", counting ? c.abstention_pct : null, p && p.abstention_pct, true);
+            counting ? c.participation_pct : (av ? av.pct : null), p && p.participation_pct, true, ypLabel(p));
+        html += kpiBox("Censo electoral", c.census, p && p.census, false, ypLabel(p));
+        html += kpiBox("Abstención", counting ? c.abstention_pct : null, p && p.abstention_pct, true, ypLabel(p));
         html += kpiBox("Votos nulos", counting ? c.nulos_pct : null, p && p.nulos_pct, true);
         html += kpiBox("Votos en blanco", counting ? c.blancos_pct : null, p && p.blancos_pct, true);
         html += "</div>";
@@ -1101,7 +1086,7 @@
         if (byMuni) return renderComparisonMuni($("#comparison-province").value, lvl === "district");
 
         var scope = $("#comparison-scope").value;
-        var c = terr(state.cur, scope), p = terr(state.prev, scope);
+        var c = terr(state.cur, scope), p = comparable(c, terr(state.prev, scope));
         var rows = mergeParties(c && c.parties, p && p.parties).filter(function (r) { return r.votesC > 0 || r.votesP > 0; });
         if (!rows.length) return tableMessage("Sin datos todavía");
         rows.forEach(function (r) { r.dPct = r.pctC - r.pctP; r.dVotes = r.votesC - r.votesP; r.dSeats = r.seatsC - r.seatsP; });
@@ -1127,7 +1112,7 @@
         var footer = "";
         if (c && p && c.censo_escrutado > 0) {
             var d = c.participation_pct - p.participation_pct;
-            footer = '<tr style="border-top:2px solid var(--border-medium);"><td><strong>Participación</strong></td>' +
+            footer = '<tr style="border-top:2px solid var(--border-medium);"><td><strong>Participación' + (p.residentes ? " (residentes)" : "") + '</strong></td>' +
                 td(pct(p.participation_pct) + "%") + td(pct(c.participation_pct) + "%") + td(pp(d), clsVar(d)) + '<td colspan="6"></td></tr>';
         }
         drawTable("#comparison-table", cols, rows, partySort, footer);
@@ -1478,7 +1463,7 @@
             if (scope) url.searchParams.set("t", scope); else url.searchParams.delete("t");
             history.replaceState(null, "", url.toString());
         }
-        renderMesas(); renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
+        renderAvances(); renderMesas(); renderAnalysis(); renderDetail(); renderChart(); renderComparison(); renderMap();
     }
 
     function initNav() {
@@ -1523,14 +1508,8 @@
         });
         ["#ms-level", "#ms-province"].forEach(function (s) { $(s).addEventListener("change", renderMesas); });
         $("#evo-metric").addEventListener("change", renderEvolution);
-        ["#an-level", "#an-province", "#an-measure", "#an-party"].forEach(function (s) {
+        ["#an-level", "#an-province", "#an-measure"].forEach(function (s) {
             $(s).addEventListener("change", renderAnalysis);
-        });
-        $("#an-corr-table").addEventListener("click", function (ev) {
-            var tr = ev.target.closest("tr[data-key]");
-            if (!tr) return;
-            $("#an-party").value = tr.getAttribute("data-key");
-            renderAnalysis();
         });
         ["#map-year", "#map-level", "#map-province", "#map-metric", "#map-party"].forEach(function (s) {
             $(s).addEventListener("change", renderMap);

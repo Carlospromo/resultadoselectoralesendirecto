@@ -256,11 +256,34 @@ def get_live():
 def get_prev():
     """Totales de 2023 (estatal, comunidades y provincias) o None."""
     try:
-        return _fixed("prev:totales", lambda: data_transform.build_totales(
+        prev = _fixed("prev:totales", lambda: data_transform.build_totales(
             api_client.get_prev_escrutinio_totales(), _prev_catalog()))
     except api_client.ApiError as exc:
         logger.warning("Sin datos de 2023: %s", exc)
         return None
+    return _with_residentes(prev)
+
+
+def _with_residentes(prev):
+    """Añade a cada territorio de 2023 el censo y la participación solo de
+    residentes en España (`cer`), para comparar con los datos de la jornada,
+    que no incluyen a los residentes en el extranjero."""
+    res = prev_avances.load_residentes()
+    if not prev or not res:
+        return prev
+
+    def add(territory, pair):
+        if territory is not None and pair and pair[0] > 0:
+            census, voters = pair
+            part = round(voters / census * 10000)
+            territory["cer"] = {"census": census, "total_voters": voters,
+                                "participation_pct": part, "abstention_pct": 10000 - part}
+
+    add(prev.get("national"), res.get("national"))
+    for level in ("communities", "provinces"):
+        for code, territory in prev.get(level, {}).items():
+            add(territory, res.get(level, {}).get(code))
+    return prev
 
 
 def _avances_municipios(prov, envio, phase):

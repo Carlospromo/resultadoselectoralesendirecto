@@ -30,7 +30,6 @@ EXPECTED_HOST = "prensa.29neleccionesgenerales.es"
 _V = "v1"  # subir para invalidar lo guardado en disco
 _FIXED_TTL = 7 * 24 * 3600
 
-_live_lock = threading.Lock()
 _key_locks_guard = threading.Lock()
 _key_locks = {}
 
@@ -108,9 +107,6 @@ def _refresh():
         _state["checked_at"] = time.monotonic()
     except api_client.ApiError as exc:
         _state["error"] = str(exc)
-        # tras un fallo se espera ERROR_BACKOFF_SECONDS antes de volver a probar
-        _state["checked_at"] = (time.monotonic() - config.ENVIO_POLL_SECONDS
-                                + config.ERROR_BACKOFF_SECONDS)
         logger.warning("No se pudo refrescar el envío: %s", exc)
 
 
@@ -144,18 +140,52 @@ def diagnostics():
     }
 
 
-def get_live():
-    """(snapshot | None, info de estado). Nunca lanza."""
-    stale = time.monotonic() - _state["checked_at"] >= config.ENVIO_POLL_SECONDS
-    if _state["snapshot"] is None or stale:
-        # Si ya hay datos, solo un hilo refresca; el resto sirve lo que hay.
-        if _live_lock.acquire(blocking=_state["snapshot"] is None):
+_thread = None
+_thread_guard = threading.Lock()
+_first_attempt = threading.Event()
+_wake = threading.Event()
+_IDLE_SECONDS = 600
+
+
+def _loop():
+    """Hilo de refresco: es el único que habla con la API para los datos en directo.
+
+    Las peticiones web nunca esperan a la API: leen lo último que haya. Si
+    nadie visita la web durante un rato, el hilo deja de consultar.
+    """
+    while True:
+        if time.monotonic() - _state.get("last_request", 0.0) < _IDLE_SECONDS:
             try:
-                if (_state["snapshot"] is None
-                        or time.monotonic() - _state["checked_at"] >= config.ENVIO_POLL_SECONDS):
-                    _refresh()
-            finally:
-                _live_lock.release()
+                _refresh()
+            except Exception as exc:  # un fallo inesperado no debe matar el hilo
+                logger.exception("Error inesperado al refrescar")
+                _state["error"] = f"error interno: {type(exc).__name__}: {exc}"
+            _first_attempt.set()
+        delay = config.ERROR_BACKOFF_SECONDS if _state["error"] else config.ENVIO_POLL_SECONDS
+        _wake.wait(max(5, delay))
+        _wake.clear()
+
+
+def _ensure_thread():
+    global _thread
+    if _thread is not None and _thread.is_alive():
+        return
+    with _thread_guard:
+        if _thread is None or not _thread.is_alive():
+            _thread = threading.Thread(target=_loop, name="refresco-envio", daemon=True)
+            _thread.start()
+
+
+def get_live():
+    """(snapshot | None, info de estado). Nunca lanza ni espera a la API."""
+    now = time.monotonic()
+    was_idle = now - _state.get("last_request", 0.0) >= _IDLE_SECONDS
+    _state["last_request"] = now
+    _ensure_thread()
+    if was_idle:
+        _wake.set()
+    if _state["snapshot"] is None:
+        _first_attempt.wait(timeout=8)   # solo en el arranque, y como mucho 8 s
     return _state["snapshot"], {
         "error": _state["error"],
         "updated_at": _state["updated_at"],

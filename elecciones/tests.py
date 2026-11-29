@@ -187,13 +187,12 @@ class ProtectionTests(SimpleTestCase):
     def test_envio_sin_cambios_no_vuelve_a_descargar(self):
         t = _FakeTransport()
         with mock.patch.object(api_client, "_client", self._client(t)), \
-                mock.patch.object(api_client.config, "ELECTORAL_API_USER", "u"), \
-                mock.patch.object(store.config, "ENVIO_POLL_SECONDS", 0):
-            snap, info = store.get_live()
-            self.assertEqual(snap["envio"], 7)
+                mock.patch.object(api_client.config, "ELECTORAL_API_USER", "u"):
+            store._refresh()
+            self.assertEqual(store._state["snapshot"]["envio"], 7)
             first = len(t.calls)                       # envío + candidaturas + totales + avances
             for _ in range(5):
-                store.get_live()
+                store._refresh()
             self.assertEqual(len(t.calls) - first, 5)  # solo getEnvio
             self.assertTrue(all(c.headers["user-agent"] for c in t.calls))
 

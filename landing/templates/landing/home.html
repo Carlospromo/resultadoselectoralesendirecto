@@ -4,189 +4,233 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resultados Electorales en Directo &mdash; Sigue todas las elecciones de Espa&ntilde;a</title>
-    <meta name="description" content="La plataforma donde seguir en directo todos los procesos electorales de Espa&ntilde;a. Resultados, hemiciclo, mapas interactivos y an&aacute;lisis en tiempo real.">
+    <title>Elecciones Generales 29N 2026 &mdash; Resultados y an&aacute;lisis en directo</title>
+    <meta name="description" content="Elecciones Generales del 29 de noviembre de 2026: resultados del Congreso en directo, mapa por provincias, municipios y distritos, participaci&oacute;n y an&aacute;lisis frente a 2023.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'landing/css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'landing/css/home.css' %}">
 </head>
-<body>
+<body class="h-body">
+
+    <canvas id="h-bg" class="h-bg" aria-hidden="true"></canvas>
 
     <!-- NAV -->
     <nav class="nav">
         <div class="nav-inner">
-            <a href="/" class="nav-logo">
+            <a href="/" class="nav-logo" aria-label="Inicio">
                 <svg class="nav-logo-icon-svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="8" y="14" width="24" height="20" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/>
                     <path d="M12 14V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" fill="none"/>
                     <rect x="14" y="18" width="12" height="2" rx="0.5" fill="currentColor" opacity="0.25"/>
-                    <path d="M22 4L18 11h8L22 4z" fill="url(#ballot-grad)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
-                    <line x1="20" y1="14" x2="20" y2="10" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 1.5"/>
-                    <defs>
-                        <linearGradient id="ballot-grad" x1="18" y1="4" x2="26" y2="11" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#4DC9E6"/>
-                            <stop offset="1" stop-color="#2A9BB5"/>
-                        </linearGradient>
-                    </defs>
+                    <path d="M22 4L18 11h8L22 4z" fill="#4DC9E6" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
                 </svg>
+                <span class="h-brand">29N &middot; Generales 2026</span>
             </a>
             <div class="nav-menu">
-                <a href="{% url 'elecciones:generales-2026' %}" class="nav-menu-link">Elecciones Generales 2026</a>
-                <a href="{% url 'landing:como-se-obtienen-los-datos' %}" class="nav-menu-link">C&oacute;mo se obtienen los datos</a>
+                <a href="#concepto" class="nav-menu-link h-hide-sm">Qu&eacute; es</a>
+                <a href="#explora" class="nav-menu-link h-hide-sm">Qu&eacute; puedes ver</a>
+                <a href="{% url 'landing:como-se-obtienen-los-datos' %}" class="nav-menu-link h-hide-sm">Fuentes</a>
+                <a href="{{ dashboard }}" class="nav-menu-link nav-menu-link--active">Abrir el panel &rarr;</a>
             </div>
         </div>
     </nav>
 
     <!-- HERO -->
-    <section class="hero">
-        <div class="hero-bg">
-            <div class="hero-grid"></div>
-            <div class="hero-glow hero-glow-1"></div>
-            <div class="hero-glow hero-glow-2"></div>
-        </div>
-        <div class="hero-content">
-            <div class="hero-badge">Plataforma electoral en tiempo real</div>
-            <h1 class="hero-title">
-                Todos los procesos electorales<br>
-                de <span class="hero-highlight">Espa&ntilde;a</span>, en directo
+    <header class="h-hero">
+        <div class="h-hero-text">
+            <div class="h-pill" id="h-status"><span class="h-dot"></span><span id="h-status-text">Elecciones Generales &middot; 29 de noviembre de 2026</span></div>
+            <h1 class="h-title">
+                El Congreso,<br>
+                <span class="h-gradient">voto a voto</span> y<br>
+                municipio a municipio
             </h1>
-            <p class="hero-subtitle">
-                Sigue el recuento voto a voto. Hemiciclo parlamentario, mapas interactivos,
-                an&aacute;lisis por municipio y comparativas hist&oacute;ricas.
-                Todo actualizado en tiempo real.
+            <p class="h-lead">
+                Una web de <strong>an&aacute;lisis electoral en directo</strong>: no solo qui&eacute;n gana, sino
+                <strong>d&oacute;nde</strong>, <strong>por cu&aacute;nto</strong> y <strong>qu&eacute; cambia frente a {{ prev_year }}</strong>.
+                Datos oficiales del Ministerio del Interior, de Espa&ntilde;a entera hasta el distrito de tu ciudad.
             </p>
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <span class="hero-stat-value">30s</span>
-                    <span class="hero-stat-label">Actualizaci&oacute;n</span>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                    <span class="hero-stat-value">350</span>
-                    <span class="hero-stat-label">Esca&ntilde;os</span>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                    <span class="hero-stat-value">52</span>
-                    <span class="hero-stat-label">Circunscripciones</span>
+            <div class="h-cta">
+                <a href="{{ dashboard }}" class="h-btn h-btn--primary">Ver resultados en directo</a>
+                <a href="#explora" class="h-btn">Qu&eacute; puedes ver</a>
+            </div>
+            <div class="h-countdown" id="h-countdown" aria-live="polite">
+                <div class="h-countdown-label" id="h-countdown-label">Pr&oacute;ximo hito de la jornada</div>
+                <div class="h-countdown-clock">
+                    <div><span id="h-cd-h">--</span><small>horas</small></div>
+                    <div><span id="h-cd-m">--</span><small>min</small></div>
+                    <div><span id="h-cd-s">--</span><small>seg</small></div>
                 </div>
             </div>
         </div>
-        <div class="hero-scroll-indicator">
-            <span>Elecciones activas</span>
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M10 4V16M10 16L5 11M10 16L15 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+
+        <div class="h-hero-visual">
+            <div class="h-hemi-card">
+                <div class="h-hemi-head">
+                    <span id="h-hemi-title">Congreso de los Diputados</span>
+                    <span class="h-chip" id="h-hemi-chip">350 esca&ntilde;os</span>
+                </div>
+                <svg id="h-hemi" class="h-hemi" viewBox="0 0 600 320" role="img" aria-label="Hemiciclo del Congreso"></svg>
+                <div class="h-hemi-major"><span></span>Mayor&iacute;a absoluta: 176</div>
+                <div class="h-hemi-legend" id="h-hemi-legend"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CIFRAS -->
+    <section class="h-stats h-reveal">
+        <div class="h-stat"><span class="h-num" data-count="350">0</span><small>esca&ntilde;os en juego</small></div>
+        <div class="h-stat"><span class="h-num" data-count="52">0</span><small>circunscripciones</small></div>
+        <div class="h-stat"><span class="h-num" data-count="8131">0</span><small>municipios</small></div>
+        <div class="h-stat"><span class="h-num" data-count="92">0</span><small>distritos de 7 grandes ciudades</small></div>
+        <div class="h-stat"><span class="h-num" id="h-census" data-count="0">&mdash;</span><small>electores llamados a votar</small></div>
+        <div class="h-stat"><span class="h-num" id="h-mesas" data-count="0">&mdash;</span><small>mesas electorales</small></div>
+    </section>
+
+    <!-- CONCEPTO -->
+    <section class="h-section" id="concepto">
+        <div class="h-section-head h-reveal">
+            <span class="h-eyebrow">El concepto</span>
+            <h2>Una noche electoral se entiende<br>mirando tres cosas a la vez</h2>
+            <p>La mayor&iacute;a de webs te dan el marcador. Esta est&aacute; pensada para analizar: cruza el recuento con el territorio y con lo que pas&oacute; en {{ prev_year }}.</p>
+        </div>
+        <div class="h-pillars">
+            <article class="h-pillar h-reveal">
+                <div class="h-pillar-art h-art-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <h3>1 &middot; El directo</h3>
+                <p>Cada env&iacute;o oficial del recuento aparece en segundos: escrutado, participaci&oacute;n, votos, porcentajes y esca&ntilde;os de cada candidatura, y el &uacute;ltimo esca&ntilde;o en disputa en cada provincia.</p>
+            </article>
+            <article class="h-pillar h-reveal">
+                <div class="h-pillar-art h-art-zoom" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+                <h3>2 &middot; El territorio</h3>
+                <p>Cuatro niveles de zoom con los mismos datos: Espa&ntilde;a, comunidad, provincia, municipio&hellip; y distrito en Barcelona, Bilbao, Madrid, M&aacute;laga, Sevilla, Valencia y Zaragoza.</p>
+            </article>
+            <article class="h-pillar h-reveal">
+                <div class="h-pillar-art h-art-scatter" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><s></s></div>
+                <h3>3 &middot; La comparaci&oacute;n</h3>
+                <p>Todo se mide contra {{ prev_year }}: variaci&oacute;n de voto y esca&ntilde;os, diferencial de participaci&oacute;n y su correlaci&oacute;n con el voto anterior, para ver qui&eacute;n se est&aacute; movilizando.</p>
+            </article>
         </div>
     </section>
 
-    <!-- ELECTIONS SECTION -->
-    <section class="elections-section" id="elecciones">
-        <div class="elections-inner">
-            <div class="section-header">
-                <h2 class="section-title">Procesos electorales</h2>
-                <p class="section-subtitle">Selecciona unas elecciones para acceder al dashboard en directo</p>
-            </div>
-
-            <div class="nav-menu" style="flex-wrap:wrap;justify-content:center;margin-bottom:28px;">
-                <a class="nav-menu-link nav-menu-link--active" href="{% url 'elecciones:generales-2026' %}">Generales 2026 &middot; panel completo</a>
-                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-resultados">Resultados</a>
-                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-mapa">Mapa (provincias, municipios y distritos)</a>
-                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#panel-avances">Participaci&oacute;n</a>
-                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#panel-analysis">An&aacute;lisis de participaci&oacute;n</a>
-                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-escano">&Uacute;ltimo esca&ntilde;o</a>
-                <a class="nav-menu-link" href="{% url 'elecciones:generales-2026' %}#sec-comparativa">Comparativa con 2023</a>
-                <a class="nav-menu-link" href="{% url 'landing:como-se-obtienen-los-datos' %}">C&oacute;mo se obtienen los datos</a>
-            </div>
-
-            <div class="elections-grid">
-                {% for election in elections %}
-                <a href="{% url election.url_name %}" class="election-card {% if election.status == 'active' %}election-card--active{% endif %}">
-                    <div class="election-card-top">
-                        <div class="election-region-badge">{{ election.region_code }}</div>
-                        {% if election.status == 'active' %}
-                        <div class="election-live-badge">
-                            <span class="pulse-dot"></span>
-                            EN DIRECTO
-                        </div>
-                        {% endif %}
-                    </div>
-                    <h3 class="election-card-title">{{ election.title }}</h3>
-                    <p class="election-card-date">{{ election.date }}</p>
-                    <p class="election-card-desc">{{ election.description }}</p>
-                    <div class="election-card-meta">
-                        <span class="election-meta-item">{{ election.seats }} esca&ntilde;os</span>
-                        <span class="election-card-arrow">&rarr;</span>
-                    </div>
-                </a>
-                {% endfor %}
-
-                <!-- Placeholder cards for future elections -->
-                <div class="election-card election-card--upcoming">
-                    <div class="election-card-top">
-                        <div class="election-region-badge election-region-badge--muted">EUR</div>
-                        <div class="election-upcoming-badge">PR&Oacute;XIMAMENTE</div>
-                    </div>
-                    <h3 class="election-card-title election-card-title--muted">Elecciones Europeas</h3>
-                    <p class="election-card-date">Fecha por confirmar</p>
-                    <p class="election-card-desc">Elecciones al Parlamento Europeo. Representaci&oacute;n espa&ntilde;ola en la Euroc&aacute;mara.</p>
-                    <div class="election-card-meta">
-                        <span class="election-meta-item">61 eurodiputados</span>
-                    </div>
-                </div>
-            </div>
+    <!-- MAPA -->
+    <section class="h-section h-map-section">
+        <div class="h-map-text h-reveal">
+            <span class="h-eyebrow">El mapa</span>
+            <h2>Toca una provincia</h2>
+            <p id="h-map-caption">El color indica la candidatura m&aacute;s votada. Pasa el cursor para ver el dato y haz clic para abrir esa provincia en el panel, con sus municipios.</p>
+            <ul class="h-list">
+                <li><strong>Provincias</strong> de toda Espa&ntilde;a, Canarias incluida.</li>
+                <li><strong>Municipios</strong>: los 8.131, provincia a provincia.</li>
+                <li><strong>Distritos</strong> de las siete grandes ciudades.</li>
+                <li>Por ganador, participaci&oacute;n, % escrutado, voto de un partido o diferencial de participaci&oacute;n.</li>
+            </ul>
+            <a href="{{ dashboard }}#sec-mapa" class="h-btn h-btn--primary">Abrir el mapa completo</a>
+        </div>
+        <div class="h-map-wrap h-reveal">
+            <svg id="h-map" class="h-map" role="img" aria-label="Mapa de Espa&ntilde;a por provincias"></svg>
+            <div id="h-map-tip" class="h-map-tip" hidden></div>
+            <div class="h-map-legend" id="h-map-legend"></div>
         </div>
     </section>
 
-    <!-- FEATURES -->
-    <section class="features-section">
-        <div class="features-inner">
-            <div class="section-header">
-                <h2 class="section-title">Qu&eacute; encontrar&aacute;s</h2>
-                <p class="section-subtitle">Herramientas de an&aacute;lisis electoral en tiempo real</p>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
-                        </svg>
-                    </div>
-                    <h3>Mapa interactivo</h3>
-                    <p>Visualiza los resultados por provincias y municipios con mapas interactivos coloreados por partido ganador, participaci&oacute;n o escrutinio.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
-                        </svg>
-                    </div>
-                    <h3>Resultados en directo</h3>
-                    <p>Datos actualizados cada 30 segundos con el recuento oficial. Votos, porcentajes y esca&ntilde;os de cada partido en tiempo real.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                        </svg>
-                    </div>
-                    <h3>Hemiciclo parlamentario</h3>
-                    <p>Visualizaci&oacute;n del hemiciclo con la composici&oacute;n del parlamento y an&aacute;lisis de posibles coaliciones y mayor&iacute;as.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                    </div>
-                    <h3>Comparativas hist&oacute;ricas</h3>
-                    <p>Compara los resultados actuales con elecciones anteriores. Variaciones en votos, porcentajes y esca&ntilde;os por partido.</p>
-                </div>
-            </div>
+    <!-- QUÉ PUEDES VER -->
+    <section class="h-section" id="explora">
+        <div class="h-section-head h-reveal">
+            <span class="h-eyebrow">Qu&eacute; puedes ver</span>
+            <h2>Ocho vistas, un solo panel</h2>
+            <p>Cada tarjeta te lleva directamente a esa parte. Un selector de territorio mueve todas las vistas a la vez, y la direcci&oacute;n se puede compartir.</p>
+        </div>
+        <div class="h-cards">
+            <a class="h-card h-reveal" href="{{ dashboard }}#kpis">
+                <span class="h-card-n">01</span>
+                <h3>Resumen</h3>
+                <p>Escrutado, participaci&oacute;n, abstenci&oacute;n, nulos y blancos, con la referencia de {{ prev_year }} al lado.</p>
+                <span class="h-card-go">Ir al resumen &rarr;</span>
+            </a>
+            <a class="h-card h-reveal" href="{{ dashboard }}#panel-avances">
+                <span class="h-card-n">02</span>
+                <h3>Jornada y participaci&oacute;n</h3>
+                <p>El horario del d&iacute;a con cuenta atr&aacute;s y los avances de las 14:00 y las 18:00, comparados con los de {{ prev_year }} a la misma hora.</p>
+                <span class="h-card-go">Ir a participaci&oacute;n &rarr;</span>
+            </a>
+            <a class="h-card h-card--hl h-reveal" href="{{ dashboard }}#panel-analysis">
+                <span class="h-card-n">03</span>
+                <h3>An&aacute;lisis de participaci&oacute;n</h3>
+                <p>D&oacute;nde se vota m&aacute;s o menos de lo esperado y con qu&eacute; voto de {{ prev_year }} se relaciona: correlaci&oacute;n, gr&aacute;fico de dispersi&oacute;n y tabla por comunidad, provincia, municipio o distrito.</p>
+                <span class="h-card-go">Ir al an&aacute;lisis &rarr;</span>
+            </a>
+            <a class="h-card h-reveal" href="{{ dashboard }}#sec-territorio">
+                <span class="h-card-n">04</span>
+                <h3>Detalle por territorio</h3>
+                <p>La ficha de Espa&ntilde;a, de cada comunidad y de cada provincia: indicadores y candidaturas con votos, porcentaje y esca&ntilde;os.</p>
+                <span class="h-card-go">Ir al detalle &rarr;</span>
+            </a>
+            <a class="h-card h-reveal" href="{{ dashboard }}#sec-resultados">
+                <span class="h-card-n">05</span>
+                <h3>Resultados por candidatura</h3>
+                <p>Gr&aacute;fico de esca&ntilde;os, porcentaje o votos, {{ year }} frente a {{ prev_year }}, para cualquier territorio.</p>
+                <span class="h-card-go">Ir a resultados &rarr;</span>
+            </a>
+            <a class="h-card h-reveal" href="{{ dashboard }}#sec-mapa">
+                <span class="h-card-n">06</span>
+                <h3>Mapa interactivo</h3>
+                <p>Provincias, municipios y distritos, de {{ year }} o de {{ prev_year }}, coloreados por cinco magnitudes distintas.</p>
+                <span class="h-card-go">Ir al mapa &rarr;</span>
+            </a>
+            <a class="h-card h-reveal" href="{{ dashboard }}#sec-escano">
+                <span class="h-card-n">07</span>
+                <h3>&Uacute;ltimo esca&ntilde;o</h3>
+                <p>Qui&eacute;n tiene el &uacute;ltimo esca&ntilde;o de cada provincia, qui&eacute;n se lo disputa y cu&aacute;ntos votos le faltan. Dato oficial.</p>
+                <span class="h-card-go">Ir al &uacute;ltimo esca&ntilde;o &rarr;</span>
+            </a>
+            <a class="h-card h-reveal" href="{{ dashboard }}#sec-comparativa">
+                <span class="h-card-n">08</span>
+                <h3>Comparativa con {{ prev_year }}</h3>
+                <p>Tabla ordenable de todas las candidaturas, o municipio a municipio y distrito a distrito, con ganador y participaci&oacute;n de las dos convocatorias.</p>
+                <span class="h-card-go">Ir a la comparativa &rarr;</span>
+            </a>
         </div>
     </section>
 
-    <!-- FOOTER -->
+    <!-- JORNADA -->
+    <section class="h-section">
+        <div class="h-section-head h-reveal">
+            <span class="h-eyebrow">La jornada</span>
+            <h2>Qu&eacute; ver&aacute;s a cada hora</h2>
+            <p>Hora peninsular. Antes del recuento la web ya muestra los resultados de {{ prev_year }} en todas las vistas.</p>
+        </div>
+        <ol class="h-timeline h-reveal" id="h-timeline"></ol>
+    </section>
+
+    <!-- DATOS -->
+    <section class="h-section">
+        <div class="h-section-head h-reveal">
+            <span class="h-eyebrow">Los datos</span>
+            <h2>Del recuento oficial a tu pantalla</h2>
+        </div>
+        <div class="h-flow h-reveal">
+            <div class="h-flow-step"><strong>Mesas electorales</strong><span>Recuento provisional mesa a mesa.</span></div>
+            <div class="h-flow-arrow" aria-hidden="true"></div>
+            <div class="h-flow-step"><strong>Ministerio del Interior</strong><span>Publica cada env&iacute;o para los medios.</span></div>
+            <div class="h-flow-arrow" aria-hidden="true"></div>
+            <div class="h-flow-step"><strong>Nuestro servidor</strong><span>Detecta el env&iacute;o nuevo y lo procesa sin recalcular nada.</span></div>
+            <div class="h-flow-arrow" aria-hidden="true"></div>
+            <div class="h-flow-step"><strong>Tu pantalla</strong><span>Se actualiza sola cada 30 segundos.</span></div>
+        </div>
+        <p class="h-flow-note h-reveal">
+            Los totales, porcentajes y esca&ntilde;os son los que publica la fuente oficial. Los resultados son provisionales.
+            <a href="{% url 'landing:como-se-obtienen-los-datos' %}">C&oacute;mo se obtienen los datos &rarr;</a>
+        </p>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="h-final h-reveal">
+        <h2>Todo listo para la noche del 29N</h2>
+        <p>Abre el panel, elige tu territorio y comparte el enlace.</p>
+        <a href="{{ dashboard }}" class="h-btn h-btn--primary h-btn--lg">Abrir el panel en directo</a>
+    </section>
+
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-brand">
@@ -197,9 +241,11 @@
                 </svg>
                 <span>resultadoselectoralesendirecto.com</span>
             </div>
-            <p class="footer-copy">Plataforma de seguimiento electoral en tiempo real &middot; Datos provisionales</p>
+            <p class="footer-copy">Elecciones Generales 29N 2026 &middot; Congreso de los Diputados &middot; Datos provisionales &middot; Fuente: Ministerio del Interior &middot; Cartograf&iacute;a: IGN e INE</p>
         </div>
     </footer>
 
+    {{ home_config|json_script:"home-config" }}
+    <script src="{% static 'landing/js/home.js' %}"></script>
 </body>
 </html>

@@ -1,19 +1,28 @@
 from django.shortcuts import render
+from django.templatetags.static import static
+from django.urls import reverse
+
+import config
 
 
 def home(request):
-    elections = [
-        {
-            "title": "Elecciones Generales 2026",
-            "date": "29 de noviembre de 2026",
-            "description": "Elecciones al Congreso de los Diputados. Sigue el recuento en directo en toda Espa\u00f1a: resultados por comunidad, provincia y municipio, mapa interactivo y comparativa con 2023.",
-            "url_name": "elecciones:generales-2026",
-            "status": "active",
-            "region_code": "ES",
-            "seats": 350,
-        },
-    ]
-    return render(request, "landing/home.html", {"elections": elections})
+    dashboard = reverse("elecciones:generales-2026")
+    home_config = {
+        "dashboard": dashboard,
+        "api_base": dashboard.rstrip("/"),
+        "geo_provinces": static("elecciones/data/provinces.geojson"),
+        "election_date": config.ELECTION_DATE_ISO,
+        "schedule": config.ELECTION_SCHEDULE,
+        "year": config.ELECTION_YEAR,
+        "prev_year": config.PREV_ELECTION_YEAR,
+        "total_seats": config.TOTAL_SEATS,
+    }
+    return render(request, "landing/home.html", {
+        "home_config": home_config,
+        "dashboard": dashboard,
+        "year": config.ELECTION_YEAR,
+        "prev_year": config.PREV_ELECTION_YEAR,
+    })
 
 
 def data_sources(request):

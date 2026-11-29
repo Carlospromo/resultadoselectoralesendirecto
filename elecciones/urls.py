@@ -11,7 +11,7 @@ urlpatterns = [
     path("generales-2026/api/prev", views.api_prev, name="api-prev"),
     path("generales-2026/api/municipalities/<str:prov_code>", views.api_municipalities,
          name="api-municipalities"),
-    # La web de las autonómicas de CyL (marzo de 2026) ya no tiene datos en directo.
+    # Dirección antigua del sitio: se conserva solo para no romper enlaces ya compartidos.
     path("castilla-y-leon-2026/",
          RedirectView.as_view(pattern_name="elecciones:generales-2026", permanent=False)),
 ]

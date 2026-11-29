@@ -6,6 +6,8 @@ Diputados, con datos de la API de descargas para medios del Ministerio del Inter
 ## Qué muestra
 
 - Total estatal, 19 comunidades/ciudades autónomas y 52 circunscripciones (tal cual los publica la API).
+- Constitución de mesas (constituidas, pendientes y suspendidas) por comunidad, provincia, municipio
+  y distrito, con la cobertura de cada avance.
 - Avances de participación (14:00 y 18:00) durante la jornada.
 - Análisis de participación frente a 2023: diferencial por provincia, municipio o distrito,
   correlación (ponderada por censo) con el voto de 2023 y mapa del diferencial.

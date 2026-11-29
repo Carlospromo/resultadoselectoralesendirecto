@@ -50,6 +50,7 @@
         <div class="section-nav-links">
             <a href="#kpis" data-section="kpis">Resumen</a>
             <a href="#panel-jornada" data-section="panel-jornada">Jornada</a>
+            <a href="#panel-mesas" data-section="panel-mesas">Mesas</a>
             <a href="#panel-avances" data-section="panel-avances">Participaci&oacute;n</a>
             <a href="#panel-analysis" data-section="panel-analysis">An&aacute;lisis</a>
             <a href="#sec-territorio" data-section="sec-territorio">Territorio</a>
@@ -110,6 +111,39 @@
                 <span class="panel-badge" id="jornada-badge"></span>
             </div>
             <div id="jornada-body" class="province-detail"></div>
+        </section>
+
+        <!-- CONSTITUCIÓN DE MESAS -->
+        <section class="panel panel-avances" id="panel-mesas">
+            <div class="panel-header">
+                <h2>Constituci&oacute;n de mesas &middot; {{ year }}</h2>
+                <div class="results-controls">
+                    <select id="ms-level" aria-label="Unidad">
+                        <option value="communities">Comunidades aut&oacute;nomas</option>
+                        <option value="provinces">Provincias</option>
+                        <option value="municipalities">Municipios de una provincia</option>
+                        <option value="districts">Distritos (grandes ciudades)</option>
+                    </select>
+                    <select id="ms-province" style="display:none;" aria-label="Provincia"></select>
+                    <span class="panel-badge" id="ms-badge"></span>
+                </div>
+            </div>
+            <div class="province-detail">
+                <p id="ms-summary" class="an-summary"></p>
+                <div id="ms-kpis"></div>
+                <div class="an-grid ms-grid" style="margin-top:16px;">
+                    <div class="an-chart" style="height:420px;"><canvas id="ms-chart"></canvas></div>
+                    <div class="comparison-table-wrap" style="max-height:420px;">
+                        <table id="ms-table" class="an-table"><thead></thead><tbody></tbody></table>
+                    </div>
+                </div>
+                <p class="an-note">
+                    Una mesa &laquo;constituida&raquo; ha abierto con su presidente y vocales; una &laquo;suspendida&raquo; no ha podido abrir o ha interrumpido la votaci&oacute;n,
+                    y sus electores quedan sin votar hasta que se resuelva. &laquo;Pendientes&raquo; son las que a&uacute;n no han comunicado su constituci&oacute;n.
+                    La fuente oficial solo publica este dato para {{ year }}, as&iacute; que no hay comparaci&oacute;n con {{ prev_year }}.
+                    La cobertura de cada avance indica cu&aacute;ntas mesas lo han comunicado: cuanto m&aacute;s baja, m&aacute;s provisional es el dato de participaci&oacute;n.
+                </p>
+            </div>
         </section>
 
         <!-- AVANCES DE PARTICIPACIÓN -->
@@ -236,6 +270,7 @@
                         <option value="scrutiny">% Escrutado</option>
                         <option value="party">% Voto por partido</option>
                         <option value="partdiff">Diferencial de participaci&oacute;n</option>
+                        <option value="mesas">Mesas constituidas</option>
                     </select>
                     <select id="map-party" style="display:none;" aria-label="Partido"></select>
                     <button type="button" id="map-canarias" class="province-btn">Canarias</button>

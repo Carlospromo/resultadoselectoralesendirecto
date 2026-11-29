@@ -76,7 +76,10 @@
     function fetchLive() {
         return getJSON("/api/data").then(function (res) {
             if (!res.ok || !res.json.data) {
-                if (!state.cur) showStatus("waiting", res.json.error || "Sin datos todavía");
+                if (!state.cur) {
+                    var why = (res.json.hints && res.json.hints[0]) || res.json.detail || "";
+                    showStatus("waiting", (res.json.error || "Sin datos todavía") + (why ? " · " + why : ""));
+                }
                 return;
             }
             var d = res.json.data;

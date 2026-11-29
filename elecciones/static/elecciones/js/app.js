@@ -878,7 +878,8 @@
         }).filter(function (r) { return r.vc > 0 || r.vp > 0; });
         var live = hasResults(c);
         rows.sort(function (a, b) { return live ? (b.vc - a.vc) || (b.vp - a.vp) : (b.vp - a.vp); });
-        rows = rows.slice(0, metric === "seats" ? 16 : 10);
+        var narrow = window.innerWidth <= 760;
+        rows = rows.slice(0, narrow ? 8 : metric === "seats" ? 16 : 10);
 
         var names = { seats: "Escaños", pct: "% Voto válido", votes: "Total votos" };
         if (chart) { chart.destroy(); chart = null; }
@@ -1076,7 +1077,10 @@
 
     function initMap() {
         if (state.map) return;
-        state.map = L.map("map", { center: VIEW_PENINSULA.center, zoom: VIEW_PENINSULA.zoom });
+        // En pantallas táctiles estrechas un dedo desplaza la página y dos mueven el mapa
+        state.touchMap = window.matchMedia("(max-width: 760px) and (pointer: coarse)").matches;
+        state.map = L.map("map", { center: VIEW_PENINSULA.center, zoom: state.touchMap ? 5 : VIEW_PENINSULA.zoom,
+            dragging: !state.touchMap, tap: !state.touchMap });
         var token = CFG.mapbox_token || "";
         if (token) {
             L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=" + encodeURIComponent(token), {
@@ -1178,6 +1182,7 @@
             html = '<span class="map-legend-title">Diferencial (pp):</span>' + item(DIFF_COLORS[0], "&lt;−3") + item(DIFF_COLORS[1], "−3 a −1") +
                 item(DIFF_COLORS[2], "±1") + item(DIFF_COLORS[3], "+1 a +3") + item(DIFF_COLORS[4], "&gt;+3");
         }
+        if (state.touchMap) html += ' <span class="map-legend-item">Dos dedos para mover y ampliar</span>';
         if (note) html += ' <span class="map-legend-title" style="margin-left:12px;">' + esc(note) + "</span>";
         $("#map-legend").innerHTML = html;
     }
@@ -1210,7 +1215,10 @@
         // Solo se recoloca el mapa cuando cambia la selección, no en cada refresco
         if (state.mapViewKey !== viewKey) {
             state.mapViewKey = viewKey;
-            if (viewKey === "all") state.map.setView(VIEW_PENINSULA.center, VIEW_PENINSULA.zoom);
+            if (viewKey === "all") {
+                if (state.touchMap) state.map.fitBounds([[35.9, -9.5], [43.9, 3.5]]);   // la península, ajustada al ancho del móvil
+                else state.map.setView(VIEW_PENINSULA.center, VIEW_PENINSULA.zoom);
+            }
             else if (state.geoLayer.getBounds().isValid()) state.map.fitBounds(state.geoLayer.getBounds(), { padding: [20, 20] });
         }
     }
@@ -1367,7 +1375,8 @@
     function initNav() {
         var header = document.querySelector("header"), nav = $("#section-nav");
         function place() {
-            var h = header.offsetHeight;
+            // En móvil la cabecera no es fija: solo el menú ocupa sitio arriba
+            var h = getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
             nav.style.top = h + "px";
             document.documentElement.style.setProperty("--anchor-offset", (h + nav.offsetHeight + 10) + "px");
         }

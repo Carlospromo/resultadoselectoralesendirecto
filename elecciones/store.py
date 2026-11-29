@@ -100,6 +100,7 @@ def _refresh():
             if snapshot is None:
                 raise api_client.ApiError(f"envío {envio} sin registro de total estatal")
             snapshot["envio"] = envio
+            _remember(envio, data_transform.build_history_record(envio, records, catalog, avances))
             _state.update(envio=envio, snapshot=snapshot, municipios={},
                           updated_at=time.time())
             logger.info("Envío %s cargado (fase %s)", envio, snapshot["phase"])
@@ -140,6 +141,62 @@ def diagnostics():
     }
 
 
+# ── Histórico envío a envío ──
+# Cada envío se resume una vez y se guarda en la caché de disco (compartida
+# entre procesos). Los envíos anteriores a la puesta en marcha se recuperan de
+# la propia API, que permite pedir cualquier número de envío, poco a poco.
+_history = {}            # envío -> resumen (o None si la API ya no lo sirve)
+_BACKFILL_PER_ROUND = 3  # envíos antiguos que se piden por vuelta, como mucho
+
+
+def _hist_key(envio):
+    return f"elecciones:{_V}:{config.ELECTION_CODE}:hist:{envio}"
+
+
+def _remember(envio, record):
+    _history[envio] = record
+    if record is not None:
+        cache.set(_hist_key(envio), record, _FIXED_TTL)
+
+
+def _backfill():
+    current = _state["envio"]
+    if current is None:
+        return
+    counting = _state["snapshot"]["phase"] != "previo"
+    fetched = 0
+    for envio in range(current - 1, 0, -1):          # primero los más recientes
+        if envio in _history:
+            continue
+        record = cache.get(_hist_key(envio))
+        if record is None:
+            if fetched >= _BACKFILL_PER_ROUND:
+                break
+            fetched += 1
+            try:
+                avances = api_client.get_avances_totales(envio)
+                # antes del escrutinio los totales van a cero: no hace falta pedirlos
+                records = api_client.get_escrutinio_totales(envio) if counting else []
+            except api_client.ApiBlocked:
+                break
+            except api_client.ApiError as exc:
+                logger.info("Envío %s no recuperable: %s", envio, exc)
+                _history[envio] = None
+                continue
+            record = data_transform.build_history_record(envio, records, _catalog(), avances)
+            _remember(envio, record)
+        else:
+            _history[envio] = record
+
+
+def get_history():
+    """(resúmenes ordenados por envío, nº de envíos anteriores aún por recuperar)."""
+    current = _state["envio"] or 0
+    data = [r for n, r in sorted(_history.items()) if r is not None and n <= current]
+    pending = sum(1 for n in range(1, current) if n not in _history)
+    return data, pending
+
+
 _thread = None
 _thread_guard = threading.Lock()
 _first_attempt = threading.Event()
@@ -161,6 +218,10 @@ def _loop():
                 logger.exception("Error inesperado al refrescar")
                 _state["error"] = f"error interno: {type(exc).__name__}: {exc}"
             _first_attempt.set()
+            try:
+                _backfill()
+            except Exception:
+                logger.exception("Error al recuperar envíos anteriores")
         delay = config.ERROR_BACKOFF_SECONDS if _state["error"] else config.ENVIO_POLL_SECONDS
         _wake.wait(max(5, delay))
         _wake.clear()

@@ -8,6 +8,8 @@ Diputados, con datos de la API de descargas para medios del Ministerio del Inter
 - Total estatal, 19 comunidades/ciudades autónomas y 52 circunscripciones (tal cual los publica la API).
 - Constitución de mesas (constituidas, pendientes y suspendidas) por comunidad, provincia, municipio
   y distrito, con la cobertura de cada avance.
+- Evolución envío a envío del total estatal (mesas constituidas, escrutado, escaños y % de voto);
+  los envíos anteriores al arranque se recuperan de la propia API.
 - Avances de participación (14:00 y 18:00) durante la jornada.
 - Análisis de participación frente a 2023: diferencial por provincia, municipio o distrito,
   correlación (ponderada por censo) con el voto de 2023 y mapa del diferencial.
@@ -73,6 +75,7 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 | `/elecciones/generales-2026/` | Panel. Admite `?t=p:28` o `?t=c:09` (territorio) y anclas de sección (`#sec-mapa`…) |
 | `…/api/data` | Datos en directo (estatal, comunidades, provincias, último escaño) |
 | `…/api/prev` | Resultados de 2023 |
+| `…/api/history` | Resumen de cada envío recibido |
 | `…/api/municipalities/{prov}` | Municipios (y distritos) de una provincia, 2026 y 2023 |
 | `/healthz` | Estado del servicio y del cortacircuitos |
 

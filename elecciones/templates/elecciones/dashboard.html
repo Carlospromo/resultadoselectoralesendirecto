@@ -51,6 +51,7 @@
             <a href="#kpis" data-section="kpis">Resumen</a>
             <a href="#panel-jornada" data-section="panel-jornada">Jornada</a>
             <a href="#panel-mesas" data-section="panel-mesas">Mesas</a>
+            <a href="#panel-evolucion" data-section="panel-evolucion">Evoluci&oacute;n</a>
             <a href="#panel-avances" data-section="panel-avances">Participaci&oacute;n</a>
             <a href="#panel-analysis" data-section="panel-analysis">An&aacute;lisis</a>
             <a href="#sec-territorio" data-section="sec-territorio">Territorio</a>
@@ -62,7 +63,7 @@
         </div>
         <label class="section-nav-scope">
             <span>Territorio</span>
-            <select id="global-scope" class="scope-select" aria-label="Territorio para todos los paneles"></select>
+            <select autocomplete="off" id="global-scope" class="scope-select" aria-label="Territorio para todos los paneles"></select>
         </label>
     </nav>
 
@@ -118,13 +119,13 @@
             <div class="panel-header">
                 <h2>Constituci&oacute;n de mesas &middot; {{ year }}</h2>
                 <div class="results-controls">
-                    <select id="ms-level" aria-label="Unidad">
+                    <select autocomplete="off" id="ms-level" aria-label="Unidad">
                         <option value="communities">Comunidades aut&oacute;nomas</option>
                         <option value="provinces">Provincias</option>
                         <option value="municipalities">Municipios de una provincia</option>
                         <option value="districts">Distritos (grandes ciudades)</option>
                     </select>
-                    <select id="ms-province" style="display:none;" aria-label="Provincia"></select>
+                    <select autocomplete="off" id="ms-province" style="display:none;" aria-label="Provincia"></select>
                     <span class="panel-badge" id="ms-badge"></span>
                 </div>
             </div>
@@ -146,6 +147,32 @@
             </div>
         </section>
 
+        <!-- EVOLUCIÓN ENVÍO A ENVÍO -->
+        <section class="panel panel-avances" id="panel-evolucion">
+            <div class="panel-header">
+                <h2>Evoluci&oacute;n env&iacute;o a env&iacute;o</h2>
+                <div class="results-controls">
+                    <select autocomplete="off" id="evo-metric" aria-label="Magnitud">
+                        <option value="auto">Magnitud: autom&aacute;tica</option>
+                        <option value="mesas">Mesas constituidas</option>
+                        <option value="scrutiny">Escrutado y participaci&oacute;n</option>
+                        <option value="seats">Esca&ntilde;os</option>
+                        <option value="pct">% de voto</option>
+                    </select>
+                    <span class="panel-badge" id="evo-badge"></span>
+                </div>
+            </div>
+            <div class="province-detail">
+                <p id="evo-summary" class="an-summary"></p>
+                <div class="an-chart" style="height:320px;"><canvas id="evo-chart"></canvas></div>
+                <div class="comparison-table-wrap" style="max-height:340px;margin-top:14px;">
+                    <table id="evo-table" class="an-table"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="an-note">Total estatal. Cada punto es un env&iacute;o de la fuente oficial, con su hora. Los env&iacute;os anteriores a la &uacute;ltima
+                    puesta en marcha del servidor se recuperan de la propia fuente poco a poco.</p>
+            </div>
+        </section>
+
         <!-- AVANCES DE PARTICIPACIÓN -->
         <section class="panel panel-avances" id="panel-avances" style="display:none;">
             <div class="panel-header">
@@ -160,21 +187,21 @@
             <div class="panel-header">
                 <h2>An&aacute;lisis de participaci&oacute;n frente a {{ prev_year }}</h2>
                 <div class="results-controls">
-                    <select id="an-level" aria-label="Unidad de an&aacute;lisis">
+                    <select autocomplete="off" id="an-level" aria-label="Unidad de an&aacute;lisis">
                         <option value="provinces">Provincias (toda Espa&ntilde;a)</option>
                         <option value="communities">Comunidades aut&oacute;nomas</option>
                         <option value="municipalities">Municipios de una provincia</option>
                         <option value="districts">Distritos (grandes ciudades)</option>
                     </select>
-                    <select id="an-province" style="display:none;" aria-label="Provincia"></select>
-                    <select id="an-measure" aria-label="Medida">
+                    <select autocomplete="off" id="an-province" style="display:none;" aria-label="Provincia"></select>
+                    <select autocomplete="off" id="an-measure" aria-label="Medida">
                         <option value="auto">Medida: autom&aacute;tica</option>
                         <option value="a0">Avance 14:00</option>
                         <option value="a1">Avance 18:00</option>
                         <option value="esc">Participaci&oacute;n del escrutinio</option>
                         <option value="p23">Solo {{ prev_year }}: participaci&oacute;n final</option>
                     </select>
-                    <select id="an-party" aria-label="Candidatura {{ prev_year }}"></select>
+                    <select autocomplete="off" id="an-party" aria-label="Candidatura {{ prev_year }}"></select>
                 </div>
             </div>
             <div class="province-detail">
@@ -204,7 +231,7 @@
             <div class="panel-header">
                 <h2>Detalle por territorio</h2>
                 <div class="results-controls">
-                    <select id="detail-scope" class="scope-select" aria-label="Territorio"></select>
+                    <select autocomplete="off" id="detail-scope" class="scope-select" aria-label="Territorio"></select>
                 </div>
             </div>
             <div id="province-detail" class="province-detail"></div>
@@ -215,8 +242,8 @@
             <div class="panel-header">
                 <h2>Resultados por candidatura</h2>
                 <div class="results-controls">
-                    <select id="results-scope" class="scope-select" aria-label="Territorio"></select>
-                    <select id="results-metric" aria-label="Magnitud">
+                    <select autocomplete="off" id="results-scope" class="scope-select" aria-label="Territorio"></select>
+                    <select autocomplete="off" id="results-metric" aria-label="Magnitud">
                         <option value="seats">Esca&ntilde;os</option>
                         <option value="pct">% Voto v&aacute;lido</option>
                         <option value="votes">Total votos</option>
@@ -252,19 +279,19 @@
             <div class="panel-header">
                 <h2>Mapa interactivo</h2>
                 <div class="map-controls">
-                    <select id="map-year" aria-label="Convocatoria">
+                    <select autocomplete="off" id="map-year" aria-label="Convocatoria">
                         <option value="cur">{{ year }}</option>
                         <option value="prev">{{ prev_year }}</option>
                     </select>
-                    <select id="map-level" aria-label="Nivel">
+                    <select autocomplete="off" id="map-level" aria-label="Nivel">
                         <option value="provinces">Provincias</option>
                         <option value="municipalities">Municipios</option>
                         <option value="districts">Distritos (grandes ciudades)</option>
                     </select>
-                    <select id="map-province" aria-label="Provincia">
+                    <select autocomplete="off" id="map-province" aria-label="Provincia">
                         <option value="">Toda Espa&ntilde;a</option>
                     </select>
-                    <select id="map-metric" aria-label="Magnitud">
+                    <select autocomplete="off" id="map-metric" aria-label="Magnitud">
                         <option value="winner">Partido ganador</option>
                         <option value="participation">Participaci&oacute;n</option>
                         <option value="scrutiny">% Escrutado</option>
@@ -272,7 +299,7 @@
                         <option value="partdiff">Diferencial de participaci&oacute;n</option>
                         <option value="mesas">Mesas constituidas</option>
                     </select>
-                    <select id="map-party" style="display:none;" aria-label="Partido"></select>
+                    <select autocomplete="off" id="map-party" style="display:none;" aria-label="Partido"></select>
                     <button type="button" id="map-canarias" class="province-btn">Canarias</button>
                 </div>
             </div>
@@ -294,13 +321,13 @@
             <div class="panel-header">
                 <h2>Comparativa {{ prev_year }} vs {{ year }}</h2>
                 <div class="comparison-controls">
-                    <select id="comparison-level" aria-label="Nivel">
+                    <select autocomplete="off" id="comparison-level" aria-label="Nivel">
                         <option value="scope">Por candidaturas</option>
                         <option value="municipality">Por municipios</option>
                         <option value="district">Por distritos (grandes ciudades)</option>
                     </select>
-                    <select id="comparison-scope" class="scope-select" aria-label="Territorio"></select>
-                    <select id="comparison-province" style="display:none;" aria-label="Provincia"></select>
+                    <select autocomplete="off" id="comparison-scope" class="scope-select" aria-label="Territorio"></select>
+                    <select autocomplete="off" id="comparison-province" style="display:none;" aria-label="Provincia"></select>
                 </div>
             </div>
             <div class="comparison-table-wrap">

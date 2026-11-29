@@ -79,6 +79,16 @@ def api_data(request):
 
 @require_GET
 @json_errors
+@cache_control(public=True, max_age=15)
+def api_history(request):
+    """Evolución envío a envío (total estatal)."""
+    store.get_live()   # arranca el hilo de refresco si hiciera falta
+    data, pending = store.get_history()
+    return JsonResponse({"data": data, "pending": pending})
+
+
+@require_GET
+@json_errors
 @cache_control(public=True, max_age=3600)
 def api_prev(request):
     """Resultados de la convocatoria anterior (fijos)."""

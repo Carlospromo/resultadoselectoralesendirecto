@@ -97,7 +97,8 @@
             }
             $("#live-badge").style.display = d.phase === "escrutinio" ? "flex" : "none";
             updateStatus();
-            if (changed) safeRender();
+            if (changed) { safeRender(); fetchHistory(); }
+            else if (state.histPending) fetchHistory();   // aún se están recuperando envíos antiguos
         }).catch(function (e) {
             console.error("Error de carga:", e);
             if (!state.cur) showStatus("error", "No se pudo contactar con el servidor de la web. Reintentando…");
@@ -549,8 +550,18 @@
     }
 
     function drawAnalysis(units, noun) {
-        var m = resolveMeasure(units, $("#an-measure").value);
+        var wanted = $("#an-measure").value;
+        var m = resolveMeasure(units, wanted);
         var res = computeDiff(units, m);
+        var fallback = "";
+        if ((!res || res.rows.length < 3) && m !== "p23") {
+            fallback = "Todavía no hay datos de «" + measureLabel(m).toLowerCase() + "». ";
+            m = "p23";
+            res = computeDiff(units, m);
+        } else if (wanted === "auto" && m === "p23") {
+            fallback = "Aún no hay participación de " + Y + " (el primer avance llega a las " + CFG.avance_labels[0] + "). ";
+        }
+        if (fallback) fallback += "Mientras tanto se analiza solo " + YP + ": participación final frente al voto de cada candidatura. ";
         if (!res || res.rows.length < 3) {
             return anMessage("Todavía no hay datos suficientes de «" + measureLabel(m).toLowerCase() + "» en estos " + noun +
                 ". Elige «Solo " + YP + "» para analizar la convocatoria anterior.");
@@ -569,7 +580,7 @@
         var key = sel.value, party = parties.filter(function (p) { return p.key === key; })[0];
 
         // Resumen
-        var txt = "<strong>" + rows.length + "</strong> de " + res.total + " " + noun + " con dato · " + esc(measureLabel(m)) +
+        var txt = (fallback ? '<span class="an-fallback">' + esc(fallback) + "</span>" : "") + "<strong>" + rows.length + "</strong> de " + res.total + " " + noun + " con dato · " + esc(measureLabel(m)) +
             ": <strong>" + pct(res.meanValue) + "%</strong> de media ponderada";
         if (res.direct) {
             txt += " · " + YP + " a la misma hora: " + pct(res.meanPrevAvance) + "% (<strong>" + pp(res.meanValue - res.meanPrevAvance) +
@@ -796,6 +807,104 @@
                 },
             },
         });
+    }
+
+    // ── Evolución envío a envío ──
+    var evoChart = null;
+    function hhmm(ts) { return ts && ts.length === 10 ? ts.substr(6, 2) + ":" + ts.substr(8, 2) : ""; }
+
+    function fetchHistory() {
+        if (state.histLoading) return;
+        state.histLoading = true;
+        getJSON("/api/history").then(function (res) {
+            state.histLoading = false;
+            if (res.ok && res.json.data) { state.history = res.json.data; state.histPending = res.json.pending || 0; renderEvolution(); }
+        }).catch(function () { state.histLoading = false; });
+    }
+
+    function renderEvolution() {
+        var h = state.history || [];
+        var counting = h.some(function (r) { return r.scrutiny_pct > 0; });
+        var sel = $("#evo-metric"), metric = sel.value;
+        if (metric === "auto") metric = counting ? "seats" : "mesas";
+        var last = h[h.length - 1];
+        $("#evo-badge").textContent = h.length ? h.length + " envíos · último #" + last.envio + (hhmm(last.ts) ? " a las " + hhmm(last.ts) : "") : "Sin envíos todavía";
+        var summary = !h.length ? "Aún no se ha recibido ningún envío." :
+            (state.histPending ? "Recuperando de la fuente oficial " + state.histPending + " envíos anteriores… " : "") +
+            (metric === "mesas" ? "Porcentaje de mesas constituidas en cada envío." :
+             metric === "scrutiny" ? "Avance del recuento y participación sobre el censo escrutado." :
+             metric === "seats" ? "Escaños que asigna cada envío del recuento provisional." : "Porcentaje de voto válido en cada envío.") +
+            (!counting && (metric === "seats" || metric === "pct" || metric === "scrutiny") ? " Todavía no ha empezado el escrutinio: se rellenará a partir de las 21:00." : "");
+        $("#evo-summary").textContent = summary;
+
+        var rows = h;
+        if (metric !== "mesas") rows = h.filter(function (r) { return r.scrutiny_pct > 0; });
+        var labels = rows.map(function (r) { return hhmm(r.ts) || "#" + r.envio; });
+        var sets = [];
+        if (metric === "mesas") {
+            sets.push({ label: "% de mesas constituidas", borderColor: "#2ECC71", backgroundColor: "rgba(46,204,113,0.15)", fill: true,
+                data: rows.map(function (r) { return r.mesas ? Math.round(r.constituidas / r.mesas * 10000) / 100 : 0; }) });
+        } else if (metric === "scrutiny") {
+            sets.push({ label: "% escrutado", borderColor: "#4DC9E6", data: rows.map(function (r) { return r.scrutiny_pct / 100; }) });
+            sets.push({ label: "% participación", borderColor: "#F39C12", data: rows.map(function (r) { return r.participation_pct / 100; }) });
+        } else if (rows.length) {
+            var f = metric === "seats" ? "seats" : "pct";
+            // candidaturas que mandan en el último envío
+            var top = rows[rows.length - 1].parties.slice().sort(function (a, b) { return b[f] - a[f]; }).slice(0, 8);
+            top.forEach(function (p) {
+                sets.push({ label: p.siglas, borderColor: p.color, backgroundColor: p.color, data: rows.map(function (r) {
+                    for (var i = 0; i < r.parties.length; i++) if (r.parties[i].key === p.key) return f === "pct" ? r.parties[i].pct / 100 : r.parties[i].seats;
+                    return 0;
+                }) });
+            });
+        }
+        if (evoChart) { evoChart.destroy(); evoChart = null; }
+        if (typeof Chart !== "undefined") {
+            evoChart = new Chart($("#evo-chart").getContext("2d"), {
+                type: "line",
+                data: { labels: labels, datasets: sets.map(function (s) { s.borderWidth = 2; s.pointRadius = rows.length > 40 ? 0 : 2.5; s.tension = 0.2; return s; }) },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { labels: { color: "#c0d0d8", boxWidth: 12, font: { size: 11 } } },
+                        tooltip: { callbacks: {
+                            title: function (items) { var r = rows[items[0].dataIndex]; return "Envío #" + r.envio + (hhmm(r.ts) ? " · " + hhmm(r.ts) : ""); },
+                            label: function (c) { return c.dataset.label + ": " + (metric === "seats" ? c.parsed.y : c.parsed.y.toFixed(2).replace(".", ",") + " %"); } } },
+                    },
+                    scales: {
+                        x: { ticks: { color: "#8ca0a8", font: { size: 10 }, maxTicksLimit: 12, autoSkip: true }, grid: { display: false } },
+                        y: { beginAtZero: metric !== "pct", max: metric === "mesas" || metric === "scrutiny" ? 100 : undefined,
+                             ticks: { color: "#8ca0a8", font: { size: 10 }, callback: function (v) { return metric === "seats" ? v : v + "%"; } },
+                             grid: { color: "rgba(140,160,168,0.12)" } },
+                    },
+                },
+            });
+        }
+
+        // Tabla: los últimos envíos y qué cambió en cada uno
+        var out = [];
+        for (var i = h.length - 1; i >= 0 && out.length < 40; i--) {
+            var r = h[i], prev = h[i - 1], changes = [];
+            if (prev) {
+                var before = {};
+                prev.parties.forEach(function (p) { before[p.key] = p.seats; });
+                r.parties.forEach(function (p) {
+                    var d = p.seats - (before[p.key] || 0);
+                    if (d) changes.push('<span class="' + clsVar(d) + '">' + esc(p.siglas) + " " + sign(d) + d + "</span>");
+                    delete before[p.key];
+                });
+            }
+            var dCons = prev ? r.constituidas - prev.constituidas : null;
+            out.push("<tr>" + td("#" + r.envio) + td(hhmm(r.ts) || "—") +
+                td(fmt(r.constituidas) + (dCons ? ' <small class="var-positive">+' + fmt(dCons) + "</small>" : "")) +
+                td(r.mesas ? pct(Math.round(r.constituidas / r.mesas * 10000)) + "%" : "—") +
+                td(r.scrutiny_pct > 0 ? pct(r.scrutiny_pct) + "%" : "—") +
+                td(r.scrutiny_pct > 0 ? pct(r.participation_pct) + "%" : "—") +
+                '<td style="text-align:left;white-space:normal;">' + (changes.join(" · ") || "—") + "</td></tr>");
+        }
+        $("#evo-table thead").innerHTML = "<tr><th>Envío</th><th>Hora</th><th>Mesas constituidas</th><th>% const.</th><th>Escrutado</th><th>Participación</th>" +
+            '<th style="text-align:left;">Cambios de escaños</th></tr>';
+        $("#evo-table tbody").innerHTML = out.join("") || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">Sin envíos todavía</td></tr>';
     }
 
     // ── Detalle por territorio ──
@@ -1413,6 +1522,7 @@
             $(s).addEventListener("change", renderComparison);
         });
         ["#ms-level", "#ms-province"].forEach(function (s) { $(s).addEventListener("change", renderMesas); });
+        $("#evo-metric").addEventListener("change", renderEvolution);
         ["#an-level", "#an-province", "#an-measure", "#an-party"].forEach(function (s) {
             $(s).addEventListener("change", renderAnalysis);
         });

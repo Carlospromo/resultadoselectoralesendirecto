@@ -145,6 +145,28 @@ def build_totales(records, catalog, avances=None, avances_prev=None):
     }
 
 
+def build_history_record(envio, records, catalog, avances=None):
+    """Resumen de un envío para la evolución: total estatal y candidaturas principales."""
+    total = next((r for r in records or [] if r["type"] == "TO"), None)
+    av = next((a for a in avances or [] if a["type"] == "TO"), None)
+    if total is None and av is None:
+        return None
+    parties = _party_list(total["parties"], catalog, 14) if total else []
+    return {
+        "envio": envio,
+        # antes del recuento la hora buena es la del fichero de avances (el de
+        # totales va a 00:00); por la noche manda el de totales: se toma la mayor
+        "ts": max(x["timestamp"] for x in (av, total) if x),
+        "mesas": (av or total)["mesas"],
+        "constituidas": av["mesas_constituidas"] if av else 0,
+        "suspendidas": av["mesas_suspendidas"] if av else 0,
+        "avances": [x["pct"] for x in av["avances"]] if av else [],
+        "scrutiny_pct": total["scrutiny_pct"] if total else 0,
+        "participation_pct": total["participation_pct"] if total else 0,
+        "parties": [{k: p[k] for k in ("key", "siglas", "color", "seats", "pct", "votes")} for p in parties],
+    }
+
+
 def build_municipios(records, catalog, avances=None, avances_prev=None):
     """Municipios de una provincia (los distritos van aparte, sin mezclar).
 

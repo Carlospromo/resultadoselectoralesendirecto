@@ -41,6 +41,24 @@ function tint(hex, t) { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2
 const divColor = (d, s) => d == null ? "#eee" : DIV[d < -3 * s ? 0 : d < -s ? 1 : d <= s ? 2 : d <= 3 * s ? 3 : 4];
 const PROV_AB = { "01": "VI", "02": "AB", "03": "A", "04": "AL", "05": "AV", "06": "BA", "07": "PM", "08": "B", "09": "BU", "10": "CC", "11": "CA", "12": "CS", "13": "CR", "14": "CO", "15": "C", "16": "CU", "17": "GI", "18": "GR", "19": "GU", "20": "SS", "21": "H", "22": "HU", "23": "J", "24": "LE", "25": "L", "26": "LO", "27": "LU", "28": "M", "29": "MA", "30": "MU", "31": "NA", "32": "OR", "33": "O", "34": "P", "35": "GC", "36": "PO", "37": "SA", "38": "TF", "39": "S", "40": "SG", "41": "SE", "42": "SO", "43": "T", "44": "TE", "45": "TO", "46": "V", "47": "VA", "48": "BI", "49": "ZA", "50": "Z", "51": "CE", "52": "ML" };
 
+// ── coalición UPN-PP ──
+// En 2026 UPN y PP concurren juntos en Navarra (UPN-PP); en 2023 fueron por separado. Para comparar
+// lo mismo, UPN se suma al PP en todos los registros de los dos años: en Navarra la coalición se
+// compara con UPN + PP de 2023, y en el total nacional «PP» incluye los votos y escaños de UPN-PP.
+function mergeInto(rec, from, to) {
+  if (!rec || !rec.p || !rec.p[from]) return;
+  const a = rec.p[from], b = rec.p[to];
+  rec.p[to] = { s: !b || a.v > b.v ? a.s : b.s, c: b ? b.c : a.c, v: a.v + (b ? b.v : 0) };
+  delete rec.p[from];
+  if (rec.seats && rec.seats[from]) { rec.seats[to] = (rec.seats[to] || 0) + rec.seats[from]; delete rec.seats[from]; }
+}
+const RAW23_NAVARRA = (() => { const t = { cen: 0, vot: 0, nul: 0, p: {} };
+  Object.entries(D.munis).filter(([k]) => k.startsWith("31")).forEach(([, m]) => { const r = m.prev; if (!r) return; t.vot += r.vot; t.nul += r.nul;
+    Object.entries(r.p).forEach(([k, p]) => { t.p[k] = t.p[k] || { s: p.s, v: 0 }; t.p[k].v += p.v; }); }); return t; })();
+[D.t26, D.t23].forEach(T => Object.values(T).forEach(r => mergeInto(r, "UPN", "PP")));
+Object.values(D.munis).forEach(m => { mergeInto(m.cur, "UPN", "PP"); mergeInto(m.prev, "UPN", "PP"); });
+D.t26.ES.p.PP.s = "PP"; D.t23.ES.p.PP.s = "PP";   // en el conjunto de España la etiqueta es PP
+
 // ── colores y etiquetas de familia ──
 const COLOR = {};
 const famSiglas = {};
@@ -144,6 +162,7 @@ const LONG = { PP: "Partido Popular", VOX: "VOX", SUMAR: "Frente Amplio" };
 function community(cm) {
   const id = "ca" + cm.ccaa, many = cm.munis.length > 1, multi = cm.provs.length > 1;
   const T26 = sumMunis(cm.munis, "c"), T23 = sumMunis(cm.munis, "p");
+  const T23u = cm.ccaa === "13" ? RAW23_NAVARRA : null;
   const s26 = seatsOf(D.t26, cm.provs), s23 = seatsOf(D.t23, cm.provs);
   const E = cm.provs.reduce((t, p) => t + D.t26["PR" + p].esc, 0);
   const keys = mainKeys(T26, s26, s23, 7);
@@ -161,12 +180,12 @@ function community(cm) {
   const claves = [
     `<b>${esc(lab(first))}</b> es la primera fuerza con el ${pct(sh(T26, first))} y ${E === 1 ? (s26[first] ? "el único escaño" : "ningún escaño") : `${s26[first] || 0} de los ${E} escaños`}${s23[first] != null ? ` (${dseat((s26[first] || 0) - (s23[first] || 0))} respecto a 2023)` : ""}.`,
     seatCh.length ? `Cambios de escaños: ${seatCh.map(k => `${esc(labelIn(T26.p[k] ? T26 : T23, k))} ${dseat((s26[k] || 0) - (s23[k] || 0))}`).join(", ")}.` : `El reparto de escaños es el mismo que en 2023.`,
-    moves.length ? `Respecto a 2023, quien más avanza es <b>${esc(lab(moves[0].k))}</b> (${pp(moves[0].d)}) y quien más retrocede, <b>${esc(lab(moves[moves.length - 1].k))}</b> (${pp(moves[moves.length - 1].d)}).` : "",
+    moves.length ? `Respecto a 2023, quien más avanza es <b>${esc(lab(moves[0].k))}</b> (${pp(moves[0].d)}) y quien ${moves[moves.length - 1].d < 0 ? "más retrocede" : "menos avanza"}, <b>${esc(lab(moves[moves.length - 1].k))}</b> (${pp(moves[moves.length - 1].d)}).` : "",
     `La participación (residentes) es del <b>${pct(p26)}</b>, ${pp(p26 - p23)} respecto a 2023.`,
     many ? `${(() => { const o = Object.keys(w26).sort((a, b) => w26[b] - w26[a]); return `${esc(lab(o[0]))} gana en ${w26[o[0]]} de los ${cm.munis.length} municipios${o[1] ? ` y ${esc(lab(o[1]))} en ${w26[o[1]]}` : ""}`; })()}; ${changed.length ? `${changed.length} cambian de primera fuerza respecto a 2023.` : "ninguno cambia de primera fuerza."}` : "",
     multi ? (() => { const ch = provW.filter(x => x.w !== x.w3); return ch.length ? `Cambia la primera fuerza en ${andList(ch.map(x => `${esc(x.n)} (${esc(labelIn(x.b, x.w3))}→${esc(labelIn(x.a, x.w))})`))}.` : `La primera fuerza es la misma que en 2023 en las ${cm.provs.length} provincias.`; })() : "",
     keys.includes("COMPROMÍS") ? "Compromís se presentó en 2023 dentro de Sumar; en 2026 concurre por separado, así que FA y Compromís no se comparan con 2023 por separado." : "",
-    cm.ccaa === "13" ? "UPN-PP concurre en coalición; en 2023 UPN y PP se presentaron por separado (la comparación es con UPN)." : "",
+    cm.ccaa === "13" ? `UPN-PP concurre en coalición; en 2023 UPN (${pct(sh(T23u, "UPN"))}, 1 escaño) y PP (${pct(sh(T23u, "PP"))}, 1 escaño) fueron por separado. La coalición se compara con la suma de ambos.` : "",
   ];
   page({ anchor: id, region, chapter: cm.name, chapterColor: col(first), kicker: "Lo esencial", title: `El resultado en ${esc(cm.name)}`, outline: cm.name, body: `
     <div class="tiles">${[["Participación", pct(p26), pp(p26 - p23)], ["Votantes", fmt(T26.vot), dfmt(T26.vot - T23.vot)], ["Escaños en juego", String(E), cm.provs.length > 1 ? cm.provs.length + " provincias" : "1 circunscripción"], ["Municipios", fmt(cm.munis.length), many ? (() => { const k = Object.keys(w26).sort((a, b) => w26[b] - w26[a])[0]; return `${esc(lab(k))} gana en ${w26[k]}`; })() : ""]].map(t => `<div><small>${t[0]}</small><b>${t[1]}</b><span>${t[2]}</span></div>`).join("")}</div>
@@ -307,7 +326,7 @@ function method() {
   page({ anchor: "metodo", region: "Metodología", kicker: "Metodología y fuentes", title: "Cómo leer este informe", outline: "Metodología", body: `<div class="txt">
     <h3>Fuente</h3><p>API de descargas para medios del Ministerio del Interior. 2026: recuento provisional, envío #${D.envio}${stamp ? ` (${stamp})` : ""}; puede variar en el escrutinio general y con el voto de los residentes en el extranjero (CERA), que aún no está incluido. 2023: resultados de aquella convocatoria servidos por la misma fuente.</p>
     <h3>Censo y comparaciones</h3><p>Los votos, porcentajes y participación de cada territorio son la suma de sus municipios, que solo incluyen a los residentes en España (CER), en los dos años. Así se compara lo mismo con lo mismo: los totales oficiales de 2023 sí incluyen el CERA. Los escaños son los oficiales de cada convocatoria.</p>
-    <h3>Candidaturas</h3><p>Se emparejan entre convocatorias por su agrupación oficial, no por el código. Frente Amplio (FA) y sus marcas territoriales se comparan con Sumar 2023. Compromís concurrió en 2023 dentro de Sumar y en 2026 por separado. En Navarra, UPN-PP se compara con UPN (el PP se presentó aparte en 2023). Las etiquetas usan la sigla más votada de cada agrupación en el territorio (por ejemplo, PSC en Cataluña).</p>
+    <h3>Candidaturas</h3><p>Se emparejan entre convocatorias por su agrupación oficial, no por el código. Frente Amplio (FA) y sus marcas territoriales se comparan con Sumar 2023. Compromís concurrió en 2023 dentro de Sumar y en 2026 por separado. En Navarra, la coalición UPN-PP se compara con la suma de UPN y PP de 2023, que se presentaron por separado; en los totales de España, «PP» incluye los votos y escaños de UPN-PP. Las etiquetas usan la sigla más votada de cada agrupación en el territorio (por ejemplo, PSC en Cataluña).</p>
     <h3>Municipios</h3><p>Las tablas municipales recogen los municipios de más de 15.000 electores de cada comunidad (al menos los 15 mayores y como máximo los 36 mayores). Los mapas incluyen todos los municipios. Porcentaje siempre sobre voto válido (votos a candidaturas más votos en blanco); «pp» son puntos porcentuales.</p>
     <h3>Cartografía</h3><p>Provincias y municipios: IGN (paquete es-atlas). Hay ${MUNIS.filter(m => !m.p).length} municipio de nueva creación sin datos de 2023.</p></div>` });
 }

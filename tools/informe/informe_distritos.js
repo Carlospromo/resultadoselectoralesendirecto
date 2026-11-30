@@ -4,7 +4,7 @@
 
      python tools/informe/datos_ciudad.py 28 079 madrid.json
      node tools/informe/informe_distritos.js --datos madrid.json --ciudad Madrid --out madrid-distritos.pdf
-     opciones: --partidos 6   --png (una imagen por página, para revisar)
+     opciones: --autor "Nombre - Cargo"   --partidos 6   --png (una imagen por página, para revisar)
                --secciones madrid-secciones.json  (de secciones_ciudad.py): añade, tras cada
                candidatura, una página con sus 5 mejores secciones censales en cada distrito
 */
@@ -15,6 +15,8 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i < 0 ? d : (args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : true); };
 const DATA = JSON.parse(fs.readFileSync(String(opt("datos")), "utf8"));
 const CITY = String(opt("ciudad", "Madrid"));
+// Autoría en portada: "Nombre - Cargo" (el guion separa nombre y cargo)
+const AUTHOR = opt("autor", null) ? String(opt("autor")) : "";
 const OUT = String(opt("out", "informe-distritos.pdf"));
 const NPART = Number(opt("partidos", 6));
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -114,7 +116,7 @@ function bar(d, scale) {
 let pageNo = 1;
 const page = (kicker, heading, body, lead) => `<section class="page"><header><span>${esc(CITY)} por distritos · Elecciones Generales 29N 2026</span><span>Recuento provisional frente a 2023</span></header>
   <div class="kicker">${esc(kicker)}</div><h2>${heading}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}${body}
-  <footer><span>resultadoselectoralesendirecto.es · Datos provisionales de 2026 · Fuente: Ministerio del Interior</span><span>${++pageNo}</span></footer></section>`;
+  <footer><span>resultadoselectoralesendirecto.es · Datos provisionales de 2026 · Fuente: Ministerio del Interior</span><span>@@PN@@</span></footer></section>`;
 
 // ── Portada ──
 const w26 = winner(cur, "99"), cover = `<section class="page cover">
@@ -122,6 +124,7 @@ const w26 = winner(cur, "99"), cover = `<section class="page cover">
   <div class="c-mid"><div class="c-kicker">Informe de resultados</div><h1>${esc(CITY)},<br>distrito a distrito</h1>
     <div class="c-sub">Recuento provisional de 2026 frente a los resultados de 2023 de las ${NPART} candidaturas más votadas en la ciudad, en votos y en porcentaje de voto válido${SECS ? ", con las mejores secciones censales de cada una" : ""}.</div>
     <div class="c-parties">${parties.map(p => { const a = city.parties[p.key]; return `<div style="border-top-color:${p.color}"><b>${esc(p.siglas)}</b><span>${pct(a.pct)}</span><small>${votes(a.votes)} votos</small></div>`; }).join("")}</div></div>
+  ${AUTHOR ? (() => { const [n, ...r] = AUTHOR.split(/\s+[-–—]\s+/); return `<div class="c-author"><small>Elaborado por</small><b>${esc(n)}</b>${r.length ? `<span>${esc(r.join(" - "))}</span>` : ""}</div>`; })() : ""}
   <div class="c-bot"><div><small>Escrutado en ${esc(CITY)}</small>${pct(city.scrutiny_pct)}</div><div><small>Participación</small>${pct(city.participation_pct)}</div>
     <div><small>Envío oficial</small>#${DATA.envio}${stamp ? " · " + stamp : ""}</div></div></section>`;
 
@@ -158,7 +161,7 @@ const p2 = page("02 · Quién gana en cada distrito", "El mapa de la primera fue
   ${dists.map(d => { const a = Object.values(cur[d].parties).sort((x, y) => y.votes - x.votes), b = Object.values(prev[d].parties).sort((x, y) => y.votes - x.votes);
     return `<tr${a[0].key !== b[0].key ? ' class="chg"' : ""}><td>${+d}</td><td class="l">${esc(cur[d].name)}</td><td class="l"><i class="dot" style="background:${a[0].color}"></i>${esc(a[0].siglas)}</td><td>${pct(a[0].pct)}</td><td class="l">${esc(a[1].siglas)}</td><td class="b">${pp(a[0].pct - a[1].pct).replace("+", "")}</td><td class="l sep"><i class="dot" style="background:${b[0].color}"></i>${esc(b[0].siglas)}</td><td>${pct(b[0].pct)}</td><td>${pp(b[0].pct - b[1].pct).replace("+", "")}</td></tr>`; }).join("")}
   </tbody></table>
-  <p class="note">${changed.length ? `Cambia la primera fuerza en ${changed.length} distrito${changed.length > 1 ? "s" : ""} (fila resaltada): ${changed.map(d => esc(cur[d].name)).join(", ")}.` : "La primera fuerza es la misma que en 2023 en los 21 distritos."} Los números del mapa corresponden a la primera columna.</p>`);
+  <p class="note">${changed.length ? `Cambia la primera fuerza en ${changed.length} distrito${changed.length > 1 ? "s" : ""} (fila resaltada): ${changed.map(d => esc(cur[d].name)).join(", ")}.` : "La primera fuerza es la misma que en 2023 en los ${dists.length} distritos."} Los números del mapa corresponden a la primera columna.</p>`);
 
 // ── 3 · Matriz ──
 const mx = `<table class="dense matrix"><thead><tr><th class="l" rowspan="2">Distrito</th>${parties.map(p => `<th colspan="2" class="ph" style="border-bottom-color:${p.color}">${esc(p.siglas)}</th>`).join("")}</tr>
@@ -166,7 +169,7 @@ const mx = `<table class="dense matrix"><thead><tr><th class="l" rowspan="2">Dis
   ${dists.concat("99").map(d => `<tr${d === "99" ? ' class="hl"' : ""}><td class="l">${d === "99" ? esc(CITY) : esc(cur[d].name)}</td>${parties.map(p => { const a = P(cur, d, p.key), b = P(prev, d, p.key); const df = a && b ? a.pct - b.pct : null;
     return `<td class="b" style="background:${d === "99" ? "" : tint(p.color, (a ? a.pct : 0) / 6000 * 0.55)}">${pct(a && a.pct)}</td><td class="${cls(df)}">${df == null ? "—" : pp(df).replace(NB + "pp", "")}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
 const p3 = page("03 · Todo de un vistazo", "Porcentaje de voto válido por distrito", mx + `<p class="note">% 2026: porcentaje de voto válido en el recuento provisional (el fondo es más intenso cuanto mayor es el porcentaje). Dif.: diferencia en puntos porcentuales respecto a 2023; «—» si la candidatura no se presentó entonces.</p>`,
-  "Las seis candidaturas en los 21 distritos, con su variación respecto a 2023 en puntos porcentuales.");
+  `Las ${NPART} candidaturas en los ${dists.length} distritos, con su variación respecto a 2023 en puntos porcentuales.`);
 
 // ── 4… · Una página por candidatura ──
 const partyPages = parties.map((p, i) => {
@@ -208,7 +211,8 @@ const sectionPages = !SECS ? [] : parties.map((p, i) => {
   const shade = [1, 0.8, 0.62, 0.48, 0.36];
   const fill = key => rank[key] == null ? "#E9EDF1" : tint(p.color, shade[rank[key]]);
   const distPct = d => (P(cur, d, p.key) || { pct: 0 }).pct;
-  const cell = r => r ? `<td><b>${r.sec}</b> <span class="pc">${pct(r.pct)}</span></td>` : "<td>—</td>";
+  const noGeo = k => !SECS[k].geometry;   // secciones nuevas que aún no están en la cartografía del INE
+  const cell = r => r ? `<td><b>${r.sec}${noGeo(r.key) ? "*" : ""}</b> <span class="pc">${pct(r.pct)}</span></td>` : "<td>—</td>";
   return page(`${String(i + 4).padStart(2, "0")}b · ${p.siglas} · secciones censales`, `<i class="sq" style="background:${p.color}"></i>Las mejores secciones de ${esc(p.siglas)}`, `
     <div class="sx"><div>${sectionMapSVG(fill, city5.map((r, j) => ({ key: r.key, n: j + 1 })), "100%", Object.keys(rank).map(k => ({ key: k, color: tint(p.color, shade[rank[k]]) })))}
       <div class="legend">${["1.ª", "2.ª", "3.ª", "4.ª", "5.ª"].map((t, j) => `<span class="sw"><i style="background:${tint(p.color, shade[j])}"></i>${t}</span>`).join("")}<span class="sw"><i style="background:#E9EDF1"></i>resto</span></div></div>
@@ -219,7 +223,7 @@ const sectionPages = !SECS ? [] : parties.map((p, i) => {
     <h3>Las 5 mejores secciones en cada distrito</h3>
     <table class="dense secs"><thead><tr><th>N.º</th><th class="l">Distrito</th><th>Total dist.</th><th>1.ª</th><th>2.ª</th><th>3.ª</th><th>4.ª</th><th>5.ª</th></tr></thead><tbody>
     ${dists.map(d => `<tr><td>${+d}</td><td class="l">${esc(cur[d].name)}</td><td class="mut">${pct(distPct(d))}</td>${[0, 1, 2, 3, 4].map(j => cell(top[d] && top[d][j])).join("")}</tr>`).join("")}</tbody></table>
-    <p class="note">Cada celda: número de sección (numeración oficial del INE dentro del distrito) y porcentaje de voto válido de ${esc(p.siglas)} en ella, 2026, recuento provisional. «Total dist.»: su resultado en el conjunto del distrito.</p>`);
+    <p class="note">Cada celda: número de sección (numeración oficial del INE dentro del distrito) y porcentaje de voto válido de ${esc(p.siglas)} en ella, 2026, recuento provisional. «Total dist.»: su resultado en el conjunto del distrito.${Object.keys(rank).some(noGeo) ? " * Sección de nueva creación sin contorno en la cartografía del INE: no aparece en el mapa." : ""}</p>`);
 });
 
 // ── Participación ──
@@ -280,11 +284,14 @@ tr.vis td{padding:0 5px 7px;border-bottom:1px solid ${C.line}}.wide tr:not(.vis)
 .c-parties{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 6mm;margin-top:16mm}
 .c-parties div{border-top:4px solid #fff;padding-top:8px}.c-parties b{display:block;font-size:11pt;letter-spacing:.04em}
 .c-parties span{display:block;font-family:Caladea,Georgia,serif;font-size:26pt;font-weight:700;line-height:1.15}.c-parties small{font-size:8.6pt;color:rgba(255,255,255,.72)}
+.c-author{border-left:3px solid #7FE0E8;padding:2px 0 2px 12px;margin-bottom:8mm}.c-author small{display:block;font-size:7.2pt;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.6);margin-bottom:3px}
+.c-author b{display:block;font-size:13pt;font-weight:700}.c-author span{display:block;font-size:10pt;color:rgba(255,255,255,.82)}
 .c-bot{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:5mm;font-size:10.5pt;border-top:1px solid rgba(255,255,255,.25);padding-top:10px}
 .c-bot small{display:block;font-size:7.2pt;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.6);margin-bottom:3px}`;
 
 (async () => {
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(CITY)} por distritos · 29N 2026</title><style>${css}</style></head><body>${cover}${p1}${p2}${p3}${partyPages.map((pg, i) => pg + (sectionPages[i] || "")).join("")}${pPart}</body></html>`;
+  let html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(CITY)} por distritos · 29N 2026</title><style>${css}</style></head><body>${cover}${p1}${p2}${p3}${partyPages.map((pg, i) => pg + (sectionPages[i] || "")).join("")}${pPart}</body></html>`;
+  html = html.replace(/@@PN@@/g, () => String(++pageNo));
   const { chromium } = require("playwright");
   const browser = await chromium.launch(), pg = await browser.newPage();
   await pg.setContent(html, { waitUntil: "load" });

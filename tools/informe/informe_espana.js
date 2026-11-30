@@ -3,6 +3,7 @@
 
      python tools/informe/datos_espana.py espana.json
      node tools/informe/informe_espana.js --datos espana.json --out espana.pdf [--autor "Nombre - Cargo"] [--png]
+       --poblacion poblacion.json  (de padron_xlsx.py) añade la extrapolación a municipales
 
    Portada, índice con enlaces, España en conjunto y, por cada comunidad: lo esencial, provincias
    (si tiene más de una), mapa municipal, una página por candidatura principal y participación.
@@ -48,7 +49,7 @@ const PROV_AB = { "01": "VI", "02": "AB", "03": "A", "04": "AL", "05": "AV", "06
 function mergeInto(rec, from, to) {
   if (!rec || !rec.p || !rec.p[from]) return;
   const a = rec.p[from], b = rec.p[to];
-  rec.p[to] = { s: !b || a.v > b.v ? a.s : b.s, c: b ? b.c : a.c, v: a.v + (b ? b.v : 0) };
+  rec.p[to] = { s: b ? "UPN + PP" : a.s, c: b ? b.c : a.c, v: a.v + (b ? b.v : 0) };   // 2023: iban por separado
   delete rec.p[from];
   if (rec.seats && rec.seats[from]) { rec.seats[to] = (rec.seats[to] || 0) + rec.seats[from]; delete rec.seats[from]; }
 }
@@ -91,6 +92,46 @@ const COMMS = Object.keys(D.t26).filter(k => k.startsWith("CM")).sort().map(k =>
   const ccaa = k.slice(2), provs = Object.keys(D.t26).filter(x => x.startsWith("PR") && D.t26[x].ccaa === ccaa).map(x => x.slice(2)).sort();
   return { key: k, ccaa, name: D.t26[k].n, provs, munis: provs.flatMap(p => byProv[p] || []) };
 });
+// ── extrapolación a municipales (necesita --poblacion) ──
+const POB = opt("poblacion", null) ? JSON.parse(fs.readFileSync(String(opt("poblacion")), "utf8")) : null;
+function concejales(pob) {   // art. 179 LOREG
+  for (const [lim, n] of [[100, 3], [250, 5], [1000, 7], [2000, 9], [5000, 11], [10000, 13], [20000, 17], [50000, 21], [100000, 25]]) if (pob <= lim) return n;
+  const n = 25 + Math.ceil((pob - 100000) / 100000);
+  return n % 2 === 0 ? n + 1 : n;
+}
+function dhondt(rec, seats) {   // barrera del 5 % del voto válido
+  const val = valid(rec), elig = Object.entries(rec.p).filter(([, p]) => p.v >= 0.05 * val && p.v > 0), out = {};
+  for (let i = 0; i < seats && elig.length; i++) {
+    let best = null;
+    elig.forEach(([k, p]) => { const q = p.v / ((out[k] || 0) + 1); if (!best || q > best.q || (q === best.q && p.v > best.v)) best = { k, q, v: p.v }; });
+    out[best.k] = (out[best.k] || 0) + 1;
+  }
+  return out;
+}
+function majority(m) {   // [clase, etiqueta]
+  const s = m.mun, half = m.conc / 2, g = k => s[k] || 0;
+  const abs = Object.keys(s).find(k => s[k] > half);
+  if (abs) return ["abs:" + abs, null];
+  if (g("PP") + g("VOX") > half) return ["ppvox", "PP + VOX"];
+  if (g("PSOE") + g("SUMAR") > half) return ["psoefa", "PSOE + FA"];
+  return ["otros", "Sin mayoría de bloque"];
+}
+if (POB) MUNIS.forEach(m => { m.pob = POB[m.code] || 0; m.conc = concejales(m.pob); m.mun = dhondt(m.c, m.conc); m.maj = majority(m); });
+function munStats(list) {
+  const t = { n: list.length, conc: 0, seats: {}, abs: {}, ppvox: 0, psoefa: 0, otros: 0 };
+  list.forEach(m => { t.conc += m.conc; Object.entries(m.mun).forEach(([k, v]) => { t.seats[k] = (t.seats[k] || 0) + v; });
+    const c = m.maj[0]; if (c.startsWith("abs:")) { const k = c.slice(4); t.abs[k] = (t.abs[k] || 0) + 1; } else t[c]++; });
+  return t;
+}
+const majLabel = (m, T) => m.maj[1] || `${labelIn(T, m.maj[0].slice(4))} (mayoría absoluta)`;
+function munTable(rows, T, withProv) {
+  const ck = ["PP", "PSOE", "VOX", "SUMAR"];
+  return `<table class="dense"><thead><tr><th class="l">Municipio</th>${withProv ? '<th class="l">Prov.</th>' : ""}<th>Habitantes</th><th>Conc.</th>${ck.map(k => `<th style="border-bottom-color:${col(k)}">${esc(k === "SUMAR" ? "FA" : k)}</th>`).join("")}<th class="l sep">Otros</th><th class="l sep">Mayoría</th></tr></thead><tbody>
+  ${rows.map(m => `<tr><td class="l">${esc(m.name)}</td>${withProv ? `<td class="l mut">${PROV_AB[m.prov]}</td>` : ""}<td>${fmt(m.pob)}</td><td>${m.conc}</td>${ck.map(k => `<td class="b" style="color:${m.mun[k] ? col(k) : C.grey}">${m.mun[k] || "—"}</td>`).join("")}<td class="l sep">${Object.entries(m.mun).filter(([k]) => !ck.includes(k)).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(labelIn(m.c, k))} ${v}`).join(", ") || "—"}</td><td class="l sep">${esc(majLabel(m, m.c))}</td></tr>`).join("")}</tbody></table>`;
+}
+const MUN_SHORT = "Ejercicio ilustrativo, no una previsión: D'Hondt con barrera del 5 % y tamaño de corporación según el padrón de 2025; en unas municipales concurren además candidaturas locales (ver Metodología).";
+const MUN_NOTE = `Ejercicio ilustrativo, no una previsión: reparto D'Hondt con barrera del 5 % del voto válido y tamaño de la corporación según el padrón de 2025 (art. 179 LOREG). En unas municipales concurren candidaturas locales e independientes que no existen en unas generales, y en los municipios de hasta 250 habitantes el sistema es de listas abiertas. «FA» representa a su espacio, que en cada municipio se presenta con su propia marca.`;
+
 const stamp = (() => { const t = D.t26.ES.ts || ""; return t.length === 10 ? `${t.substr(4, 2)}/${t.substr(2, 2)}/20${t.substr(0, 2)} a las ${t.substr(6, 2)}:${t.substr(8, 2)}` : ""; })();
 
 // ── mapas (coordenadas enteras para aligerar el PDF) ──
@@ -256,6 +297,18 @@ function community(cm) {
       <tr class="hl"><td class="l">${esc(cm.name)}</td>${multi ? "<td></td>" : ""}<td>${fmt(T26.cen)}</td><td>${fmt(T26.vot)}</td><td class="sep">${pct(p26)}</td><td>${pct(p23)}</td><td>${pp(p26 - p23)}</td><td></td></tr></tbody></table>
       <div class="side"><h3>Variación de la participación</h3>${mapSVG(feats, c => W[c] && dp(W[c]) != null ? tint(C.teal, (dp(W[c]) - lo) / ((hi - lo) || 1)) : "#eee", { stroke: 0.3 })}${legendSeq(C.teal, lo, hi, "pp")}
       ${list([`Sube en ${dps.filter(x => x > 0).length} de los ${fmt(dps.length)} municipios.`, `Entre los de la tabla, donde más: ${andList(rowsP.slice(0, 3).map(m => esc(m.name)))}.`])}</div></div>` });
+
+    // Si las generales fueran municipales
+    if (POB) {
+      const st = munStats(cm.munis), big = sortBy(cm.munis, m => m.pob).slice(0, 34);
+      const order = Object.keys(st.seats).sort((a, b) => st.seats[b] - st.seats[a]).slice(0, 6);
+      const absTxt = Object.keys(st.abs).sort((a, b) => st.abs[b] - st.abs[a]).map(k => `<b>${esc(lab(k))}</b> en ${fmt(st.abs[k])}`);
+      page({ anchor: id + "-mun", region, kicker: "Extrapolación a municipales", title: "Si las generales fueran municipales", body: `
+        ${list([`En los ${fmt(st.n)} municipios se elegirían ${fmt(st.conc)} concejales: ${order.map(k => `${esc(lab(k))} ${fmt(st.seats[k])}`).join(", ")}.`,
+          `Mayoría absoluta: ${absTxt.length ? andList(absTxt) + " municipios" : "ninguna candidatura la tendría"}. Sin mayoría absoluta, PP y VOX sumarían mayoría en ${fmt(st.ppvox)}, PSOE y FA en ${fmt(st.psoefa)}, y en ${fmt(st.otros)} no la tendría ningún bloque.`])}
+        ${munTable(big, T26, multi)}
+        <p class="note">Tabla: los ${big.length} municipios con más habitantes. ${MUN_SHORT}</p>` });
+    }
   }
 }
 
@@ -295,6 +348,45 @@ function spain() {
       return `<tr><td class="l"><a href="#ca${cm.ccaa}">${esc(cm.name)}</a></td><td>${E}</td>${ck.map(k => `<td class="b sep">${a[k] || 0}</td><td class="${cls((a[k] || 0) - (b[k] || 0))}">${(a[k] || 0) - (b[k] || 0) ? dseat((a[k] || 0) - (b[k] || 0)) : ""}</td>`).join("")}<td class="sep l">${ot.map(([k, v]) => `${esc(labelIn(D.t26["CM" + cm.ccaa], k))} ${v}`).join(", ")}</td></tr>`; }).join("")}
     <tr class="hl"><td class="l">España</td><td>350</td>${ck.map(k => `<td class="sep">${s26[k] || 0}</td><td>${dseat((s26[k] || 0) - (s23[k] || 0))}</td>`).join("")}<td class="sep l otros">${Object.entries(s26).filter(([k]) => !ck.includes(k)).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(labelIn(T26, k))} ${v}`).join(", ")}</td></tr></tbody></table>
     <p class="note">Mapa: candidatura más votada en cada provincia; en 2026 se marca el contorno de las que cambian respecto a 2023. Canarias, desplazada en el recuadro.</p>` });
+
+  // Primera fuerza y escaños por provincia
+  const PT = Object.fromEntries(provs.map(p => { const L = byProv[p] || []; return [p, { a: sumMunis(L, "c"), b: sumMunis(L, "p") }]; }));
+  const prow = p => { const e = D.t26["PR" + p], e3 = D.t23["PR" + p], a = PT[p].a, b = PT[p].b, w = pw[p].a, w3 = pw[p].b;
+    const ot = Object.entries(e.seats).filter(([k]) => !ck.includes(k)).sort((x, y) => y[1] - x[1]);
+    return `<tr${w !== w3 ? ' class="chg"' : ""}><td class="l"><b>${esc(e.n)}</b></td><td>${e.esc}</td><td class="l sep"><i class="dot" style="background:${col(w)}"></i>${esc(labelIn(a, w))}</td><td>${pct(sh(a, w))}</td><td class="l"><i class="dot" style="background:${col(w3)}"></i>${esc(labelIn(b, w3))}</td>${ck.map(k => { const x = e.seats[k] || 0, d = x - (e3.seats[k] || 0); return `<td class="b sep">${x}</td><td class="${cls(d)}">${d ? dseat(d) : ""}</td>`; }).join("")}<td class="l sep">${ot.map(([k, v]) => `${esc(labelIn(e, k))} ${v}`).join(", ")}</td></tr>`; };
+  page({ anchor: "es-prov", region: "España", kicker: "España · Provincias", title: "Primera fuerza y escaños por provincia", body: `
+    <table class="dense pv"><thead><tr><th class="l">Provincia</th><th>Esc.</th><th class="l sep">1.ª 2026</th><th>% válido</th><th class="l">1.ª 2023</th>${ck.map(k => `<th class="sep" style="border-bottom-color:${col(k)}">${labelIn(T26, k)}</th><th>Dif.</th>`).join("")}<th class="l sep">Otros</th></tr></thead><tbody>
+    ${COMMS.flatMap(cm => cm.provs).map(prow).join("")}
+    <tr class="hl"><td class="l">España</td><td>350</td><td class="l sep">${esc(labelIn(T26, winnerOf(T26)))}</td><td>${pct(sh(T26, winnerOf(T26)))}</td><td class="l">${esc(labelIn(T23, winnerOf(T23)))}</td>${ck.map(k => `<td class="sep">${s26[k] || 0}</td><td>${dseat((s26[k] || 0) - (s23[k] || 0))}</td>`).join("")}<td class="sep"></td></tr></tbody></table>
+    <p class="note">Provincias agrupadas por comunidad autónoma. Fila resaltada: cambia la primera fuerza respecto a 2023. Porcentaje con el censo de residentes; escaños oficiales y su variación. En Navarra, UPN-PP cuenta como PP.</p>` });
+
+  // Si las generales fueran municipales
+  if (POB) {
+    const st = munStats(MUNIS), order = Object.keys(st.seats).sort((a, b) => st.seats[b] - st.seats[a]);
+    const top = order.slice(0, 10), absK = Object.keys(st.abs).sort((a, b) => st.abs[b] - st.abs[a]);
+    const absAll = absK.reduce((t, k) => t + st.abs[k], 0);
+    const small = MUNIS.filter(m => m.pob <= 250).length;
+    page({ anchor: "es-mun", region: "España", kicker: "España · Extrapolación a municipales", title: "Si las generales fueran municipales", outline: "Si fueran municipales", body: `
+      <div class="tiles">${[["Municipios", fmt(st.n), fmt(st.conc) + " concejales"], ["Mayoría absoluta del PP", fmt(st.abs.PP || 0), pct((st.abs.PP || 0) / st.n * 100) + " de los municipios"], ["Mayoría absoluta del PSOE", fmt(st.abs.PSOE || 0), pct((st.abs.PSOE || 0) / st.n * 100) + " de los municipios"], ["PP + VOX sumarían", fmt(st.ppvox), "sin absoluta de ninguno"]].map(t => `<div><small>${t[0]}</small><b>${t[1]}</b><span>${t[2]}</span></div>`).join("")}</div>
+      <div class="two"><div><h3>Concejales por candidatura</h3><table class="dense"><thead><tr><th class="l">Candidatura</th><th>Concejales</th><th>%</th><th>Mayorías absolutas</th></tr></thead><tbody>
+        ${top.map(k => `<tr><td class="l"><i class="dot" style="background:${col(k)}"></i><b>${esc(labelIn(T26, k))}</b></td><td class="b">${fmt(st.seats[k])}</td><td>${pct(st.seats[k] / st.conc * 100)}</td><td>${fmt(st.abs[k] || 0)}</td></tr>`).join("")}
+        <tr class="hl"><td class="l">Total</td><td>${fmt(st.conc)}</td><td></td><td>${fmt(absAll)}</td></tr></tbody></table></div>
+      <div><h3>Claves</h3>${list([
+        `Con el voto de las generales, <b>${fmt(absAll)}</b> de los ${fmt(st.n)} municipios tendrían una candidatura con mayoría absoluta: ${andList(absK.slice(0, 4).map(k => `${esc(labelIn(T26, k))} en ${fmt(st.abs[k])}`))}${absK.length > 4 ? " y otras en " + fmt(absK.slice(4).reduce((t, k) => t + st.abs[k], 0)) : ""}.`,
+        `En los ${fmt(st.n - absAll)} restantes, PP y VOX sumarían mayoría en <b>${fmt(st.ppvox)}</b> y PSOE y FA en <b>${fmt(st.psoefa)}</b>; en ${fmt(st.otros)} no bastaría ninguno de los dos bloques.`,
+        `El PP sería la candidatura con más concejales (${fmt(st.seats.PP)}), seguido del PSOE (${fmt(st.seats.PSOE)}) y VOX (${fmt(st.seats.VOX)}).`,
+        `${fmt(small)} municipios tienen 250 habitantes o menos: pesan mucho en el número de municipios y de concejales, y muy poco en población.`])}</div></div>
+      <h3>Por comunidad autónoma</h3>
+      <table class="dense c50"><thead><tr><th class="l">Comunidad</th><th>Munic.</th><th>Concej.</th>${ck.map(k => `<th class="sep" style="border-bottom-color:${col(k)}">${labelIn(T26, k)}</th>`).join("")}<th>Otros</th><th class="sep">Abs. PP</th><th>Abs. PSOE</th><th>Abs. otros</th><th class="sep">PP+VOX</th><th>PSOE+FA</th><th>Ningún bloque</th></tr></thead><tbody>
+      ${COMMS.map(cm => { const x = munStats(cm.munis), ot = x.conc - ck.reduce((t, k) => t + (x.seats[k] || 0), 0), ao = Object.entries(x.abs).filter(([k]) => k !== "PP" && k !== "PSOE").reduce((t, e) => t + e[1], 0);
+        return `<tr><td class="l"><a href="#ca${cm.ccaa}${cm.munis.length > 1 ? "-mun" : ""}">${esc(cm.name)}</a></td><td>${fmt(x.n)}</td><td>${fmt(x.conc)}</td>${ck.map(k => `<td class="b sep">${fmt(x.seats[k] || 0)}</td>`).join("")}<td>${fmt(ot)}</td><td class="sep">${fmt(x.abs.PP || 0)}</td><td>${fmt(x.abs.PSOE || 0)}</td><td>${fmt(ao)}</td><td class="sep">${fmt(x.ppvox)}</td><td>${fmt(x.psoefa)}</td><td>${fmt(x.otros)}</td></tr>`; }).join("")}
+      <tr class="hl"><td class="l">España</td><td>${fmt(st.n)}</td><td>${fmt(st.conc)}</td>${ck.map(k => `<td class="sep">${fmt(st.seats[k] || 0)}</td>`).join("")}<td>${fmt(st.conc - ck.reduce((t, k) => t + (st.seats[k] || 0), 0))}</td><td class="sep">${fmt(st.abs.PP || 0)}</td><td>${fmt(st.abs.PSOE || 0)}</td><td>${fmt(absAll - (st.abs.PP || 0) - (st.abs.PSOE || 0))}</td><td class="sep">${fmt(st.ppvox)}</td><td>${fmt(st.psoefa)}</td><td>${fmt(st.otros)}</td></tr></tbody></table>
+      <p class="note">${MUN_SHORT} Columnas de la derecha: municipios con mayoría absoluta de una candidatura y, en el resto, municipios donde suma mayoría cada bloque.</p>` });
+    const big = sortBy(MUNIS, m => m.pob).slice(0, 50);
+    page({ anchor: "es-mun-ciudades", region: "España", kicker: "España · Extrapolación a municipales", title: "Las 50 mayores ciudades, si se votara igual", body: `
+      ${munTable(big, T26, true).replace('<table class="dense">', '<table class="dense c50">')}
+      <p class="note">Concejales que obtendría cada candidatura con el voto de las generales. ${MUN_SHORT}</p>` });
+  }
 }
 
 // ════════════════ Portada, índice, metodología y montaje ════════════════
@@ -318,7 +410,7 @@ function indexPage() {
   };
   return `<section class="page" id="indice"><header><span>Elecciones Generales 29N 2026 · España, comunidad a comunidad</span><span class="hr">Índice</span></header>
     <div class="kicker">Índice</div><h2>Contenido</h2><p class="lead">Pulsa en una comunidad o en cualquiera de sus apartados para ir directamente. En cada página, «Índice» (al pie) devuelve aquí.</p>
-    <div class="ix es"><a class="ixh" href="#es"><span>España</span><b>@@P:es@@</b></a><div class="ixs">${link("es", "Lo esencial")} · ${link("es-mapa", "Provincias y escaños por comunidad")} · ${link("metodo", "Metodología")}</div></div>
+    <div class="ix es"><a class="ixh" href="#es"><span>España</span><b>@@P:es@@</b></a><div class="ixs">${link("es", "Lo esencial")} · ${link("es-mapa", "Mapa y escaños por comunidad")} · ${link("es-prov", "Primera fuerza y escaños por provincia")}${POB ? ` · ${link("es-mun", "Si las generales fueran municipales")} · ${link("es-mun-ciudades", "Las 50 mayores ciudades")}` : ""} · ${link("metodo", "Metodología")}</div></div>
     <div class="ixgrid">${COMMS.map(entry).join("")}</div>
     <footer><span>resultadoselectoralesendirecto.es · Datos provisionales de 2026 · Fuente: Ministerio del Interior</span><span>@@PN@@</span></footer></section>`;
 }
@@ -328,6 +420,7 @@ function method() {
     <h3>Censo y comparaciones</h3><p>Los votos, porcentajes y participación de cada territorio son la suma de sus municipios, que solo incluyen a los residentes en España (CER), en los dos años. Así se compara lo mismo con lo mismo: los totales oficiales de 2023 sí incluyen el CERA. Los escaños son los oficiales de cada convocatoria.</p>
     <h3>Candidaturas</h3><p>Se emparejan entre convocatorias por su agrupación oficial, no por el código. Frente Amplio (FA) y sus marcas territoriales se comparan con Sumar 2023. Compromís concurrió en 2023 dentro de Sumar y en 2026 por separado. En Navarra, la coalición UPN-PP se compara con la suma de UPN y PP de 2023, que se presentaron por separado; en los totales de España, «PP» incluye los votos y escaños de UPN-PP. Las etiquetas usan la sigla más votada de cada agrupación en el territorio (por ejemplo, PSC en Cataluña).</p>
     <h3>Municipios</h3><p>Las tablas municipales recogen los municipios de más de 15.000 electores de cada comunidad (al menos los 15 mayores y como máximo los 36 mayores). Los mapas incluyen todos los municipios. Porcentaje siempre sobre voto válido (votos a candidaturas más votos en blanco); «pp» son puntos porcentuales.</p>
+    ${POB ? `<h3>Extrapolación a municipales</h3><p>${MUN_NOTE}</p>` : ""}
     <h3>Cartografía</h3><p>Provincias y municipios: IGN (paquete es-atlas). Hay ${MUNIS.filter(m => !m.p).length} municipio de nueva creación sin datos de 2023.</p></div>` });
 }
 
@@ -382,6 +475,7 @@ header .hr{color:${C.navy};font-weight:700}footer a{color:${C.grey};text-decorat
 .h2s{font-family:Inter,Arial,sans-serif;font-size:10pt;font-weight:500;color:${C.grey};margin-left:8px}
 .prov td{padding:4px 4px;font-size:7.9pt;line-height:1.3}.prov small{font-size:7.1pt;color:#4A5868}
 .maps2 svg{display:block;margin:0 auto;max-height:76mm}
+tr.chg td{background:#FFF6E5}.pv td{padding:1.15px 3px;font-size:7.2pt;line-height:1.22}.pv th{padding:2.5px 3px}.c50 td{padding:1.7px 3px;font-size:7.3pt;line-height:1.25}
 .side svg{display:block;margin:0 auto;max-height:88mm}
 .pp td.l:first-child,.mt td.l:first-child{max-width:52mm;overflow:hidden;text-overflow:ellipsis}
 .wide td.l{white-space:normal}.otros{white-space:normal!important;max-width:60mm}
@@ -398,7 +492,7 @@ header .hr{color:${C.navy};font-weight:700}footer a{color:${C.grey};text-decorat
   method();
   // etiquetas para el índice
   PAGES.forEach(p => { if (!p.anchor) return; const m = p.anchor.match(/^ca\d\d-(.+)$/); if (!m) return;
-    const k = m[1]; p.label = k === "prov" ? "Provincias" : k === "mapa" ? "Municipios" : k === "part" ? "Participación" : (() => { const cm = COMMS.find(c => p.anchor.startsWith("ca" + c.ccaa)); const T = sumMunis(cm.munis, "c"); const key = Object.keys(T.p).find(x => x.replace(/[^A-Za-z]/g, "") === k); return key ? labelIn(T, key) : k; })(); });
+    const k = m[1]; p.label = k === "prov" ? "Provincias" : k === "mun" ? "Si fueran municipales" : k === "mapa" ? "Municipios" : k === "part" ? "Participación" : (() => { const cm = COMMS.find(c => p.anchor.startsWith("ca" + c.ccaa)); const T = sumMunis(cm.munis, "c"); const key = Object.keys(T.p).find(x => x.replace(/[^A-Za-z]/g, "") === k); return key ? labelIn(T, key) : k; })(); });
   const all = [cover(), indexPage(), ...PAGES.map(p => p.html)];
   const pageOf = {}; PAGES.forEach((p, i) => { if (p.anchor) pageOf[p.anchor] = i + 3; });
   let n = 0;

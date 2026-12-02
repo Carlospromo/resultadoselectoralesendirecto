@@ -1100,3 +1100,23 @@ section[id], #kpis { scroll-margin-top: var(--anchor-offset, 120px); }
 #evo-table td small { font-size: 11px; }
 
 .hist-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin: 18px 0 8px; }
+
+/* ---- MESAS Y SECCIONES CENSALES ---- */
+.sc-controls { flex-wrap: wrap; }
+.sc-controls select { max-width: 260px; }
+.sc-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.sc-kpi { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; }
+.sc-kpi span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+.sc-kpi strong { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 16px; color: var(--text-primary); }
+.sc-map { height: 560px; }
+.sc-h3 { font-size: 14px; color: var(--text-primary); margin: 4px 0 10px; font-weight: 600; }
+.sc-h3 small { font-weight: 400; color: var(--text-muted); }
+#sc-table .party-dot, #sc-mesas .party-dot { width: 8px; height: 8px; margin-right: 4px; }
+.an-note code { font-size: 10px; color: var(--text-secondary); }
+@media (max-width: 1100px) { .sc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+    .sc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sc-map { height: 380px; }
+    .sc-controls select { max-width: none; width: 100%; }
+    .sc-controls #sc-metric, .sc-controls #sc-party { flex-basis: 100%; }
+}

@@ -11,6 +11,7 @@ import json
 import os
 
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ine")
+_BARRIOS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "barrios")
 
 LABELS = {
     "renta_persona": "Renta neta media por persona (€)",
@@ -51,3 +52,16 @@ def metadata(prov):
     if not data:
         return None
     return {"year": data["year"], "tables": data["tables"], "source": data["source"], "labels": LABELS}
+
+
+@functools.lru_cache(maxsize=64)
+def barrios(muni_code):
+    """Distrito y barrio (OpenStreetMap) de cada sección de una capital de provincia.
+
+    Generado con tools/build_barrios.py. {} si el municipio no es capital.
+    """
+    try:
+        with open(os.path.join(_BARRIOS_DIR, f"{muni_code}.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}

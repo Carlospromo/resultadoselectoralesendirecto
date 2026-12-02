@@ -1,0 +1,550 @@
+#!/usr/bin/env node
+/* Informe complementario: el voto por secciones censales y su perfil sociodemográfico (uso interno).
+
+     python tools/informe/datos_secciones.py carpeta_mesas_2026 espana.json poblacion2025.json secciones.json
+     python tools/informe/analisis_secciones.py secciones.json analisis.json
+     node tools/informe/informe_secciones.js --datos analisis.json --out informe.pdf [--autor "Nombre - Cargo"] [--png prefijo]
+
+   Complementa a «España, comunidad a comunidad»: no repite resultados territoriales, sino que
+   estudia en qué tipo de barrio vota cada partido y qué ha cambiado frente a julio de 2023.
+*/
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf("--" + n); return i < 0 ? d : (args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : true); };
+const R = JSON.parse(fs.readFileSync(String(opt("datos")), "utf8"));
+const OUT = String(opt("out", "secciones.pdf"));
+const AUTHOR = opt("autor", null) ? String(opt("autor")) : "";
+const ROOT = path.resolve(__dirname, "..", "..");
+const SECGEO = path.join(ROOT, "elecciones/static/elecciones/data/sections");
+
+// ── estilo de la casa (mismo CSS que el informe nacional) ──
+const C = { navy: "#0E2A47", ink: "#1C2B3A", teal: "#0FA3B1", coral: "#E4572E", green: "#2E9E6B", grey: "#8A97A6", line: "#DDE3EA", soft: "#F4F6F9" };
+const srcEs = fs.readFileSync(path.join(__dirname, "informe_espana.js"), "utf8");
+const grab = name => { const i = srcEs.indexOf(`const ${name} = \``); return srcEs.slice(i + name.length + 10, srcEs.indexOf("`;", i)); };
+const BASECSS = Function("C", "return `" + grab("css") + "`")(C) + Function("C", "return `" + grab("extraCss") + "`")(C);
+
+// ── formato ──
+const NB = " ";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = n => Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const fmt = n => n == null ? "—" : (n < 0 ? "−" : "") + n0(n);
+const dec = (v, d) => v == null || isNaN(v) ? "—" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(d).replace(".", ",");
+const pct = (v, d = 1) => v == null || isNaN(v) ? "—" : dec(v, d) + NB + "%";
+const sg = v => v > 0.049 ? "+" : v < -0.049 ? "−" : "";
+const pp = (v, d = 1) => v == null || isNaN(v) ? "—" : sg(v) + Math.abs(v).toFixed(d).replace(".", ",");
+const ppu = (v, d = 1) => v == null || isNaN(v) ? "—" : pp(v, d) + NB + "pts";
+const ppa = (v, d = 1) => v == null || isNaN(v) ? "—" : Math.abs(v).toFixed(d).replace(".", ",") + NB + "pts";   // tras «sube», «baja»...
+const cls = v => v == null ? "" : v > 0.049 ? "pos" : v < -0.049 ? "neg" : "";
+const eur = v => v == null ? "—" : fmt(v) + NB + "€";
+const rr = v => v == null ? "—" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(".", ",");
+const GC = { PP: "#1F6FB2", PSOE: "#E3001B", VOX: "#5AB52B", SUMAR: "#C2185B", SALF: "#6D4C41", NAC: "#F5A623", OTROS: "#9AA5B1" };
+const GL = { PP: "PP", PSOE: "PSOE", VOX: "VOX", SUMAR: "Sumar / FA", SALF: "SALF", NAC: "Nacionalistas", OTROS: "Otros" };
+const MAIN = ["PP", "PSOE", "VOX", "SUMAR"];
+function tint(hex, t) { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); t = Math.max(0, Math.min(1, t)); return "rgb(" + c.map(x => Math.round(255 + (x - 255) * (0.08 + 0.92 * t))).join(",") + ")"; }
+const DIV = ["#B2182B", "#E07B67", "#F4C5B5", "#E9ECEF", "#B5D9E6", "#5AA7C9", "#1F5F8B"];
+const divCol = d => d == null ? "#F1F3F5" : DIV[d < -5 ? 0 : d < -2 ? 1 : d < -0.5 ? 2 : d <= 0.5 ? 3 : d <= 2 ? 4 : d <= 5 ? 5 : 6];
+const dot = c => `<i class="dot" style="background:${c}"></i>`;
+const list = rows => `<ul class="keys">${rows.filter(Boolean).map(r => `<li>${r}</li>`).join("")}</ul>`;
+const sh = (a, k) => a && a.sh ? a.sh[k] : null;
+const dsh = (c, k) => c && c.sh23 ? c.sh[k] - c.sh23[k] : null;
+
+const META = R.meta, PROV = META.provinces;
+const CCAA = {}; Object.entries(META.ccaa).forEach(([p, [c, n]]) => { CCAA[c] = CCAA[c] || { code: c, name: n, provs: [] }; CCAA[c].provs.push(p); });
+const COMMS = Object.values(CCAA).sort((a, b) => a.code.localeCompare(b.code));
+const NAT = R.nat, ALL = NAT.all, CMP = NAT.cmp;
+
+// ── gráficos SVG ──
+function lineChart(series, opts) {
+  // series: [{label, color, values[10]}]; x = deciles
+  const W = 560, H = opts.h || 210, l = 34, r = 70, t = 12, b = 26, n = series[0].values.length;
+  const ys = series.flatMap(s => s.values.filter(v => v != null));
+  const y0 = opts.min != null ? opts.min : Math.floor(Math.min(...ys) / 5) * 5, y1 = opts.max != null ? opts.max : Math.ceil(Math.max(...ys) / 5) * 5;
+  const X = i => l + i * (W - l - r) / (n - 1), Y = v => t + (1 - (v - y0) / (y1 - y0)) * (H - t - b);
+  let o = "";
+  for (let v = y0; v <= y1 + 0.01; v += opts.step || 5) o += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6EAEF"/><text x="${l - 5}" y="${Y(v) + 3}" text-anchor="end" font-size="8" fill="#7A8796">${v}${opts.unit || ""}</text>`;
+  (opts.xlabels || []).forEach((x, i) => { o += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" font-size="8" fill="#7A8796">${x}</text>`; });
+  if (opts.xtitle) o += `<text x="${(l + W - r) / 2}" y="${H}" text-anchor="middle" font-size="8" fill="#7A8796">${opts.xtitle}</text>`;
+  series.forEach(s => {
+    const pts = s.values.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean);
+    o += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.dash ? 1.4 : 2.4}" ${s.dash ? 'stroke-dasharray="4 3"' : ""} stroke-linejoin="round"/>`;
+    if (!s.dash) pts.forEach(p => { o += `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${s.color}"/>`; });
+    const last = pts[pts.length - 1];
+    if (!s.nolabel) o += `<text x="${last[0] + 6}" y="${last[1] + 3}" font-size="8.5" font-weight="700" fill="${s.color}">${esc(s.label)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial">${o}</svg>`;
+}
+
+function groupedBars(cats, series, opts) {
+  // barras verticales agrupadas (por ejemplo variación por decil); valores positivos y negativos
+  const W = 560, H = opts.h || 190, l = 34, r = 8, t = 10, b = 26;
+  const vals = series.flatMap(s => s.values.filter(v => v != null));
+  const y1 = Math.max(1, Math.ceil(Math.max(...vals))), y0 = Math.min(-1, Math.floor(Math.min(...vals)));
+  const Y = v => t + (1 - (v - y0) / (y1 - y0)) * (H - t - b);
+  const gw = (W - l - r) / cats.length, bw = Math.min(10, (gw - 6) / series.length);
+  let o = "";
+  for (let v = y0; v <= y1; v += opts.step || 1) o += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? "#8A97A6" : "#EEF1F4"}"/><text x="${l - 5}" y="${Y(v) + 3}" text-anchor="end" font-size="8" fill="#7A8796">${v > 0 ? "+" : ""}${v}</text>`;
+  cats.forEach((c, i) => {
+    const x0 = l + i * gw + (gw - bw * series.length) / 2;
+    series.forEach((s, j) => { const v = s.values[i]; if (v == null) return; const y = Y(Math.max(0, v)), h = Math.abs(Y(v) - Y(0));
+      o += `<rect x="${x0 + j * bw}" y="${y}" width="${bw - 1}" height="${Math.max(0.5, h)}" fill="${s.color}" rx="1"/>`; });
+    o += `<text x="${l + i * gw + gw / 2}" y="${H - 12}" text-anchor="middle" font-size="8" fill="#7A8796">${esc(c)}</text>`;
+  });
+  if (opts.xtitle) o += `<text x="${(l + W - r) / 2}" y="${H}" text-anchor="middle" font-size="8" fill="#7A8796">${opts.xtitle}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial">${o}</svg>`;
+}
+const legend = items => `<div class="legend">${items.map(([c, t, dash]) => `<span class="sw"><i style="background:${dash ? "transparent;border-top:2px dashed " + c + ";height:0;margin-bottom:2px" : c}"></i>${esc(t)}</span>`).join("")}</div>`;
+
+function hbars(rows, opts) {
+  // rows: [{label, value, color}] barras horizontales (admite negativos)
+  const W = 270, rh = opts.rh || 13, H = rows.length * rh + 8, lab = opts.lab || 92;
+  const vals = rows.map(r => r.value).filter(v => v != null);
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = (hi - lo) || 1;
+  const X = v => lab + (v - lo) / span * (W - lab - 34);
+  let o = "";
+  rows.forEach((r, i) => {
+    const y = 4 + i * rh;
+    o += `<text x="${lab - 4}" y="${y + rh - 4}" text-anchor="end" font-size="7.6" fill="#3D4B5C">${esc(r.label)}</text>`;
+    if (r.value != null) {
+      const x = Math.min(X(0), X(r.value)), w = Math.abs(X(r.value) - X(0));
+      o += `<rect x="${x}" y="${y + 2}" width="${Math.max(0.8, w)}" height="${rh - 5}" fill="${r.color || C.teal}" rx="1"/>`;
+      o += `<text x="${r.value >= 0 ? X(r.value) + 3 : X(0) + 3}" y="${y + rh - 4}" font-size="7.2" fill="#3D4B5C">${opts.fmt(r.value)}</text>`;
+    }
+  });
+  if (lo < 0) o += `<line x1="${X(0)}" x2="${X(0)}" y1="2" y2="${H - 2}" stroke="#8A97A6"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial">${o}</svg>`;
+}
+
+// mapas de secciones
+const geoCache = {};
+const geo = prov => geoCache[prov] || (geoCache[prov] = JSON.parse(fs.readFileSync(path.join(SECGEO, prov + ".geojson"), "utf8")));
+function sectionMap(muni, fill, opts) {
+  opts = opts || {};
+  let feats = geo(muni.slice(0, 2)).features.filter(f => f.properties.c.slice(0, 5) === muni);
+  // encuadre: sin el 6 % de secciones más extensas (rurales)
+  const bb = f => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(p => p.forEach(r => r.forEach(c => { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }))); return [x0, x1, y0, y1]; };
+  const boxes = feats.map(f => ({ f, b: bb(f) })).map(o => ({ ...o, a: (o.b[1] - o.b[0]) * (o.b[3] - o.b[2]) })).sort((a, b) => a.a - b.a);
+  // encuadre en las secciones más compactas que reúnen el 85 % del censo (el casco urbano)
+  const cen = c => (opts.census && opts.census[c]) || 1;
+  const totC = boxes.reduce((a, o) => a + cen(o.f.properties.c), 0);
+  let acc = 0; const keep = [];
+  for (const o of boxes) { keep.push(o); acc += cen(o.f.properties.c); if (acc >= totC * 0.85 && keep.length >= 3) break; }
+  const X0 = Math.min(...keep.map(o => o.b[0])), X1 = Math.max(...keep.map(o => o.b[1])), Y0 = Math.min(...keep.map(o => o.b[2])), Y1 = Math.max(...keep.map(o => o.b[3]));
+  const cos = Math.cos((Y0 + Y1) / 2 * Math.PI / 180), k = 1000;
+  const W = (X1 - X0) * cos * k, H = (Y1 - Y0) * k;
+  const P = c => ((c[0] - X0) * cos * k).toFixed(1) + "," + ((Y1 - c[1]) * k).toFixed(1);
+  let o = "";
+  feats.forEach(f => { const d = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).map(p => p.map(r => "M" + r.map(P).join("L") + "Z").join("")).join("");
+    o += `<path d="${d}" fill="${fill(f.properties.c)}" stroke="#fff" stroke-width="${Math.max(W, H) / 900}" fill-rule="evenodd"/>`; });
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="max-height:${opts.maxh || 80}mm;overflow:hidden"><clipPath id="cp${muni}${opts.id || ""}"><rect x="0" y="0" width="${W.toFixed(0)}" height="${H.toFixed(0)}"/></clipPath><g clip-path="url(#cp${muni}${opts.id || ""})">${o}</g></svg>`;
+}
+
+// ── páginas ──
+const PAGES = [];
+const HEADER = "Generales 29N 2026 · El voto por secciones censales";
+function page(o) {
+  PAGES.push({ anchor: o.anchor, label: o.label, html: `<section class="page"${o.anchor ? ` id="${o.anchor}"` : ""}><header><span>${HEADER}</span><span class="hr">${esc(o.region || "")}</span></header>
+  ${o.chapter ? `<div class="chap"><small>${esc(o.chapterSmall || "Capítulo")}</small><h1>${esc(o.chapter)}</h1></div>` : ""}
+  <div class="kicker">${esc(o.kicker)}</div><h2>${o.title}</h2>${o.lead ? `<p class="lead">${o.lead}</p>` : ""}${o.body}
+  <footer><span>Secciones censales · 2026 provisional frente a julio de 2023 · Ministerio del Interior e INE</span><span><a href="#indice">Índice</a> · @@PN@@</span></footer></section>` });
+}
+
+// Tabla de grupos por categoría (fila = categoría)
+function catTable(rows, opts) {
+  const parts = opts.parties || MAIN;
+  return `<table class="dense"><thead><tr><th class="l">${esc(opts.first)}</th>${opts.extra ? opts.extra.map(e => `<th>${e[0]}</th>`).join("") : ""}${parts.map(k => `<th>${dot(GC[k])}${esc(GL[k])}</th><th>Δ</th>`).join("")}<th class="sep">Partic.</th><th>Δ</th></tr></thead>
+  <tbody>${rows.map(r => `<tr${r.hl ? ' class="hl"' : ""}><td class="l">${r.label}</td>${opts.extra ? opts.extra.map(e => `<td>${e[1](r)}</td>`).join("") : ""}${parts.map(k => {
+    const d = dsh(r.cmp, k); return `<td class="b">${pct(sh(r.all, k))}</td><td class="${cls(d)}">${pp(d)}</td>`; }).join("")}
+    <td class="sep">${pct(r.all.part)}</td><td class="${cls(r.cmp && r.cmp.part23 ? r.cmp.part - r.cmp.part23 : null)}">${r.cmp && r.cmp.part23 ? pp(r.cmp.part - r.cmp.part23) : "—"}</td></tr>`).join("")}</tbody></table>`;
+}
+
+const decLabels = R.renta_dec.map(d => "D" + d.d);
+const D1 = R.renta_dec[0], D10 = R.renta_dec[9];
+
+// ═════════ Lo esencial ═════════
+function essentials() {
+  const pp1 = sh(D1.all, "PP"), pp10 = sh(D10.all, "PP"), ppmid = R.renta_dec.slice(2, 8).map(d => sh(d.all, "PP"));
+  const vox1 = dsh(D1.cmp, "VOX"), vox10 = dsh(D10.cmp, "VOX");
+  const gap26 = D10.all.part - D1.all.part, gap23 = D10.cmp.part23 - D1.cmp.part23;
+  const types = R.types, typ = k => types.find(t => t.k === k);
+  const P = R.pp, M = P.model;
+  const flipsTo = Object.entries(NAT.flips).filter(([k]) => k.endsWith(">PP")).reduce((a, [, v]) => a + v, 0);
+  const flipsFrom = Object.entries(NAT.flips).filter(([k]) => k.startsWith("PP>")).reduce((a, [, v]) => a + v, 0);
+  const urb = R.urban;
+  page({ anchor: "esencial", label: "Lo esencial", region: "Lo esencial", kicker: "Lo esencial", title: "Diez conclusiones de las 36.761 secciones",
+    lead: `Este informe complementa a «España, comunidad a comunidad»: no repite quién ganó en cada territorio, sino en qué tipo de barrio vota cada partido y qué ha cambiado desde julio de 2023 en las ${fmt(NAT.n_cmp)} secciones comparables (${pct(CMP.census / ALL.census * 100)} del censo).`,
+    body: list([
+      `<b>La renta ordena el voto, pero el PP dibuja una «U».</b> Es fuerte en el decil más rico (${pct(pp10)}), se mantiene en torno al ${pct(Math.min(...ppmid), 0)}-${pct(Math.max(...ppmid), 0)} en las rentas medias y cae en el más pobre (${pct(pp1)}). El PSOE, al revés: ${pct(sh(D1.all, "PSOE"))} en el decil más pobre y ${pct(sh(D10.all, "PSOE"))} en el más rico.`,
+      `<b>VOX crece donde menos renta hay.</b> Sube ${ppa(vox1)} en el decil más pobre y solo ${ppa(vox10)} en el más rico; ya es la tercera fuerza en todos los deciles y supera el 20 % en los dos más pobres.`,
+      `<b>El PP gana en los barrios de rentas altas y pierde en los populares.</b> Sube ${ppa(dsh(D10.cmp, "PP"))} en el decil más rico y baja ${ppa(dsh(D1.cmp, "PP"))} en el más pobre: su avance de 2026 es un avance de clase media-alta.`,
+      `<b>El PSOE retrocede en todas partes, pero más en la periferia popular</b> (${ppu(dsh(typ("popular").cmp, "PSOE"))}), donde se lo lleva sobre todo VOX (${ppu(dsh(typ("popular").cmp, "VOX"))}).`,
+      `<b>Se estrecha la brecha de participación entre barrios ricos y pobres:</b> de ${dec(gap23, 1)} puntos en 2023 a ${dec(gap26, 1)} en 2026. La participación sube ${ppa(D1.cmp.part - D1.cmp.part23)} en el decil más pobre y ${ppa(D10.cmp.part - D10.cmp.part23)} en el más rico.`,
+      `<b>La nueva participación castiga al PSOE:</b> en las secciones donde más sube la participación el PSOE pierde ${ppa(dsh(R.dpart_q[4].cmp, "PSOE"))}, VOX gana ${ppa(dsh(R.dpart_q[4].cmp, "VOX"))} y el PP, ${ppu(dsh(R.dpart_q[4].cmp, "PP"))}. Donde menos sube, el PSOE solo cae ${ppa(dsh(R.dpart_q[0].cmp, "PSOE"))}.`,
+      `<b>El perfil del barrio explica casi el 80 % del voto al PP</b> (R² = ${dec(M.r2, 2)}, frente a ${dec(M.r2_prov_only, 2)} si solo se conoce la provincia). La renta es el factor más fuerte, seguida del tamaño del hogar y del peso de los mayores de 65.`,
+      `<b>El PP es primera fuerza en ${fmt(NAT.first26cmp.PP)} de las secciones comparables, frente a ${fmt(NAT.first23.PP)} en 2023</b> (${fmt(NAT.first26.PP)} contando todas las de 2026): gana ${fmt(flipsTo)} y pierde ${fmt(flipsFrom)}, casi todas del o al PSOE. Hay ${fmt(P.swing.n)} secciones donde queda segundo a menos de 5 puntos y ${fmt(P.fragile.n)} donde gana por menos de 5.`,
+      `<b>El voto rural se aleja del PP y el urbano le favorece:</b> pierde ${ppa(dsh(urb[0].cmp, "PP"))} en los municipios de menos de 2.000 habitantes y gana ${ppa(dsh(urb[4].cmp, "PP"))} en las ciudades de más de 250.000.`,
+      `<b>La competencia del PP es con VOX:</b> la variación de uno y otro está claramente enfrentada (r = ${rr(P.vox_competition.r)}); en ${fmt(P.vox_competition.pp_down_vox_up)} secciones el PP baja más de un punto mientras VOX sube más de uno.`,
+    ]) });
+}
+
+// ═════════ 1 · Renta ═════════
+function chRenta() {
+  const D = R.renta_dec;
+  page({ anchor: "renta", label: "1 · El voto según la renta", region: "1 · Renta", chapter: "El voto según la renta del barrio", chapterSmall: "Capítulo 1",
+    kicker: "Deciles de renta neta media por persona (INE 2024)", title: "Diez Españas según la renta",
+    lead: `Las secciones se ordenan por su renta por persona y se agrupan en diez deciles con el mismo número de electores (${fmt(ALL.census / 10)} cada uno). D1 es el 10 % de electores que vive en los barrios más pobres y D10, el 10 % de los más ricos.`,
+    body: `${lineChart(MAIN.map(k => ({ label: GL[k], color: GC[k], values: D.map(d => sh(d.all, k)) })), { xlabels: decLabels, unit: "%", min: 0, max: 50, step: 10, xtitle: "Deciles de renta por persona · de más pobre (D1) a más rica (D10)", h: 200 })}
+    <table class="dense"><thead><tr><th class="l">Decil</th><th>Renta (€/pers.)</th><th>Edad media</th><th>% españoles</th>${MAIN.map(k => `<th>${dot(GC[k])}${GL[k]}</th>`).join("")}<th>${dot(GC.NAC)}Nac.</th><th class="sep">Partic.</th><th>Primera fuerza (secc.)</th></tr></thead><tbody>
+    ${D.map(d => { const w = Object.entries(d.all.votes).sort((a, b) => b[1] - a[1])[0][0];
+      return `<tr><td class="l b">D${d.d}</td><td>${fmt(d.lo)}–${fmt(d.hi)}</td><td>${dec(d.edad, 1)}</td><td>${pct(d.esp)}</td>${MAIN.map(k => `<td class="${k === w ? "b" : ""}">${pct(sh(d.all, k))}</td>`).join("")}<td>${pct(sh(d.all, "NAC"))}</td><td class="sep">${pct(d.all.part)}</td><td>${dot(GC[w])}${GL[w]}</td></tr>`; }).join("")}</tbody></table>
+    ${list([
+      `La relación de la renta con el voto es lineal para el PSOE (correlación ${rr(R.corr_nat.PSOE)} entre secciones) y para VOX (${rr(R.corr_nat.VOX)}), pero no para el PP (${rr(R.corr_nat.PP)}): el PP es débil en los barrios pobres, estable en las rentas medias y se dispara en el decil más rico (${pct(sh(D10.all, "PP"))}, ${dec(sh(D10.all, "PP") - sh(R.renta_dec[8].all, "PP"), 1)} puntos más que en D9).`,
+      `El voto nacionalista y regionalista se concentra en las rentas medias-altas (D6-D9), por el peso de Cataluña y el País Vasco, donde la renta es superior a la media y el PP es débil: por eso la curva del PP se hunde en D7-D8.`])}` });
+
+  page({ anchor: "renta-cambio", region: "1 · Renta", kicker: "Cambio frente a julio de 2023 (secciones comparables)", title: "Quién gana y quién pierde en cada decil",
+    lead: "Variación en puntos del porcentaje de voto válido entre julio de 2023 y 2026, en las mismas secciones. Sumar 2023 se compara con Frente Amplio y sus confluencias.",
+    body: `${groupedBars(decLabels, MAIN.map(k => ({ color: GC[k], values: D.map(d => dsh(d.cmp, k)) })), { h: 190, step: 1, xtitle: "Deciles de renta por persona" })}
+    ${legend(MAIN.map(k => [GC[k], GL[k]]))}
+    <div class="two" style="margin-top:4mm"><div><h3>Variación por decil (puntos)</h3><table class="dense"><thead><tr><th class="l">Decil</th>${MAIN.map(k => `<th>${GL[k]}</th>`).join("")}<th>Partic.</th></tr></thead><tbody>
+      ${D.map(d => `<tr><td class="l b">D${d.d}</td>${MAIN.map(k => `<td class="${cls(dsh(d.cmp, k))}">${pp(dsh(d.cmp, k))}</td>`).join("")}<td class="${cls(d.cmp.part - d.cmp.part23)}">${pp(d.cmp.part - d.cmp.part23)}</td></tr>`).join("")}</tbody></table></div>
+    <div><h3>Secciones que cambian de primera fuerza</h3><table class="dense"><thead><tr><th class="l">Decil</th><th>PSOE → PP</th><th>PP → PSOE</th><th>→ VOX</th><th>→ Nac.</th></tr></thead><tbody>
+      ${D.map(d => { const f = d.flips, g = k => f[k] || 0; const toV = Object.entries(f).filter(([k]) => k.endsWith(">VOX")).reduce((a, [, v]) => a + v, 0), toN = Object.entries(f).filter(([k]) => k.endsWith(">NAC")).reduce((a, [, v]) => a + v, 0);
+        return `<tr><td class="l b">D${d.d}</td><td class="pos">${g("PSOE>PP")}</td><td class="neg">${g("PP>PSOE")}</td><td>${toV}</td><td>${toN}</td></tr>`; }).join("")}</tbody></table>
+      <p class="note">El paso del PSOE a los nacionalistas se concentra en Cataluña (PSC → Junts o ERC) y en el País Vasco.</p></div></div>
+    ${list([
+      `El PP mejora en los cinco deciles más ricos y empeora en los cinco más pobres: ${ppu(dsh(D10.cmp, "PP"))} en D10 frente a ${ppu(dsh(D1.cmp, "PP"))} en D1.`,
+      `VOX crece en todos los deciles, pero su subida en D1 (${ppu(dsh(D1.cmp, "VOX"))}) cuadruplica la de D10 (${ppu(dsh(D10.cmp, "VOX"))}).`,
+      R.renta_dec22 ? `La foto de 2023 con la renta de 2022 ya mostraba la misma «U» del PP: ${pct(R.renta_dec22[0].pp23)} en D1 y ${pct(R.renta_dec22[9].pp23)} en D10.` : null])}` });
+
+  // comunidades: gradiente de renta
+  const rows = COMMS.map(c => ({ c, ...R.ccaa[c.code] })).filter(x => x.k);
+  page({ anchor: "renta-ccaa", region: "1 · Renta", kicker: "Comparación entre comunidades", title: "La renta pesa distinto en cada comunidad",
+    lead: "Dentro de cada comunidad, voto al PP en el 20 % de electores de los barrios más pobres (Q1) y en el 20 % de los más ricos (Q5), y correlación entre renta y voto al PP en sus secciones.",
+    body: `<div class="two"><div><table class="dense"><thead><tr><th class="l">Comunidad</th><th>Renta media</th><th>PP Q1</th><th>PP Q5</th><th>Brecha</th><th>r renta-PP</th></tr></thead><tbody>
+      ${rows.sort((a, b) => (b.pp_gap || 0) - (a.pp_gap || 0)).map(x => `<tr><td class="l">${esc(x.c.name)}</td><td>${eur(x.renta)}</td><td>${pct(x.pp_q1)}</td><td>${pct(x.pp_q5)}</td><td class="b ${cls(x.pp_gap)}">${pp(x.pp_gap)}</td><td>${rr(x.r_pp)}</td></tr>`).join("")}</tbody></table></div>
+      <div><h3>Brecha PP entre barrios ricos y pobres (pts)</h3>${hbars(rows.sort((a, b) => (b.pp_gap || 0) - (a.pp_gap || 0)).map(x => ({ label: x.c.name.replace("Comunidad ", "C. ").replace("Principado de ", "").replace("Región de ", "").replace("Ciudad Autónoma de ", "").replace("Comunidad Foral de ", ""), value: x.pp_gap, color: (x.pp_gap || 0) >= 0 ? "#1F6FB2" : C.coral })), { fmt: v => pp(v), lab: 96 })}</div></div>
+    ${list([
+      (() => { const s = rows.slice().sort((a, b) => (b.pp_gap || 0) - (a.pp_gap || 0)); return `La brecha es máxima en ${esc(s[0].c.name)} (${ppu(s[0].pp_gap)}) y ${esc(s[1].c.name)} (${ppu(s[1].pp_gap)}): allí el voto al PP es, sobre todo, un voto de los barrios acomodados.`; })(),
+      (() => { const s = rows.filter(x => x.pp_gap != null).sort((a, b) => a.pp_gap - b.pp_gap); return `En ${esc(s[0].c.name)} y ${esc(s[1].c.name)} la brecha es pequeña o negativa: el PP tiene un voto transversal, tan fuerte en barrios modestos como en los ricos.`; })()])}` });
+}
+
+// ═════════ 2 · Edad y hogar ═════════
+function chEdad() {
+  const qr = (key, lab, unit) => R["q_" + key].rows.map(q => ({ label: `Q${q.q} · ${dec(q.lo, 1)}–${dec(q.hi, 1)}${unit}`, all: q.all, cmp: q.cmp }));
+  page({ anchor: "edad", label: "2 · Edad y hogar", region: "2 · Edad y hogar", chapter: "El voto según la edad y el hogar", chapterSmall: "Capítulo 2",
+    kicker: "Quintiles de edad media y de mayores de 65 años (INE 2024)", title: "Los barrios envejecidos son del PP",
+    body: `<h3>Por edad media de la sección</h3>${catTable(qr("edad_media", "", " años"), { first: "Quintil de edad media" })}
+    <h3>Por porcentaje de mayores de 65 años</h3>${catTable(qr("pct_65mas", "", " %"), { first: "Quintil de % ≥ 65" })}
+    <h3>Por porcentaje de hogares unipersonales</h3>${catTable(qr("pct_unipersonales", "", " %"), { first: "Quintil de hogares unipersonales" })}
+    ${list([
+      `El PP alcanza el ${pct(sh(R.q_pct_65mas.rows[4].all, "PP"))} en el quintil más envejecido y baja al ${pct(sh(R.q_pct_65mas.rows[1].all, "PP"))} en el segundo más joven. VOX hace lo contrario: ${pct(sh(R.q_pct_65mas.rows[0].all, "VOX"))} en los barrios con menos mayores y ${pct(sh(R.q_pct_65mas.rows[4].all, "VOX"))} en los más envejecidos.`,
+      `El quintil más joven es una excepción para el PP (${pct(sh(R.q_edad_media.rows[0].all, "PP"))}): son barrios nuevos de familias jóvenes, con renta media-alta, donde compite con VOX (${pct(sh(R.q_edad_media.rows[0].all, "VOX"))}).`,
+      `En 2026 el PP retrocede algo en todos los quintiles de edad; VOX sube más en los barrios jóvenes (${ppu(dsh(R.q_edad_media.rows[0].cmp, "VOX"))}) que en los envejecidos (${ppu(dsh(R.q_edad_media.rows[4].cmp, "VOX"))}).`])}` });
+
+  const M = R.matrix, cell = (i, j) => M.cells[`${i}${j}`];
+  const rl = ["Renta baja", "Renta media", "Renta alta"], el = ["Jóvenes", "Edad media", "Envejecidos"];
+  const box = c => { const w = c.w, d = dsh(c.cmp, "PP");
+    return `<td style="background:${tint(GC[w], 0.55 + Math.min(1, Math.max(0, (sh(c, w) - 28) / 14)) * 0.45)};color:#fff;text-align:center;padding:8px 4px;white-space:normal">
+      <b style="font-size:10pt">${GL[w]}</b><br><span style="font-size:7.6pt">PP ${pct(sh(c, "PP"))} (${pp(d)}) · PSOE ${pct(sh(c, "PSOE"))} · VOX ${pct(sh(c, "VOX"))}</span><br><span style="font-size:7pt;opacity:.85">${pct(c.pc)} del censo · partic. ${pct(c.part)}</span></td>`; };
+  page({ anchor: "edad-matriz", region: "2 · Edad y hogar", kicker: "Renta × edad", title: "Nueve tipos de barrio según renta y edad",
+    lead: `Las secciones se reparten en tercios de renta (cortes en ${eur(M.t_renta[0])} y ${eur(M.t_renta[1])} por persona) y de edad media (${dec(M.t_edad[0], 1)} y ${dec(M.t_edad[1], 1)} años). Cada casilla muestra la primera fuerza y el voto de los tres principales partidos; entre paréntesis, la variación del PP frente a 2023.`,
+    body: `<table class="matrix"><thead><tr><th></th>${el.map(e => `<th style="text-align:center">${e}</th>`).join("")}</tr></thead><tbody>
+      ${[2, 1, 0].map(i => `<tr><th class="l" style="text-align:left">${rl[i]}</th>${[0, 1, 2].map(j => box(cell(i, j))).join("")}</tr>`).join("")}</tbody></table>
+    ${list([
+      `El PSOE solo gana en el tercio de renta baja, sea cual sea la edad del barrio; en los otros seis tipos gana el PP.`,
+      `El mejor terreno del PP son los barrios ricos y envejecidos (${pct(sh(cell(2, 2), "PP"))}) y los ricos y jóvenes (${pct(sh(cell(2, 0), "PP"))}); el peor, los pobres y jóvenes (${pct(sh(cell(0, 0), "PP"))}), donde VOX llega al ${pct(sh(cell(0, 0), "VOX"))}.`,
+      `El PP crece en los tres tipos de renta alta (${pp(dsh(cell(2, 0).cmp, "PP"))}, ${pp(dsh(cell(2, 1).cmp, "PP"))} y ${pp(dsh(cell(2, 2).cmp, "PP"))} puntos) y retrocede en los tres de renta baja (${pp(dsh(cell(0, 0).cmp, "PP"))}, ${pp(dsh(cell(0, 1).cmp, "PP"))} y ${pp(dsh(cell(0, 2).cmp, "PP"))}).`])}` });
+}
+
+// ═════════ 3 · Origen ═════════
+function chOrigen() {
+  const O = R.origin, cell = (i, j) => O.cells[`${i}${j}`];
+  const ql = ["Q1 · más pobre", "Q2", "Q3", "Q4", "Q5 · más rico"], tl = ["Más población extranjera", "Intermedio", "Menos población extranjera"];
+  page({ anchor: "origen", label: "3 · Origen de la población", region: "3 · Origen", chapter: "El voto según el origen de la población", chapterSmall: "Capítulo 3",
+    kicker: "% de población de nacionalidad española (INE 2024)", title: "VOX no crece más donde hay más inmigración",
+    body: `<h3>Por quintil de población española</h3>${catTable(R.q_pct_espanola.rows.map(q => ({ label: `Q${q.q} · ${dec(q.lo, 1)}–${dec(q.hi, 1)} %`, all: q.all, cmp: q.cmp })), { first: "% población española" })}
+    <h3>Voto a VOX por renta y peso de la población extranjera (2026 y variación)</h3>
+    <table class="dense"><thead><tr><th class="l">Quintil de renta</th>${tl.map(t => `<th>${t}</th><th>Δ</th>`).join("")}</tr></thead><tbody>
+      ${[0, 1, 2, 3, 4].map(i => `<tr><td class="l">${ql[i]}</td>${[0, 1, 2].map(j => { const c = cell(i, j); return c ? `<td class="b" style="background:${tint(GC.VOX, (sh(c, "VOX") - 10) / 14)}">${pct(sh(c, "VOX"))}</td><td class="${cls(dsh(c.cmp, "VOX"))}">${pp(dsh(c.cmp, "VOX"))}</td>` : "<td>—</td><td></td>"; }).join("")}</tr>`).join("")}</tbody></table>
+    ${list([
+      `A igual renta, VOX apenas varía con el peso de la población extranjera: en el quintil más pobre obtiene ${pct(sh(cell(0, 0), "VOX"))} donde hay más extranjeros y ${pct(sh(cell(0, 2), "VOX"))} donde hay menos. Su voto lo explica la renta, no la convivencia con la inmigración (correlación con el % de españoles: ${rr(R.corr_origin.VOX)}).`,
+      `Donde más extranjeros hay, la participación cae al ${pct(R.q_pct_espanola.rows[0].all.part)}, ${dec(R.q_pct_espanola.rows[3].all.part - R.q_pct_espanola.rows[0].all.part, 1)} puntos menos que en los barrios con menos extranjeros: buena parte de esos vecinos no vota y los que votan, lo hacen más a la izquierda (Sumar/FA ${pct(sh(R.q_pct_espanola.rows[0].all, "SUMAR"))}).`,
+      `El PP sí crece con el porcentaje de población española: del ${pct(sh(R.q_pct_espanola.rows[0].all, "PP"))} al ${pct(sh(R.q_pct_espanola.rows[4].all, "PP"))}.`])}` });
+}
+
+// ═════════ 4 · Participación ═════════
+function chPart() {
+  const D = R.renta_dec;
+  const rows = COMMS.map(c => ({ c, ...R.ccaa[c.code] })).filter(x => x.k);
+  page({ anchor: "participacion", label: "4 · Participación", region: "4 · Participación", chapter: "La participación: quién se movilizó", chapterSmall: "Capítulo 4",
+    kicker: "Participación por decil de renta y avances de la jornada", title: "Se movilizan más los barrios populares",
+    body: `<div class="two"><div><h3>Participación por decil de renta</h3>${lineChart([
+        { label: "2026", color: C.navy, values: D.map(d => d.cmp.part) }, { label: "2023", color: C.grey, values: D.map(d => d.cmp.part23), dash: true }], { xlabels: decLabels, unit: "%", min: 55, max: 90, step: 5, h: 180 })}</div>
+      <div><h3>Avances: participación a las 14:00 y a las 18:00</h3>${lineChart([
+        { label: "18:00", color: C.teal, values: D.map(d => d.all.av ? d.all.av[1] : null) }, { label: "14:00", color: C.coral, values: D.map(d => d.all.av ? d.all.av[0] : null) },
+        { label: "", color: C.teal, values: D.map(d => d.cmp.av23 ? d.cmp.av23[1] : null), dash: true, nolabel: true }, { label: "", color: C.coral, values: D.map(d => d.cmp.av23 ? d.cmp.av23[0] : null), dash: true, nolabel: true }],
+        { xlabels: decLabels, unit: "%", min: 20, max: 80, step: 10, h: 180 })}${legend([[C.coral, "14:00"], [C.teal, "18:00"], [C.grey, "2023 (discontinua)", true]])}</div></div>
+    <h3>Variación de la participación y del voto</h3>
+    <table class="dense"><thead><tr><th class="l">Quintil de subida de la participación</th><th>Subida</th>${MAIN.map(k => `<th>Δ ${GL[k]}</th>`).join("")}</tr></thead><tbody>
+      ${R.dpart_q.map(q => `<tr><td class="l">Q${q.q}${q.q === 1 ? " · la que menos sube" : q.q === 5 ? " · la que más sube" : ""}</td><td>${pp(q.lo)} a ${pp(q.hi)}</td>${MAIN.map(k => `<td class="${cls(dsh(q.cmp, k))}">${pp(dsh(q.cmp, k))}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    ${list([
+      `La participación sube ${ppa(D1.cmp.part - D1.cmp.part23)} en los barrios más pobres y ${ppa(D10.cmp.part - D10.cmp.part23)} en los más ricos. La brecha se reduce de ${dec(D10.cmp.part23 - D1.cmp.part23, 1)} a ${dec(D10.cmp.part - D1.cmp.part, 1)} puntos.`,
+      `A las 14:00 ya votaba el ${pct(D10.all.av ? D10.all.av[0] : null)} en los barrios más ricos y el ${pct(D1.all.av ? D1.all.av[0] : null)} en los más pobres: el voto de los barrios populares llega por la tarde.`,
+      `Donde más sube la participación cae más el PSOE (${ppu(dsh(R.dpart_q[4].cmp, "PSOE"))}) y Sumar/FA, VOX crece ${ppa(dsh(R.dpart_q[4].cmp, "VOX"))} y el PP mejora algo (${ppu(dsh(R.dpart_q[4].cmp, "PP"))}). La nueva movilización no favoreció a la izquierda.`])}` });
+  page({ anchor: "participacion-ccaa", region: "4 · Participación", kicker: "Comparación entre comunidades", title: "La brecha de participación, comunidad a comunidad",
+    lead: "Diferencia de participación entre el 20 % de electores de los barrios más ricos y el 20 % de los más pobres de cada comunidad, y variación frente a 2023.",
+    body: `<div class="two"><div><table class="dense"><thead><tr><th class="l">Comunidad</th><th>Partic.</th><th>Δ</th><th>Brecha rico-pobre</th></tr></thead><tbody>
+      ${rows.sort((a, b) => (b.part_gap || 0) - (a.part_gap || 0)).map(x => `<tr><td class="l">${esc(x.c.name)}</td><td>${pct(x.part)}</td><td class="${cls(x.dpart)}">${pp(x.dpart)}</td><td class="b">${pp(x.part_gap)}</td></tr>`).join("")}</tbody></table></div>
+      <div><h3>Subida de la participación (pts)</h3>${hbars(rows.sort((a, b) => (b.dpart || 0) - (a.dpart || 0)).map(x => ({ label: x.c.name.replace("Comunidad ", "C. ").replace("Principado de ", "").replace("Región de ", "").replace("Ciudad Autónoma de ", "").replace("Comunidad Foral de ", ""), value: x.dpart, color: C.navy })), { fmt: v => pp(v), lab: 96 })}</div></div>` });
+}
+
+// ═════════ 5 · Cambio de los barrios ═════════
+function chCambio() {
+  const CH = R.change;
+  if (!CH || !CH.drenta) {
+    page({ anchor: "cambio", label: "5 · Qué ha cambiado en los barrios", region: "5 · Cambio", chapter: "Qué ha cambiado en los barrios", chapterSmall: "Capítulo 5", kicker: "INE 2024 frente a 2022", title: "Sin datos del INE de 2022", body: "<p>No se han podido cargar los indicadores del INE de 2022.</p>" });
+    return;
+  }
+  const t = (key, lab, unit) => catTable(CH[key].map(q => ({ label: `Q${q.q} · ${pp(q.lo, 1)} a ${pp(q.hi, 1)}${unit}`, cmp: q.cmp, all: q.cmp })), { first: lab });
+  const r = CH.r_drenta, r65 = CH.r_d65, re = CH.r_desp;
+  page({ anchor: "cambio", label: "5 · Qué ha cambiado en los barrios", region: "5 · Cambio", chapter: "Qué ha cambiado en los barrios", chapterSmall: "Capítulo 5",
+    kicker: "Indicadores del INE de 2024 frente a 2022, en las mismas secciones", title: "¿Vota distinto el barrio que cambia?",
+    lead: `Entre 2022 y 2024 la renta neta por persona creció de media un ${pct(CH.renta_growth)} en las ${fmt(CH.n)} secciones con dato en los dos años. Se comparan las secciones según cuánto han cambiado su renta, su envejecimiento, su población extranjera y su población total.`,
+    body: `<h3>Según el crecimiento de la renta (%)</h3>${t("drenta", "Crecimiento de la renta", " %")}
+    <h3>Según la variación del peso de los mayores de 65 años (puntos)</h3>${t("d65", "Variación % ≥ 65", "")}
+    <h3>Según la variación del peso de la población española (puntos; negativo = llegan extranjeros)</h3>${t("desp", "Variación % españoles", "")}
+    ${list([
+      `<b>El cambio del barrio explica poco el cambio del voto:</b> todas las correlaciones están por debajo de 0,1 en valor absoluto (renta: ${rr(r.PP)} con el PP y ${rr(r.VOX)} con VOX). El voto de 2026 depende mucho más de cómo es el barrio que de cuánto ha cambiado en dos años.`,
+      `<b>Donde más crece la renta, más sube VOX y más baja el PP:</b> en el quintil de mayor crecimiento VOX gana ${ppa(dsh(CH.drenta[4].cmp, "VOX"))} y el PP ${ppu(dsh(CH.drenta[4].cmp, "PP"))}; donde menos crece, VOX ${ppu(dsh(CH.drenta[0].cmp, "VOX"))} y el PP ${ppu(dsh(CH.drenta[0].cmp, "PP"))}.`,
+      `<b>El envejecimiento favorece al PP:</b> donde más aumenta el peso de los mayores de 65 el PP varía ${ppu(dsh(CH.d65[4].cmp, "PP"))}, frente a ${ppu(dsh(CH.d65[0].cmp, "PP"))} donde disminuye.`,
+      `<b>La llegada de población extranjera no se traduce en más VOX:</b> VOX sube ${ppa(dsh(CH.desp[0].cmp, "VOX"))} donde más cae el peso de los españoles y ${ppa(dsh(CH.desp[4].cmp, "VOX"))} donde menos cambia. Coincide con el capítulo 3.`,
+      `<b>Los barrios que más crecen en población no son terreno del PP:</b> en el 20 % que más crece el PP varía ${ppu(dsh(CH.dpob[4].cmp, "PP"))} y VOX ${ppu(dsh(CH.dpob[4].cmp, "VOX"))}.`])}` });
+}
+
+// ═════════ 6 · Tipología ═════════
+function chTipos() {
+  const T = R.types;
+  page({ anchor: "tipos", label: "6 · Tipología de secciones", region: "6 · Tipología", chapter: "Ocho tipos de barrio", chapterSmall: "Capítulo 6",
+    kicker: "Clasificación de todas las secciones por su perfil", title: "Dónde está cada voto",
+    lead: "Cada sección se asigna a un tipo según el tamaño de su municipio, su decil de renta, su edad media, el peso de los menores y el de la población extranjera. Las reglas están en la metodología.",
+    body: `<table class="dense"><thead><tr><th class="l">Tipo</th><th>% censo</th><th>Renta</th><th>Edad</th><th>% esp.</th>${MAIN.map(k => `<th>${dot(GC[k])}${GL[k]}</th><th>Δ</th>`).join("")}<th class="sep">Partic.</th></tr></thead><tbody>
+      ${T.map(t => `<tr><td class="l b">${esc(t.label)}</td><td>${pct(t.pc)}</td><td>${fmt(t.renta)}</td><td>${dec(t.edad, 1)}</td><td>${dec(t.esp, 0)}</td>${MAIN.map(k => `<td class="b">${pct(sh(t.all, k))}</td><td class="${cls(dsh(t.cmp, k))}">${pp(dsh(t.cmp, k))}</td>`).join("")}<td class="sep">${pct(t.all.part)}</td></tr>`).join("")}</tbody></table>
+    <div class="two" style="margin-top:5mm"><div><h3>De dónde salen los votos del PP</h3>${hbars(T.map(t => ({ label: t.label, value: t.pp_share_of_votes, color: GC.PP })), { fmt: v => pct(v), lab: 110 })}</div>
+      <div><h3>Variación del PP por tipo (pts)</h3>${hbars(T.map(t => ({ label: t.label, value: dsh(t.cmp, "PP"), color: dsh(t.cmp, "PP") >= 0 ? GC.PP : C.coral })), { fmt: v => pp(v), lab: 110 })}</div></div>
+    ${list([
+      `Los barrios acomodados aportan casi uno de cada cuatro votos del PP (${pct(T.find(t => t.k === "acomodado").pp_share_of_votes)}) con el ${pct(T.find(t => t.k === "acomodado").pc)} del censo, y es donde más crece.`,
+      `La periferia popular es el tipo más disputado: el PSOE cae ${ppa(dsh(T.find(t => t.k === "popular").cmp, "PSOE"))} y VOX sube ${ppa(dsh(T.find(t => t.k === "popular").cmp, "VOX"))}, hasta el ${pct(sh(T.find(t => t.k === "popular").all, "VOX"))}.`,
+      `El rural envejecido sigue siendo del PP (${pct(sh(T.find(t => t.k === "rural_env").all, "PP"))}), pero es donde más retrocede junto a los barrios populares y de inmigración.`])}` });
+}
+
+// ═════════ 7 · Urbano y rural ═════════
+function chUrbano() {
+  const U = R.urban;
+  const rows = COMMS.map(c => ({ c, ...R.ccaa[c.code] })).filter(x => x.k && x.pp_rural != null && x.pp_urban != null);
+  page({ anchor: "urbano", label: "7 · Voto urbano y rural", region: "7 · Urbano y rural", chapter: "Voto urbano y voto rural", chapterSmall: "Capítulo 7",
+    kicker: "Tamaño del municipio (padrón 2025)", title: "El PP crece en las ciudades y retrocede en los pueblos",
+    body: `${catTable(U.map(u => ({ label: u.label, all: u.all, cmp: u.cmp })), { first: "Municipio", parties: ["PP", "PSOE", "VOX", "SUMAR", "NAC"], extra: [["% censo", r => pct(r.all.census / ALL.census * 100)]] })}
+    <h3>PP en municipios rurales (&lt; 10.000) y urbanos, por comunidad</h3>
+    <table class="dense"><thead><tr><th class="l">Comunidad</th><th>PP rural</th><th>Δ</th><th>PP urbano</th><th>Δ</th><th>Diferencia urbano-rural</th></tr></thead><tbody>
+      ${rows.sort((a, b) => (b.pp_urban - b.pp_rural) - (a.pp_urban - a.pp_rural)).map(x => `<tr><td class="l">${esc(x.c.name)}</td><td>${pct(x.pp_rural)}</td><td class="${cls(x.dpp_rural)}">${pp(x.dpp_rural)}</td><td>${pct(x.pp_urban)}</td><td class="${cls(x.dpp_urban)}">${pp(x.dpp_urban)}</td><td class="b ${cls(x.pp_urban - x.pp_rural)}">${pp(x.pp_urban - x.pp_rural)}</td></tr>`).join("")}</tbody></table>
+    ${list([
+      `El PP tiene su mejor resultado en los pueblos de menos de 2.000 habitantes (${pct(sh(U[0].all, "PP"))}) y en las grandes ciudades (${pct(sh(U[4].all, "PP"))}), y el peor en las ciudades de 10.000 a 50.000 (${pct(sh(U[2].all, "PP"))}), el terreno donde más crece VOX.`,
+      `En 2026 el PP pierde ${ppa(dsh(U[0].cmp, "PP"))} en los pueblos pequeños y gana ${ppa(dsh(U[4].cmp, "PP"))} en las grandes ciudades. El peso del voto rural en el total del PP baja del ${pct(R.pp.by_urb_votes[0].pc23)} al ${pct(R.pp.by_urb_votes[0].pc)}.`,
+      `La participación sube mucho menos en el mundo rural (${ppu(U[0].cmp.part - U[0].cmp.part23)}) que en las ciudades medias (${ppu(U[3].cmp.part - U[3].cmp.part23)}): la movilización de 2026 fue urbana.`])}` });
+}
+
+// ═════════ 8 · Comunidades y provincias ═════════
+function chTerritorios() {
+  const rows = COMMS.map(c => ({ name: c.name, ...R.ccaa[c.code] })).filter(x => x.k);
+  const head = `<thead><tr><th class="l">Territorio</th><th>Secc.</th><th>Comp.</th><th>${dot(GC.PP)}PP</th><th>Δ</th><th>${dot(GC.VOX)}VOX</th><th>Δ</th><th>${dot(GC.PSOE)}PSOE</th><th>Δ</th><th class="sep">Partic. Δ</th><th>r renta-PP</th><th>Brecha PP</th><th>PP 1.º</th><th>→PP</th><th>PP→</th></tr></thead>`;
+  const tr = x => `<tr><td class="l">${esc(x.name)}</td><td>${fmt(x.k)}</td><td>${pct(x.kc / x.k * 100, 0)}</td><td class="b">${pct(x.pp)}</td><td class="${cls(x.dpp)}">${pp(x.dpp)}</td><td>${pct(x.vox)}</td><td class="${cls(x.dvox)}">${pp(x.dvox)}</td><td>${pct(x.psoe)}</td><td class="${cls(x.dpsoe)}">${pp(x.dpsoe)}</td><td class="sep ${cls(x.dpart)}">${pp(x.dpart)}</td><td>${rr(x.r_pp)}</td><td>${pp(x.pp_gap)}</td><td>${pct(x.pp_first, 0)}</td><td class="pos">${x.to_pp}</td><td class="neg">${x.from_pp}</td></tr>`;
+  page({ anchor: "territorios", label: "8 · Comunidades y provincias", region: "8 · Territorios", chapter: "Comunidades y provincias comparadas", chapterSmall: "Capítulo 8",
+    kicker: "Indicadores por sección agregados por comunidad", title: "Las comunidades, sección a sección",
+    lead: "Voto y variación en las secciones comparables; «r renta-PP» es la correlación entre renta y voto al PP entre las secciones de la comunidad; «brecha PP», la diferencia entre el 20 % más rico y el 20 % más pobre; «PP 1.º», el % de secciones donde gana; «→PP» y «PP→», secciones que gana y pierde frente a 2023.",
+    body: `<table class="dense terr">${head}<tbody>${rows.sort((a, b) => b.census - a.census).map(tr).join("")}</tbody></table>
+    <div class="two" style="margin-top:4mm"><div><h3>Variación del PP (pts)</h3>${hbars(rows.sort((a, b) => (b.dpp || 0) - (a.dpp || 0)).map(x => ({ label: x.name.replace("Comunidad ", "C. ").replace("Principado de ", "").replace("Región de ", "").replace("Ciudad Autónoma de ", "").replace("Comunidad Foral de ", ""), value: x.dpp, color: (x.dpp || 0) >= 0 ? GC.PP : C.coral })), { fmt: v => pp(v), lab: 96 })}</div>
+      <div><h3>Variación de VOX (pts)</h3>${hbars(rows.sort((a, b) => (b.dvox || 0) - (a.dvox || 0)).map(x => ({ label: x.name.replace("Comunidad ", "C. ").replace("Principado de ", "").replace("Región de ", "").replace("Ciudad Autónoma de ", "").replace("Comunidad Foral de ", ""), value: x.dvox, color: GC.VOX })), { fmt: v => pp(v), lab: 96 })}</div></div>` });
+  const provs = Object.entries(R.prov).map(([p, x]) => ({ name: PROV[p], p, ...x })).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const half = Math.ceil(provs.length / 2);
+  [provs.slice(0, half), provs.slice(half)].forEach((part, i) => page({ anchor: i ? "territorios-prov2" : "territorios-prov", region: "8 · Territorios", kicker: `Provincias (${i + 1} de 2)`, title: i ? "Las provincias, sección a sección (continuación)" : "Las provincias, sección a sección",
+    body: `<table class="dense terr">${head}<tbody>${part.map(tr).join("")}</tbody></table>
+    ${i ? list([
+      (() => { const s = provs.filter(x => x.r_pp != null).sort((a, b) => b.r_pp - a.r_pp); return `La renta explica más el voto al PP en ${esc(s[0].name)} (r = ${rr(s[0].r_pp)}), ${esc(s[1].name)} (${rr(s[1].r_pp)}) y ${esc(s[2].name)} (${rr(s[2].r_pp)}); menos en ${esc(s[s.length - 1].name)} (${rr(s[s.length - 1].r_pp)}) y ${esc(s[s.length - 2].name)} (${rr(s[s.length - 2].r_pp)}).`; })(),
+      (() => { const s = provs.filter(x => x.dpp != null).sort((a, b) => b.dpp - a.dpp); return `El PP crece más en ${esc(s[0].name)} (${ppu(s[0].dpp)}), ${esc(s[1].name)} (${ppu(s[1].dpp)}) y ${esc(s[2].name)} (${ppu(s[2].dpp)}), y cae más en ${esc(s[s.length - 1].name)} (${ppu(s[s.length - 1].dpp)}) y ${esc(s[s.length - 2].name)} (${ppu(s[s.length - 2].dpp)}).`; })(),
+      (() => { const s = provs.slice().sort((a, b) => (b.to_pp - b.from_pp) - (a.to_pp - a.from_pp)); return `Mayor saldo de secciones ganadas por el PP: ${esc(s[0].name)} (${s[0].to_pp - s[0].from_pp}), ${esc(s[1].name)} (${s[1].to_pp - s[1].from_pp}) y ${esc(s[2].name)} (${s[2].to_pp - s[2].from_pp}).`; })()]) : ""}` }));
+}
+
+// ═════════ 9 · El PP a fondo ═════════
+function chPP() {
+  const P = R.pp, M = P.model;
+  const FL = { renta_log: "Renta por persona (log.)", edad_media: "Edad media", pct_65mas: "% de 65 y más años", pct_espanola: "% población española", tam_hogar: "Tamaño medio del hogar", pct_unipersonales: "% hogares unipersonales" };
+  page({ anchor: "pp", label: "9 · El PP a fondo", region: "9 · El PP", chapter: "El Partido Popular a fondo", chapterSmall: "Capítulo 9",
+    kicker: "Dónde están los votos del PP", title: "El mapa social del voto popular",
+    body: `<div class="two"><div><h3>Votos del PP por decil de renta (% de sus votos)</h3>${groupedBars(decLabels, [{ color: C.grey, values: P.by_dec_votes.map(d => d.pc23) }, { color: GC.PP, values: P.by_dec_votes.map(d => d.pc) }], { h: 170, step: 2 })}${legend([[C.grey, "2023"], [GC.PP, "2026"]])}</div>
+      <div><h3>Votos del PP por tamaño de municipio</h3><table class="dense"><thead><tr><th class="l">Municipio</th><th>2023</th><th>2026</th></tr></thead><tbody>${P.by_urb_votes.map(u => `<tr><td class="l">${esc(u.label)}</td><td>${pct(u.pc23)}</td><td class="b">${pct(u.pc)}</td></tr>`).join("")}</tbody></table>
+      <h3>Bastiones y desiertos (secciones comparables)</h3><table class="dense"><thead><tr><th class="l"></th><th>2023</th><th>2026</th></tr></thead><tbody>
+        <tr><td class="l">PP por encima del 50 %</td><td>${fmt(P.bastions.gt50_23)}</td><td class="b">${fmt(P.bastions.gt50_cmp)}</td></tr>
+        <tr><td class="l">PP por debajo del 15 %</td><td>${fmt(P.bastions.lt15_23)}</td><td class="b">${fmt(P.bastions.lt15_cmp)}</td></tr></tbody></table></div></div>
+    ${list([
+      `El decil más rico concentra el ${pct(P.by_dec_votes[9].pc)} de los votos del PP; los deciles 7 a 10 ganan peso en su electorado frente a 2023 y los cuatro más pobres lo pierden.`,
+      `El PP tiene menos bastiones (secciones por encima del 50 %: de ${fmt(P.bastions.gt50_23)} a ${fmt(P.bastions.gt50_cmp)}) pero también menos desiertos (por debajo del 15 %: de ${fmt(P.bastions.lt15_23)} a ${fmt(P.bastions.lt15_cmp)}): su voto es más homogéneo que en 2023.`,
+      `El voto rural pesa menos: los pueblos de menos de 2.000 habitantes pasan de aportar el ${pct(P.by_urb_votes[0].pc23)} al ${pct(P.by_urb_votes[0].pc)} de sus votos.`])}` });
+
+  page({ anchor: "pp-modelo", region: "9 · El PP", kicker: "Qué explica el voto al PP", title: "Un modelo del voto popular por sección",
+    lead: `Regresión del porcentaje de voto al PP en 2026 en ${fmt(M.n)} secciones sobre seis indicadores del INE, el tamaño del municipio y la provincia (efectos fijos), ponderada por el censo. Los coeficientes indican cuántos puntos cambia el voto al PP cuando el indicador sube una desviación típica, con todo lo demás igual.`,
+    body: `<div class="two"><div><h3>Efecto de cada indicador (pts por desviación típica)</h3>${hbars(Object.entries(M.coef).map(([k, v]) => ({ label: FL[k], value: v, color: v >= 0 ? GC.PP : C.coral })).sort((a, b) => b.value - a.value), { fmt: v => pp(v, 2), lab: 112, rh: 16 })}
+      <h3>Tamaño del municipio (frente a &lt; 2.000 hab.)</h3><table class="dense"><tbody>${Object.entries(M.urb).map(([k, v]) => `<tr><td class="l">${esc(R.urban.find(u => u.k === k).label)}</td><td class="${cls(v)}">${ppu(v, 2)}</td></tr>`).join("")}</tbody></table></div>
+      <div><div class="tiles" style="grid-template-columns:1fr 1fr"><div><small>R² del modelo</small><b>${dec(M.r2, 2)}</b><span>explica el ${pct(M.r2 * 100, 0)} de la variación</span></div><div><small>Solo la provincia</small><b>${dec(M.r2_prov_only, 2)}</b><span>${pct(M.r2_prov_only * 100, 0)} de la variación</span></div></div>
+      ${list([
+        `<b>La renta es el factor decisivo:</b> a igualdad del resto, un barrio una desviación típica más rico vota ${ppa(M.coef.renta_log)} más al PP.`,
+        `<b>Los hogares grandes y el envejecimiento</b> también empujan al PP (${pp(M.coef.tam_hogar)} y ${pp(M.coef.pct_65mas)}), lo mismo que los hogares unipersonales (${pp(M.coef.pct_unipersonales)}), típicos de los centros urbanos.`,
+        `A igual renta y edad, <b>el peso de la población extranjera resta poco</b> (${pp(M.coef.pct_espanola)} por desviación del % de españoles: el signo negativo indica que, con todo lo demás igual, el PP no gana por haber más españoles).`,
+        `<b>Conocer el barrio añade ${dec((M.r2 - M.r2_prov_only) * 100, 0)} puntos de capacidad explicativa</b> a conocer solo la provincia: el voto al PP es tanto social como territorial.`])}</div></div>` });
+
+  const C2 = P.corr_change, V = P.vox_competition;
+  page({ anchor: "pp-cambio", region: "9 · El PP", kicker: "Qué explica el cambio del PP frente a 2023", title: "Dónde crece y dónde cae el PP",
+    body: `<div class="tiles"><div><small>Secciones donde sube</small><b>${fmt(P.dpp_dist.up)}</b><span>${pct(P.dpp_dist.up_c / CMP.census * 100)} del censo (más de 0,5 pts)</span></div>
+      <div><small>Estables</small><b>${fmt(P.dpp_dist.flat)}</b><span>±0,5 pts</span></div>
+      <div><small>Donde baja</small><b>${fmt(P.dpp_dist.down)}</b><span>${pct(P.dpp_dist.down_c / CMP.census * 100)} del censo</span></div>
+      <div><small>PP baja y VOX sube</small><b>${fmt(V.pp_down_vox_up)}</b><span>más de 1 pt cada uno</span></div></div>
+    <div class="two"><div><h3>Correlación con la variación del PP</h3>${hbars([["Variación de VOX", C2.dVOX], ["Variación del PSOE", C2.dPSOE], ["Renta por persona", C2.renta_persona], ["Variación de la participación", C2.dpart], ["% población española", C2.pct_espanola], ["Edad media", C2.edad_media], ["% de 65 y más", C2.pct_65mas]].map(([l, v]) => ({ label: l, value: v, color: v >= 0 ? GC.PP : C.coral })), { fmt: v => rr(v), lab: 118, rh: 15 })}</div>
+      <div><h3>Cambio de primera fuerza por tipo de barrio</h3><table class="dense"><thead><tr><th class="l">Tipo</th><th>Gana el PP</th><th>Pierde el PP</th><th>Saldo</th><th>Δ PP</th></tr></thead><tbody>
+        ${R.types.map(t => { const f = P.flips_by_type[t.k] || { to: 0, from: 0 }; return `<tr><td class="l">${esc(t.label)}</td><td class="pos">${f.to}</td><td class="neg">${f.from}</td><td class="b ${cls(f.to - f.from)}">${pp(f.to - f.from, 0)}</td><td class="${cls(P.by_type_change[t.k])}">${pp(P.by_type_change[t.k])}</td></tr>`; }).join("")}</tbody></table></div></div>
+    ${list([
+      `<b>El rival directo del PP es VOX:</b> la variación de ambos está inversamente relacionada (r = ${rr(V.r)}). En ${fmt(V.pp_down_vox_up)} secciones el PP cede más de un punto mientras VOX gana más de uno; solo en ${fmt(V.pp_up_vox_down)} ocurre lo contrario. En ${fmt(V.both_up)} suben los dos, a costa del PSOE.`,
+      `<b>El PP crece donde hay más renta</b> (r = ${rr(C2.renta_persona)}) y casi no se ve afectado por la edad o el origen de la población.`,
+      `<b>Saldo de secciones:</b> el PP gana sobre todo en la periferia popular y los barrios de renta media, arrebatándoselas al PSOE, y solo pierde terreno neto en el rural envejecido y en los barrios de inmigración.`])}` });
+
+  const S = P.swing, F = P.fragile;
+  page({ anchor: "pp-bisagra", region: "9 · El PP", kicker: "Secciones bisagra", title: "Dónde puede crecer y dónde puede perder",
+    lead: "Secciones bisagra: el PP es segundo a menos de 5 puntos del primero. Secciones frágiles: el PP gana por menos de 5 puntos.",
+    body: `<div class="tiles"><div><small>Secciones bisagra</small><b>${fmt(S.n)}</b><span>${fmt(S.census)} electores</span></div>
+      <div><small>Votos para darles la vuelta</small><b>${fmt(S.votes_needed)}</b><span>suma de las diferencias</span></div>
+      <div><small>Secciones frágiles</small><b>${fmt(F.n)}</b><span>${fmt(F.census)} electores</span></div>
+      <div><small>Rival en las bisagra</small><b>PSOE</b><span>${pct(S.vs.PSOE / S.n * 100, 0)} de los casos</span></div></div>
+    <div class="two"><div><h3>Provincias con más secciones bisagra</h3>${hbars(S.by_prov.map(([n, v]) => ({ label: n, value: v, color: GC.PP })), { fmt: v => fmt(v), lab: 100 })}</div>
+      <div><h3>Bisagra por tipo de barrio y rival</h3><table class="dense"><thead><tr><th class="l">Tipo</th><th>Secciones</th></tr></thead><tbody>${R.types.map(t => `<tr><td class="l">${esc(t.label)}</td><td>${fmt(S.by_type[t.k] || 0)}</td></tr>`).join("")}</tbody></table>
+      <table class="dense" style="margin-top:3mm"><thead><tr><th class="l">Rival</th><th>Bisagra</th><th>Frágiles</th></tr></thead><tbody>${["PSOE", "VOX", "NAC", "SUMAR"].map(g => `<tr><td class="l">${dot(GC[g])}${GL[g]}</td><td>${fmt(S.vs[g])}</td><td>${fmt(F.vs[g])}</td></tr>`).join("")}</tbody></table></div></div>
+    ${list([
+      `Con ${fmt(S.votes_needed)} votos bien repartidos el PP sería primera fuerza en ${fmt(S.n)} secciones más; casi todas se las disputa al PSOE y están en la periferia popular, los barrios de renta media y los de inmigración.`,
+      `Las ${fmt(F.n)} secciones frágiles son también, sobre todo, frente al PSOE (${fmt(F.vs.PSOE)}), pero ya hay ${fmt(F.vs.VOX)} donde el riesgo es VOX.`])}` });
+
+  const otab = (arr, lab) => `<table class="dense"><thead><tr><th class="l">${lab}</th><th class="l">Provincia</th><th>Censo</th><th>PP real</th><th>Esperado</th><th>Dif.</th><th>Renta</th></tr></thead><tbody>
+    ${arr.map(x => `<tr><td class="l">${esc(x.muni)}${x.barrio ? ` · <span class="mut">${esc(x.barrio)}</span>` : ""}</td><td class="l">${esc(x.prov)}</td><td>${fmt(x.c)}</td><td class="b">${pct(x.pp)}</td><td>${pct(x.pred)}</td><td class="${cls(x.res)} b">${pp(x.res)}</td><td>${fmt(x.renta)}</td></tr>`).join("")}</tbody></table>`;
+  page({ anchor: "pp-atipicos", region: "9 · El PP", kicker: "Secciones atípicas", title: "Donde el PP vota más o menos de lo que su perfil predice",
+    lead: "Diferencia entre el voto real al PP y el que predice el modelo por el perfil de la sección y su provincia. Solo secciones de más de 500 electores. Algunos atípicos son residencias, cuarteles o enclaves con un voto muy particular.",
+    body: `<h3>Por encima de lo esperado</h3>${otab(P.over.slice(0, 13), "Municipio · barrio")}<h3>Por debajo de lo esperado</h3>${otab(P.under.slice(0, 13), "Municipio · barrio")}
+    <p class="note">Los atípicos positivos son la señal de un voto personal o local (alcaldes, implantación del partido); los negativos, de candidaturas locales fuertes o de comunidades muy concretas. Son los mejores puntos de partida para estudiar qué funciona y qué no.</p>` });
+
+  const provs = Object.entries(P.res_prov).map(([p, x]) => ({ p, name: PROV[p], ...x })).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const half = Math.ceil(provs.length / 2);
+  [provs.slice(0, half), provs.slice(half)].forEach((part, i) => page({ anchor: i ? "pp-provincias2" : "pp-provincias", region: "9 · El PP", kicker: `Atípicos por provincia (${i + 1} de 2)`,
+    title: i ? "La sección que más destaca, provincia a provincia (cont.)" : "La sección que más destaca, provincia a provincia",
+    lead: i ? "" : "Para cada provincia, la sección de más de 500 electores que más supera y la que más se queda por debajo del voto al PP esperado por su perfil sociodemográfico (diferencia en puntos).",
+    body: `<table class="dense pv"><thead><tr><th class="l">Provincia</th><th class="l">Más por encima</th><th>Dif.</th><th class="l">Más por debajo</th><th>Dif.</th></tr></thead><tbody>
+      ${part.map(x => { const o = x.over[0], u = x.under[0]; const nm = y => y ? esc(y.muni) + (y.barrio ? " · " + esc(y.barrio) : " · sec. " + y.id.slice(5, 7) + "-" + y.id.slice(7)) : "—";
+        return `<tr><td class="l b">${esc(x.name)}</td><td class="l">${nm(o)}</td><td class="pos">${o ? pp(o.res) : "—"}</td><td class="l">${nm(u)}</td><td class="neg">${u ? pp(u.res) : "—"}</td></tr>`; }).join("")}</tbody></table>` }));
+
+  // Conclusiones para el PP
+  const T = R.types, typ = k => T.find(t => t.k === k);
+  page({ anchor: "pp-claves", region: "9 · El PP", kicker: "Conclusiones para el PP", title: "Siete claves para el Partido Popular",
+    body: list([
+      `<b>Consolidar el voto de renta media-alta.</b> Es donde el PP crece (${pp(dsh(R.renta_dec[7].cmp, "PP"))} a ${pp(dsh(D10.cmp, "PP"))} pts en D8-D10) y de donde sale una parte creciente de sus votos. Es un electorado fiel y que participa (${pct(D10.all.part)}).`,
+      `<b>Recuperar los barrios populares, donde VOX le gana terreno.</b> En la periferia popular el PP retrocede ${ppa(dsh(typ("popular").cmp, "PP"))} y VOX llega al ${pct(sh(typ("popular").all, "VOX"))}; son además el ${pct(typ("popular").pc)} del censo y la mayor bolsa de secciones bisagra (${fmt(P.swing.by_type.popular)}).`,
+      `<b>Frenar la erosión rural.</b> El PP pierde ${ppa(dsh(R.urban[0].cmp, "PP"))} en los pueblos de menos de 2.000 habitantes y ${ppu(dsh(typ("rural_env").cmp, "PP"))} en el rural envejecido, donde aún es primera fuerza con holgura.`,
+      `<b>Competir con VOX, no solo con el PSOE.</b> Las secciones donde el PP cae coinciden con las que sube VOX (r = ${rr(V.r)}). En ${fmt(F.vs.VOX)} secciones donde el PP gana, VOX ya está a menos de 5 puntos.`,
+      `<b>Las ${fmt(S.n)} secciones bisagra son la reserva de crecimiento inmediato:</b> ${fmt(S.votes_needed)} votos separan al PP de ser primera fuerza en ellas, concentradas en ${esc(S.by_prov.slice(0, 4).map(x => x[0]).join(", "))}.`,
+      `<b>La nueva participación no es suya.</b> Donde más sube la participación el PP mejora poco (${ppu(dsh(R.dpart_q[4].cmp, "PP"))}); la movilización de los barrios populares beneficia a VOX. Movilizar sin un mensaje propio para esos barrios favorece sobre todo a VOX.`,
+      `<b>Aprender de los atípicos.</b> Las secciones y provincias donde el PP rinde por encima de su sociología (entre las capitales, ${esc(Object.values(R.capitals).filter(x => x.mean_res != null).sort((a, b) => b.mean_res - a.mean_res).slice(0, 3).map(x => x.name + " (" + pp(x.mean_res) + ")").join(", "))}) señalan implantación local y liderazgos que funcionan.`]) });
+}
+
+// ═════════ 10 · Capitales ═════════
+function chCapitales() {
+  const caps = Object.entries(R.capitals).map(([code, x]) => ({ code, ...x })).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const half = Math.ceil(caps.length / 2);
+  [caps.slice(0, half), caps.slice(half)].forEach((part, i) => page({ anchor: i ? "capitales2" : "capitales", label: i ? null : "10 · Las 52 capitales", region: "10 · Capitales",
+    chapter: i ? null : "Las 52 capitales de provincia", chapterSmall: "Capítulo 10", kicker: `Comparación de las capitales (${i + 1} de 2)`, title: i ? "Las capitales comparadas (cont.)" : "Las capitales comparadas",
+    lead: i ? "" : "PP y variación, correlación renta-voto al PP entre sus secciones, voto al PP en el tercio de renta más bajo y más alto, y desvío medio frente a lo que predice su sociología.",
+    body: `<table class="dense pv"><thead><tr><th class="l">Capital</th><th>Secc.</th><th>${dot(GC.PP)}PP</th><th>Δ</th><th>${dot(GC.PSOE)}PSOE</th><th>${dot(GC.VOX)}VOX</th><th>Δ VOX</th><th>r renta-PP</th><th>PP renta baja</th><th>PP renta alta</th><th>Desvío</th><th>→PP</th><th>PP→</th></tr></thead><tbody>
+      ${part.map(x => `<tr><td class="l b"><a href="#cap${x.code}" style="color:inherit;text-decoration:none">${esc(x.name)}</a></td><td>${fmt(x.k)}</td><td class="b">${pct(x.pp)}</td><td class="${cls(x.dpp)}">${pp(x.dpp)}</td><td>${pct(x.psoe)}</td><td>${pct(x.vox)}</td><td class="${cls(x.dvox)}">${pp(x.dvox)}</td><td>${rr(x.r_pp)}</td><td>${x.terc[0] ? pct(x.terc[0].pp) : "—"}</td><td>${x.terc[2] ? pct(x.terc[2].pp) : "—"}</td><td class="${cls(x.mean_res)}">${pp(x.mean_res)}</td><td class="pos">${x.to_pp}</td><td class="neg">${x.from_pp}</td></tr>`).join("")}</tbody></table>` }));
+  caps.forEach(x => {
+    const ppCol = c => { const m = x.map[c]; return m && m[0] != null ? tint(GC.PP, (m[0] - 10) / 45) : "#F1F3F5"; };
+    const dCol = c => { const m = x.map[c]; return m ? divCol(m[1]) : "#F1F3F5"; };
+    const unit = x.by_barrio ? "Barrio" : "Sección";
+    const ut = (arr, f) => `<table class="dense rk"><tbody>${arr.map(u => `<tr><td class="l">${esc(u.name)}</td><td class="b">${f(u)}</td></tr>`).join("") || '<tr><td class="l mut">—</td></tr>'}</tbody></table>`;
+    page({ anchor: "cap" + x.code, region: "10 · " + x.name, kicker: `Capital de provincia · ${x.prov}`, title: `${esc(x.name)}`,
+      body: `<div class="tiles"><div><small>PP 2026</small><b>${pct(x.pp)}</b><span>${ppu(x.dpp)} frente a 2023</span></div><div><small>PSOE · VOX</small><b style="font-size:13pt">${pct(x.psoe)} · ${pct(x.vox)}</b><span>VOX ${ppu(x.dvox)}</span></div>
+        <div><small>PP primera fuerza</small><b>${pct(x.pp_first, 0)}</b><span>de ${fmt(x.k)} secciones · ${x.to_pp} ganadas, ${x.from_pp} perdidas</span></div><div><small>Renta y voto al PP</small><b>r = ${rr(x.r_pp)}</b><span>desvío medio ${ppu(x.mean_res)}</span></div></div>
+      <div class="two maps2"><div><h3>Voto al PP por sección (2026)</h3>${sectionMap(x.code, ppCol, { maxh: 74, id: "a", census: x.census_by })}<div class="legend"><span>10 %</span><i class="grad" style="background:linear-gradient(90deg,${tint(GC.PP, 0)},${tint(GC.PP, 1)})"></i><span>55 %</span></div></div>
+        <div><h3>Variación del PP frente a 2023 (pts)</h3>${sectionMap(x.code, dCol, { maxh: 74, id: "b", census: x.census_by })}<div class="legend">${["< −5", "−5/−2", "−2/−0,5", "±0,5", "+0,5/+2", "+2/+5", "> +5"].map((t, j) => `<span class="sw"><i style="background:${DIV[j]}"></i>${t}</span>`).join("")}</div></div></div>
+      <div class="three" style="margin-top:3mm"><div><h3>Por tercio de renta</h3><table class="dense"><thead><tr><th class="l">Renta</th><th>PP</th><th>Δ</th><th>VOX</th><th>Partic.</th></tr></thead><tbody>
+          ${x.terc.map((t, j) => `<tr><td class="l">${["Baja", "Media", "Alta"][j]} <span class="mut">${fmt(t.lo)}–${fmt(t.hi)}</span></td><td class="b">${pct(t.pp)}</td><td class="${cls(t.dpp)}">${pp(t.dpp)}</td><td>${pct(t.vox)}</td><td>${pct(t.part)}</td></tr>`).join("")}</tbody></table></div>
+        <div><h3>${unit}s con más PP</h3>${ut(x.top, u => pct(u.pp))}<h3>${unit}s con menos PP</h3>${ut(x.bottom, u => pct(u.pp))}</div>
+        <div><h3>Donde más sube</h3>${ut(x.up, u => ppu(u.dpp))}<h3>Donde más baja</h3>${ut(x.down, u => ppu(u.dpp))}</div></div>
+      ${list([
+        x.terc.length === 3 ? `El PP saca ${pct(x.terc[2].pp)} en el tercio de renta alta y ${pct(x.terc[0].pp)} en el de renta baja (${pp(x.terc[2].pp - x.terc[0].pp)} pts de diferencia); su variación es de ${ppu(x.terc[2].dpp)} y ${ppu(x.terc[0].dpp)}, respectivamente.` : null,
+        x.over && x.over[0] ? `Sección más por encima de lo esperado: ${x.over[0].barrio ? esc(x.over[0].barrio) + ", " : ""}sección ${x.over[0].id.slice(5, 7)}-${x.over[0].id.slice(7)} (${pct(x.over[0].pp)} frente a ${pct(x.over[0].pred)} esperado). Más por debajo: ${x.under[0].barrio ? esc(x.under[0].barrio) + ", " : ""}sección ${x.under[0].id.slice(5, 7)}-${x.under[0].id.slice(7)} (${pct(x.under[0].pp)} frente a ${pct(x.under[0].pred)}).` : null])}` });
+  });
+}
+
+function method() {
+  page({ anchor: "metodo", label: "Metodología", region: "Metodología", kicker: "Metodología y fuentes", title: "Cómo se ha hecho este informe", body: `<div class="txt">
+    <h3>Resultados</h3><p>2026: recuento provisional por mesa de la API de descargas para medios del Ministerio del Interior (ficheros /mesas/getEscrutinio y /mesas/getAvances), sumado por sección censal. Julio de 2023: resultados por mesa publicados en Infoelectoral (fichero 02202307_MESA). Solo residentes en España (sin voto CERA) en los dos años; porcentajes sobre voto válido.</p>
+    <h3>Secciones comparables</h3><p>Una sección se compara con 2023 si conserva su código y su censo cambia entre un −15 % y un +20 %: ${fmt(NAT.n_cmp)} de ${fmt(ALL.k)} secciones, el ${pct(CMP.census / ALL.census * 100)} del censo. Las secciones nuevas, divididas, fusionadas o con cambios de censo mayores se descartan de las comparaciones, porque no se puede saber con certeza qué ha pasado con ellas.</p>
+    <h3>Candidaturas</h3><p>PP incluye UPN (2023) y UPN-PP (2026); PSOE, sus federaciones (PSC, PSdeG, PSE-EE…); Sumar / FA agrupa Sumar y sus confluencias en 2023 y Frente Amplio y las suyas en 2026 (incluido Compromís). «Nacionalistas» suma ERC, Junts, EH Bildu, PNV, BNG, CC y Adelante Andalucía.</p>
+    <h3>Indicadores del INE</h3><p>Atlas de Distribución de Renta de los Hogares por sección censal: 2024 para el análisis de 2026 y 2022 para el de 2023, los años más próximos publicados. El INE recorta las rentas más altas (top-coding), por lo que en los barrios más ricos la renta real puede ser mayor. Deciles, quintiles y tercios se calculan con el mismo número de electores en cada grupo.</p>
+    <h3>Tamaño del municipio</h3><p>Padrón municipal a 1 de enero de 2025. Rural: menos de 10.000 habitantes en las comparaciones por comunidad.</p>
+    <h3>Tipología</h3><p>Rural envejecido: municipio de menos de 10.000 habitantes y edad media de 48 años o más; rural y pueblos: el resto de municipios de menos de 10.000. En municipios mayores: barrio de inmigración (menos del 78 % de población española y renta hasta el decil 7), urbano acomodado (deciles 9-10), barrio joven y familiar (21 % o más de menores y edad media menor de 41, decil 4 o superior), urbano medio-alto (deciles 7-8), urbano medio (deciles 4-6) y periferia popular (deciles 1-3).</p>
+    <h3>Modelo del voto al PP</h3><p>Mínimos cuadrados ponderados por el censo con los seis indicadores (estandarizados), el tamaño del municipio y efectos fijos de provincia. El «esperado» de cada sección es la predicción del modelo; el desvío, la diferencia con el voto real.</p>
+    <h3>Barrios</h3><p>En las capitales, el barrio procede de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) y es aproximado donde OSM no tiene sus límites; donde no hay barrios fiables se muestran secciones (distrito-sección).</p>
+    <h3>Cautela</h3><p>Todas las relaciones son entre territorios, no entre personas: que un barrio rico vote más al PP no significa que cada persona rica lo haga (falacia ecológica).</p></div>` });
+}
+
+function cover() {
+  const [n, ...r] = AUTHOR ? AUTHOR.split(/\s+[-–—]\s+/) : [];
+  return `<section class="page cover"><div class="c-top"><span>ELECCIONES GENERALES · 29 DE NOVIEMBRE DE 2026</span><span>INFORME COMPLEMENTARIO</span></div>
+  <div class="c-mid"><div class="c-kicker">Secciones censales y sociodemografía</div><h1>El voto,<br>barrio a barrio</h1>
+  <div class="c-sub">Quién vota a quién según la renta, la edad, el origen y el tamaño del municipio en las ${fmt(ALL.k)} secciones censales de España, y qué ha cambiado desde julio de 2023. Con una mirada a fondo al Partido Popular y una ficha de cada capital de provincia.</div>
+  <div class="c-parties">${MAIN.map(k => `<div style="border-top-color:${GC[k]}"><b>${GL[k]}</b><span>${pct(sh(D10.all, k), 1)}</span><small>en los barrios más ricos · ${pct(sh(D1.all, k), 1)} en los más pobres</small></div>`).join("")}</div></div>
+  <div>${n ? `<div class="c-author"><small>Elaborado por</small><b>${esc(n)}</b>${r.length ? `<span>${esc(r.join(" - "))}</span>` : ""}</div>` : ""}<div class="c-bot"><div><small>Secciones</small>${fmt(ALL.k)}</div><div><small>Comparables con 2023</small>${fmt(NAT.n_cmp)} (${pct(CMP.census / ALL.census * 100, 0)} del censo)</div><div><small>Fuentes</small>Ministerio del Interior · INE 2022 y 2024</div></div></div></section>`;
+}
+function indexPage() {
+  const L = PAGES.filter(p => p.label);
+  return `<section class="page" id="indice"><header><span>${HEADER}</span><span class="hr">Índice</span></header>
+    <div class="kicker">Índice</div><h2>Contenido</h2><p class="lead">Pulsa en cualquier apartado para ir a él. En cada página, «Índice» (al pie) devuelve aquí.</p>
+    <div class="ixgrid" style="grid-template-columns:1fr">${L.map(p => `<div class="ix"><a class="ixh" href="#${p.anchor}"><span>${esc(p.label)}</span><b>@@P:${p.anchor}@@</b></a></div>`).join("")}</div>
+    <h3 style="margin-top:6mm">Capitales de provincia</h3><div class="ixs" style="column-count:3;font-size:8pt;line-height:1.7">${Object.entries(R.capitals).sort((a, b) => a[1].name.localeCompare(b[1].name, "es")).map(([c, x]) => `<a href="#cap${c}">${esc(x.name)}</a> <span class="mut">@@P:cap${c}@@</span>`).join("<br>")}</div>
+    <footer><span>Secciones censales · 2026 provisional frente a julio de 2023</span><span>@@PN@@</span></footer></section>`;
+}
+
+const extra = `
+.matrix{width:100%;border-collapse:separate;border-spacing:3px}.matrix th{border:none;font-size:7.6pt;color:${C.navy}}
+.terr td{padding:2.2px 2.6px;font-size:7.2pt}.terr th{padding:3px 2.6px;font-size:6.2pt}
+.pv td{padding:2px 3px;font-size:7.2pt;line-height:1.25}.pv td.l{white-space:normal}.pv th{padding:3px 3px}
+.rk td{padding:1.6px 3px;font-size:7.3pt}.rk td.l{white-space:normal}
+.maps2 svg{display:block;margin:0 auto}
+.three h3{margin-top:4px}
+`;
+
+(async () => {
+  essentials(); chRenta(); chEdad(); chOrigen(); chPart(); chCambio(); chTipos(); chUrbano(); chTerritorios(); chPP(); chCapitales(); method();
+  const all = [cover(), indexPage(), ...PAGES.map(p => p.html)];
+  const pageOf = {}; PAGES.forEach((p, i) => { if (p.anchor) pageOf[p.anchor] = i + 3; });
+  let n = 0;
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>El voto, barrio a barrio · Generales 29N 2026</title><style>${BASECSS}${extra}</style></head><body>${all.join("")}</body></html>`
+    .replace(/@@P:([\w-]+)@@/g, (x, a) => pageOf[a] || "")
+    .replace(/<section class="page/g, s => { n++; return s; })
+    .replace(/@@PN@@/g, (() => { let k = 1; return () => String(++k); })());
+  const { chromium } = require("playwright");
+  const browser = await chromium.launch(), pg = await browser.newPage();
+  await pg.setContent(html, { waitUntil: "load", timeout: 0 });
+  await pg.pdf({ path: OUT, format: "A4", printBackground: true, preferCSSPageSize: true, outline: true, tagged: true, timeout: 0 });
+  if (opt("png", false)) {
+    await pg.setViewportSize({ width: 794, height: 1123 });
+    const k = await pg.locator(".page").count(), dir = String(opt("png"));
+    for (let i = 0; i < k; i++) await pg.locator(".page").nth(i).screenshot({ path: `${dir}-p${String(i + 1).padStart(3, "0")}.png` });
+  }
+  await browser.close();
+  console.log(`${OUT} · ${n} páginas`);
+})().catch(e => { console.error(e); process.exit(1); });

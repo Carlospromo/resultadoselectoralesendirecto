@@ -104,6 +104,32 @@ def names(res):
     return distrito, barrio
 
 
+MIN_NAMES, MIN_COVER, MAX_DISTRICTS = 4, 0.6, 25
+
+
+def clean(out, city):
+    """Quita asignaciones poco fiables para no ofrecer filtros engañosos.
+
+    - Un «barrio» con el nombre de la ciudad o que empieza por «Distrito» no es un barrio.
+    - Si los distritos son demasiados (OSM etiqueta barrios como suburb) o los nombres
+      cubren menos del 60 % de las secciones o son menos de 4, se descarta ese nivel
+      en la ciudad.
+    """
+    for v in out.values():
+        if v[1] and (v[1] == city or v[1].split("/")[0] == city.split("/")[0] or v[1].lower().startswith("distrito")):
+            if not v[0] and v[1].lower().startswith("distrito"):
+                v[0] = v[1]
+            v[1] = None
+    n = len(out) or 1
+    for level in (0, 1):
+        names = [v[level] for v in out.values() if v[level]]
+        distinct = len(set(names))
+        if distinct < MIN_NAMES or len(names) / n < MIN_COVER or (level == 0 and distinct > MAX_DISTRICTS):
+            for v in out.values():
+                v[level] = None
+    return out
+
+
 def main(sections_dir, dst, cache_path):
     os.makedirs(dst, exist_ok=True)
     nom = Nominatim(cache_path)
@@ -130,6 +156,13 @@ def main(sections_dir, dst, cache_path):
                 polygons.append((shape(res["geojson"]).buffer(0), distrito, barrio))
             out[cusec] = [distrito, barrio]
         nom.save()
+        clean(out, city)
+        if not any(v[0] or v[1] for v in out.values()):
+            path = os.path.join(dst, f"{muni}.json")
+            if os.path.exists(path):
+                os.remove(path)
+            print(f"{city}: sin distritos ni barrios fiables en OpenStreetMap", flush=True)
+            continue
         with open(os.path.join(dst, f"{muni}.json"), "w", encoding="utf-8") as fh:
             json.dump({"source": SOURCE, "sections": out}, fh, ensure_ascii=False, separators=(",", ":"))
         nb = len({v[1] for v in out.values() if v[1]})

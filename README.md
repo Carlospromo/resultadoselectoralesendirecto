@@ -129,5 +129,7 @@ distrito y del barrio de cada sección sale de OpenStreetMap (© colaboradores d
 con `tools/build_barrios.py`, que consulta Nominatim respetando su política de uso (una petición por
 segundo, unas 4.000 en total; se ejecuta una vez y guarda `elecciones/data/barrios/{municipio}.json`).
 Donde OSM tiene el límite del barrio la asignación es exacta; donde solo tiene el nombre, aproximada.
+Se descartan los niveles poco fiables (menos de 4 nombres, menos del 60 % de las secciones o
+más de 25 «distritos»): quedan barrios en 36 capitales y distritos en 15.
 
 No implementado: Senado.

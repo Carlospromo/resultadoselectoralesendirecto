@@ -19,8 +19,13 @@ Diputados, con datos de la API de descargas para medios del Ministerio del Inter
   grandes ciudades (carga bajo demanda),
   para 2026 o 2023, por ganador, participación, % escrutado o % de voto de un partido.
 - Mesas y secciones censales: recuento provisional mesa a mesa (ficheros de mesas de la API),
-  sumado por sección censal, con mapa de secciones, tabla ordenable, avances por mesa e indicadores
-  del INE de cada sección (renta, edad, % de mayores de 65 años, % de población española…).
+  sumado por sección censal, con mapa de secciones (clases por septiles, intervalos iguales o
+  desviación respecto a la media, con leyenda), filtros por distrito censal y, en las 52 capitales de
+  provincia, por distrito y barrio; tabla ordenable, avances por mesa e indicadores del INE de cada
+  sección (renta, edad, % de mayores de 65 años, % de población española…).
+- Correlaciones entre el voto y el Atlas de Distribución de Renta de los Hogares (INE 2024): matriz de
+  Pearson, voto por quintiles de cada indicador y gráfico de dispersión, para el municipio filtrado o
+  para toda la provincia.
 
 ## Arquitectura
 
@@ -42,6 +47,7 @@ navegador ──(cada 30 s)──► Django ──(solo si cambia el envío)─�
 | `elecciones/ine.py` | Indicadores del INE por sección y municipio (ficheros de `elecciones/data/ine/`) |
 | `tools/build_sections_geojson.py` | Genera las secciones censales de toda España (INE, seccionado 2025), una por provincia |
 | `tools/build_ine_data.py` | Descarga del INE el Atlas de Distribución de Renta de los Hogares por sección y municipio |
+| `tools/build_barrios.py` | Asigna distrito y barrio (OpenStreetMap, vía Nominatim) a las secciones de las 52 capitales |
 | `.mcp.json` | Registra el servidor MCP oficial del INE para los asistentes que trabajan en este repositorio |
 
 ### Protección frente al límite de la API (3.000 peticiones / 5 min por IP)
@@ -89,7 +95,8 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 | `…/api/history` | Resumen de cada envío recibido |
 | `…/api/municipalities/{prov}` | Municipios (y distritos) de una provincia, 2026 y 2023 |
 | `…/api/mesas/{prov}` | Municipios con mesas publicadas en el fichero de mesas de la provincia |
-| `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE |
+| `…/api/mesas/{prov}/secciones` | Todas las secciones de la provincia con sus indicadores del INE (correlaciones) |
+| `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
 | `/healthz` | Estado del servicio y del cortacircuitos |
 
 ### Avances de 2023
@@ -114,5 +121,13 @@ Para consultas propias, el repositorio registra el [servidor MCP oficial del INE
 en `.mcp.json`, fijado a una versión concreta. Claude Code (y otros clientes MCP que lean ese fichero)
 lo arrancan con `uvx`, sin instalar nada más; da acceso a las 110 operaciones del INE con tablas
 publicadas (padrón, EPA, renta, censo electoral…). Detalles en `docs/ine-mcp.md`.
+
+### Distritos y barrios
+
+Los distritos censales del INE solo tienen número. Para las 52 capitales de provincia, el nombre del
+distrito y del barrio de cada sección sale de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL)
+con `tools/build_barrios.py`, que consulta Nominatim respetando su política de uso (una petición por
+segundo, unas 4.000 en total; se ejecuta una vez y guarda `elecciones/data/barrios/{municipio}.json`).
+Donde OSM tiene el límite del barrio la asignación es exacta; donde solo tiene el nombre, aproximada.
 
 No implementado: Senado.

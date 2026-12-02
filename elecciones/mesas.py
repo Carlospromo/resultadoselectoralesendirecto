@@ -203,10 +203,14 @@ def municipality(prov, muni_code):
     if mu is None:
         return {"parties": [], "sections": [], "mesas": [], "summary": None, "ine": ine.metadata(prov)}
     ine_secs = ine.sections(prov)
+    names = ine.barrios(muni_code)
+    named = names.get("sections", {})
     sections = []
     for s in mu["sections"]:
         row = dict(s)
         row["ine"] = ine_secs.get(s["cusec"])
+        if s["cusec"] in named:
+            row["dname"], row["barrio"] = named[s["cusec"]]
         sections.append(row)
     used = sorted({i for s in sections for i in s["votes"]})
     remap = {old: new for new, old in enumerate(used)}
@@ -224,4 +228,21 @@ def municipality(prov, muni_code):
         "summary": _summary(muni_code, mu),
         "ine": ine.metadata(prov),
         "ine_municipality": ine.municipality(prov, muni_code),
+        "barrios_source": names.get("source"),
     }
+
+
+def province_sections(prov):
+    """Todas las secciones de la provincia (sin mesas), para las correlaciones provinciales."""
+    data = get_province(prov)
+    if data is None:
+        return None
+    ine_secs = ine.sections(prov)
+    keys = ("cusec", "census", "voters", "null", "votes")
+    sections = []
+    for mu in data["municipalities"].values():
+        for s in mu["sections"]:
+            row = {k: s[k] for k in keys}
+            row["ine"] = ine_secs.get(s["cusec"])
+            sections.append(row)
+    return {"parties": data["parties"], "sections": sections, "ine": ine.metadata(prov)}

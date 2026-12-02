@@ -130,6 +130,19 @@ def api_mesas_province(request, prov_code):
 @require_GET
 @json_errors
 @cache_control(public=True, max_age=300)
+def api_mesas_province_sections(request, prov_code):
+    """Todas las secciones de la provincia con sus indicadores del INE (sin mesas)."""
+    if not _PROV_RE.match(prov_code):
+        return JsonResponse({"error": "Provincia no válida"}, status=400)
+    data = mesas.province_sections(prov_code)
+    if data is None:
+        return JsonResponse({"error": "El fichero de mesas de esta provincia aún no está publicado"}, status=503)
+    return JsonResponse(data)
+
+
+@require_GET
+@json_errors
+@cache_control(public=True, max_age=300)
 def api_mesas_municipality(request, prov_code, muni_code):
     """Secciones censales y mesas de un municipio, con indicadores del INE."""
     if not _PROV_RE.match(prov_code) or not _MUNI_RE.match(muni_code) or muni_code[:2] != prov_code:

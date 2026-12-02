@@ -315,30 +315,58 @@
                 <div class="map-controls sc-controls">
                     <select autocomplete="off" id="sc-province" aria-label="Provincia"></select>
                     <select autocomplete="off" id="sc-muni" aria-label="Municipio"></select>
-                    <select autocomplete="off" id="sc-metric" aria-label="Magnitud del mapa">
-                        <optgroup label="Resultados {{ year }}">
-                            <option value="winner">Partido ganador</option>
-                            <option value="party">% voto a un partido</option>
-                            <option value="participation">Participaci&oacute;n</option>
-                        </optgroup>
-                        <optgroup label="INE &middot; Atlas de renta de los hogares">
-                            <option value="renta_persona">Renta neta media por persona</option>
-                            <option value="renta_mediana_uc">Mediana de la renta por unidad de consumo</option>
-                            <option value="edad_media">Edad media</option>
-                            <option value="pct_65mas">% de 65 y m&aacute;s a&ntilde;os</option>
-                            <option value="pct_espanola">% poblaci&oacute;n espa&ntilde;ola</option>
-                            <option value="pct_unipersonales">% hogares unipersonales</option>
-                        </optgroup>
-                    </select>
-                    <select autocomplete="off" id="sc-party" style="display:none;" aria-label="Partido"></select>
                 </div>
             </div>
             <div class="province-detail">
+                <div class="sc-filters" id="sc-filters">
+                    <label>Distrito censal
+                        <select autocomplete="off" id="sc-dcens"><option value="">Todos</option></select>
+                    </label>
+                    <label id="sc-dist-wrap" hidden>Distrito
+                        <select autocomplete="off" id="sc-dist"><option value="">Todos</option></select>
+                    </label>
+                    <label id="sc-barrio-wrap" hidden>Barrio
+                        <select autocomplete="off" id="sc-barrio"><option value="">Todos</option></select>
+                    </label>
+                    <button type="button" class="province-btn" id="sc-clear" hidden>Quitar filtros</button>
+                </div>
                 <p id="sc-summary" class="an-summary">Elige una provincia y un municipio para ver el recuento mesa a mesa.</p>
                 <div id="sc-kpis" class="sc-kpis"></div>
             </div>
+            <div class="sc-mapbar">
+                <label>Colorear por
+                    <select autocomplete="off" id="sc-metric" aria-label="Magnitud del mapa">
+                        <optgroup label="Resultados {{ year }}">
+                            <option value="winner">Partido ganador y ventaja</option>
+                            <option value="party">% voto a un partido</option>
+                            <option value="participation">Participaci&oacute;n</option>
+                        </optgroup>
+                        <optgroup label="INE &middot; Atlas de renta de los hogares (2024)">
+                            <option value="renta_persona">Renta neta media por persona</option>
+                            <option value="renta_hogar">Renta neta media por hogar</option>
+                            <option value="renta_mediana_uc">Mediana de la renta por unidad de consumo</option>
+                            <option value="edad_media">Edad media</option>
+                            <option value="pct_menores18">% menores de 18 a&ntilde;os</option>
+                            <option value="pct_65mas">% de 65 y m&aacute;s a&ntilde;os</option>
+                            <option value="pct_espanola">% poblaci&oacute;n espa&ntilde;ola</option>
+                            <option value="pct_unipersonales">% hogares unipersonales</option>
+                            <option value="tam_hogar">Tama&ntilde;o medio del hogar</option>
+                        </optgroup>
+                    </select>
+                </label>
+                <label id="sc-party-wrap" hidden>Partido
+                    <select autocomplete="off" id="sc-party" aria-label="Partido"></select>
+                </label>
+                <label id="sc-class-wrap" hidden>Clases
+                    <select autocomplete="off" id="sc-class" aria-label="Clasificaci&oacute;n">
+                        <option value="quantile">Septiles (mismo n&ordm; de secciones)</option>
+                        <option value="equal">Intervalos iguales</option>
+                        <option value="diverging">Desviaci&oacute;n respecto a la media</option>
+                    </select>
+                </label>
+            </div>
             <div id="sc-map" class="map-container sc-map"></div>
-            <div id="sc-legend" class="map-legend"></div>
+            <div id="sc-legend" class="sc-legend"></div>
             <div class="province-detail">
                 <h3 class="sc-h3">Secciones censales <small id="sc-count"></small></h3>
                 <div class="comparison-table-wrap" style="max-height:560px;">
@@ -348,12 +376,56 @@
                 <div class="comparison-table-wrap" style="max-height:420px;">
                     <table id="sc-mesas" class="an-table"><thead></thead><tbody></tbody></table>
                 </div>
+            </div>
+            <div class="province-detail sc-corr" id="sc-corr">
+                <div class="sc-corr-head">
+                    <h3 class="sc-h3">Voto y perfil socioecon&oacute;mico &middot; correlaciones con el Atlas de renta (INE 2024)</h3>
+                    <label>&Aacute;mbito
+                        <select autocomplete="off" id="sc-corr-scope">
+                            <option value="filter">Municipio (con los filtros aplicados)</option>
+                            <option value="province">Toda la provincia</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="sc-corr-summary" class="an-summary"></p>
+                <h4 class="sc-h4">Coeficiente de correlaci&oacute;n de Pearson entre cada indicador y el voto <small>(de &minus;1 a +1; pulsa una celda para ver su gr&aacute;fico)</small></h4>
+                <div class="comparison-table-wrap"><table id="sc-corr-table" class="an-table sc-corr-table"><thead></thead><tbody></tbody></table></div>
+                <div class="sc-corr-grid">
+                    <div>
+                        <h4 class="sc-h4">Voto por quintiles de
+                            <select autocomplete="off" id="sc-q-ind" aria-label="Indicador"></select>
+                        </h4>
+                        <div class="comparison-table-wrap"><table id="sc-q-table" class="an-table"><thead></thead><tbody></tbody></table></div>
+                        <p class="an-note">Las secciones se ordenan por el indicador y se reparten en cinco grupos con el mismo n&uacute;mero de secciones.
+                            El voto de cada grupo es la suma de sus votos, no la media de porcentajes.</p>
+                    </div>
+                    <div>
+                        <h4 class="sc-h4">Dispersi&oacute;n:
+                            <select autocomplete="off" id="sc-sc-ind" aria-label="Indicador del eje horizontal"></select>
+                            frente a
+                            <select autocomplete="off" id="sc-sc-y" aria-label="Variable del eje vertical"></select>
+                        </h4>
+                        <div class="sc-scatter"><canvas id="sc-scatter"></canvas></div>
+                        <p class="an-note" id="sc-scatter-note"></p>
+                    </div>
+                </div>
+                <p class="an-note">
+                    Cada punto es una secci&oacute;n censal. La correlaci&oacute;n mide si dos variables suben y bajan juntas (+1), en sentido contrario (&minus;1) o sin relaci&oacute;n (0);
+                    a partir de &plusmn;0,5 la relaci&oacute;n es fuerte. Es una asociaci&oacute;n entre territorios, no un comportamiento individual: que una secci&oacute;n
+                    con m&aacute;s renta vote m&aacute;s a un partido no significa que lo voten las personas con m&aacute;s renta (falacia ecol&oacute;gica).
+                    Solo entran las secciones con dato del INE; el n&uacute;mero aparece junto a cada c&aacute;lculo.
+                    El INE recorta los valores de renta m&aacute;s altos (40.089 &euro; por persona y 112.163 &euro; por hogar en 2024), as&iacute; que en los barrios m&aacute;s ricos
+                    la renta real puede ser mayor y la correlaci&oacute;n tiende a quedarse algo corta.
+                </p>
+            </div>
+            <div class="province-detail">
                 <p class="an-note">
                     Recuento provisional de cada mesa (fichero oficial <code>/mesas/getEscrutinio</code> del Ministerio del Interior), publicado al terminar el recuento provisional,
                     y participaci&oacute;n de cada mesa en los avances (<code>/mesas/getAvances</code>). Las mesas se suman por secci&oacute;n censal (provincia + municipio + distrito + secci&oacute;n),
                     el mismo c&oacute;digo que usa el INE. Los porcentajes de voto son sobre voto v&aacute;lido; la participaci&oacute;n, sobre el censo de residentes de la mesa.
                     Indicadores socioecon&oacute;micos: <span id="sc-ine-src">INE, Atlas de Distribuci&oacute;n de Renta de los Hogares</span>; una secci&oacute;n sin dato puede ser nueva o haber cambiado de l&iacute;mites
                     desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2025.
+                    <span id="sc-barrios-src"></span>
                 </p>
             </div>
         </section>

@@ -13,6 +13,8 @@ urlpatterns = [
     path("generales-2026/api/municipalities/<str:prov_code>", views.api_municipalities,
          name="api-municipalities"),
     path("generales-2026/api/mesas/<str:prov_code>", views.api_mesas_province, name="api-mesas"),
+    path("generales-2026/api/mesas/<str:prov_code>/secciones", views.api_mesas_province_sections,
+         name="api-mesas-secciones"),
     path("generales-2026/api/mesas/<str:prov_code>/<str:muni_code>", views.api_mesas_municipality,
          name="api-mesas-municipio"),
     # Dirección antigua del sitio: se conserva solo para no romper enlaces ya compartidos.

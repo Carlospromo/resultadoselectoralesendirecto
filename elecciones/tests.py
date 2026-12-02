@@ -268,3 +268,24 @@ class MesasTests(SimpleTestCase):
         self.assertEqual(sec["votes"][pp], 363)
         # avance 1 ponderado por censo de las dos mesas; avance 2 solo con la mesa A
         self.assertEqual(sec["avances"], [round((621 * 5104 + 646 * 5000) / 1267), 7069])
+
+
+class BarriosTests(SimpleTestCase):
+    def test_nombres_de_nominatim(self):
+        import importlib.util
+        import os
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "build_barrios.py")
+        spec = importlib.util.spec_from_file_location("build_barrios", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        # Polígono de barrio (Madrid): barrio = nombre, distrito = suburb
+        self.assertEqual(mod.names({"addresstype": "quarter", "name": "Recoletos",
+                                    "address": {"quarter": "Recoletos", "suburb": "Salamanca"}}), ("Salamanca", "Recoletos"))
+        # Distrito administrativo explícito
+        self.assertEqual(mod.names({"addresstype": "neighbourhood", "name": "Arroyo del Cuarto",
+                                    "address": {"neighbourhood": "Arroyo del Cuarto", "borough": "Cruz de Humilladero"}}),
+                         ("Cruz de Humilladero", "Arroyo del Cuarto"))
+        # Solo un punto con el nombre del barrio
+        self.assertEqual(mod.names({"addresstype": "suburb", "name": "Franciscanos",
+                                    "address": {"suburb": "Franciscanos", "city": "Albacete"}}), (None, "Franciscanos"))
+        self.assertEqual(len(mod.CAPITALS), 52)

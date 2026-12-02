@@ -341,6 +341,11 @@
                             <option value="party">% voto a un partido</option>
                             <option value="participation">Participaci&oacute;n</option>
                         </optgroup>
+                        <optgroup label="Cambio frente a julio de 2023">
+                            <option value="dparty">Variaci&oacute;n del voto a un partido</option>
+                            <option value="dpart">Variaci&oacute;n de la participaci&oacute;n</option>
+                            <option value="flip">Cambio de primera fuerza</option>
+                        </optgroup>
                         <optgroup label="INE &middot; Atlas de renta de los hogares (2024)">
                             <option value="renta_persona">Renta neta media por persona</option>
                             <option value="renta_hogar">Renta neta media por hogar</option>
@@ -421,7 +426,8 @@
             <div class="province-detail">
                 <p class="an-note">
                     Recuento provisional de cada mesa (fichero oficial <code>/mesas/getEscrutinio</code> del Ministerio del Interior), publicado al terminar el recuento provisional,
-                    y participaci&oacute;n de cada mesa en los avances (<code>/mesas/getAvances</code>). Las mesas se suman por secci&oacute;n censal (provincia + municipio + distrito + secci&oacute;n),
+                    y participaci&oacute;n de cada mesa en los avances (<code>/mesas/getAvances</code>). Julio de 2023: resultados por mesa de Infoelectoral (Ministerio del Interior),
+                    comparados solo en las secciones que conservan c&oacute;digo y cuyo censo var&iacute;a entre un &minus;15 % y un +20 %; PSOE incluye sus federaciones, PP incluye UPN y Sumar/FA agrupa sus confluencias. Las mesas se suman por secci&oacute;n censal (provincia + municipio + distrito + secci&oacute;n),
                     el mismo c&oacute;digo que usa el INE. Los porcentajes de voto son sobre voto v&aacute;lido; la participaci&oacute;n, sobre el censo de residentes de la mesa.
                     Indicadores socioecon&oacute;micos: <span id="sc-ine-src">INE, Atlas de Distribuci&oacute;n de Renta de los Hogares</span>; una secci&oacute;n sin dato puede ser nueva o haber cambiado de l&iacute;mites
                     desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2025.

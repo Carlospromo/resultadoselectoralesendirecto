@@ -142,7 +142,7 @@
         var best = null, second = 0, first = 0;
         Object.keys(votes).forEach(function (i) {
             var v = votes[i];
-            if (best == null || v > first) { second = first; first = v; best = +i; }
+            if (best == null || v > first) { second = first; first = v; best = isNaN(+i) ? i : +i; }
             else if (v > second) second = v;
         });
         return { i: best, first: first, second: second };
@@ -163,6 +163,26 @@
         };
         IND_KEYS.forEach(function (k) { r[k] = s.ine ? s.ine[k] : null; });
         st.top.forEach(function (p) { r["p" + p.i] = pctOf(s.votes[p.i] || 0, valid); });
+        // Comparación con julio de 2023 (solo secciones comparables: mismo código y censo parecido)
+        r.g26 = {};
+        Object.keys(s.votes).forEach(function (i) { var g = st.data.parties[i].group || "OTROS"; r.g26[g] = (r.g26[g] || 0) + s.votes[i]; });
+        r.cmp = !!(s.prev && s.prev.stable);
+        r.hasPrev = !!s.prev;
+        if (r.cmp) {
+            var pv = s.prev, valid23 = pv.voters - pv.null;
+            r.part23 = pctOf(pv.voters, pv.census);
+            r.dpart = r.part - r.part23;
+            r.g23 = pv.groups;
+            r.valid23 = valid23;
+            var w23 = winnerOf(pv.groups);
+            r.win23 = w23.i;
+            var w26g = winnerOf(r.g26).i;
+            r.flip = w23.i != null && w26g != null && w23.i !== w26g ? w26g : null;
+            st.top.forEach(function (p) {
+                var g = st.data.parties[p.i].group || "OTROS";
+                r["d" + p.i] = pctOf(r.g26[g] || 0, valid) - pctOf(pv.groups[g] || 0, valid23);
+            });
+        }
         return r;
     }
 
@@ -243,6 +263,7 @@
     function td(html, style) { return "<td" + (style ? ' style="' + style + '"' : "") + ">" + html + "</td>"; }
     function dot(color) { return '<span class="party-dot" style="background:' + esc(color) + '"></span>'; }
     function p2(v) { return num(v, 2); }
+    function delta(v) { return v == null ? "—" : '<span style="color:' + (v > 0.05 ? "var(--positive)" : v < -0.05 ? "var(--negative)" : "inherit") + '">' + (v > 0 ? "+" : "") + num(v, 2) + "</span>"; }
     function short(s) { return s.length > 14 ? s.slice(0, 13) + "…" : s; }
 
     function renderSections() {
@@ -266,11 +287,18 @@
                 return td(p ? dot(p.color) + esc(p.siglas) : "—", "text-align:left;white-space:nowrap");
             } },
             { id: "margin", label: "Ventaja", title: "Ventaja sobre la segunda fuerza (puntos)", html: function (r) { return td(p2(r.margin)); } },
+            { id: "part23", label: "Partic. 23", title: "Participación en julio de 2023 (secciones comparables)", html: function (r) { return td(r.cmp ? p2(r.part23) : '<span title="Sección nueva o modificada desde 2023">n. c.</span>'); } },
+            { id: "dpart", label: "Δ partic.", title: "Variación de la participación frente a 2023 (puntos)", html: function (r) { return td(r.cmp ? delta(r.dpart) : "—"); } },
         ]);
         top.forEach(function (p) {
             var party = d.parties[p.i];
             cols.push({ id: "p" + p.i, label: dot(party.color) + esc(short(party.siglas)) + " %", title: "% de voto válido a " + party.siglas,
                 html: function (r) { return td(p2(r["p" + p.i])); } });
+        });
+        top.slice(0, 4).forEach(function (p) {
+            var party = d.parties[p.i];
+            cols.push({ id: "d" + p.i, label: "Δ " + esc(short(groupLabel(party))), title: "Variación del voto a " + groupLabel(party) + " frente a 2023 (puntos)",
+                html: function (r) { return td(r.cmp ? delta(r["d" + p.i]) : "—"); } });
         });
         TABLE_IND.forEach(function (k) {
             cols.push({ id: k, label: esc(IND[k].short), title: IND[k].label + " (INE 2024)",
@@ -342,7 +370,8 @@
         $("#sc-summary").innerHTML = "<strong>" + esc(name) + "</strong>" + (scope ? " · " + esc(scope) : "") + ": " + fmt(mesas) + " mesas en " +
             fmt(rows.length) + " secciones censales. " + (lead ? "Primera fuerza: " + dot(lead.color) + "<strong>" + esc(lead.siglas) + "</strong> con el " +
             p2(pctOf(w.first, valid)) + " % del voto válido (" + p2(pctOf(w.first - w.second, valid)) + " puntos de ventaja). " : "") +
-            "Indicadores del INE en " + fmt(withIne) + " de " + fmt(rows.length) + " secciones.";
+            "Indicadores del INE en " + fmt(withIne) + " de " + fmt(rows.length) + " secciones; comparables con 2023, " +
+            fmt(rows.filter(function (r) { return r.cmp; }).length) + ".";
         var kpis = [
             ["Censo", fmt(census)],
             ["Participación", p2(pctOf(voters, census)) + " %"],
@@ -364,12 +393,30 @@
         if (!r) return null;
         if (metric === "participation") return r.part;
         if (metric === "party") return pctOf(r.sv[+$("#sc-party").value] || 0, r.valid);
+        if (metric === "dpart") return r.cmp ? r.dpart : null;
+        if (metric === "dparty") {
+            if (!r.cmp) return null;
+            var g = st.data.parties[+$("#sc-party").value].group || "OTROS";
+            return pctOf(r.g26[g] || 0, r.valid) - pctOf(r.g23[g] || 0, r.valid23);
+        }
         return r[metric];
+    }
+
+    var CHANGE = ["#B2182B", "#E07B67", "#F4C5B5", "#5b6573", "#B5D9E6", "#5AA7C9", "#1F5F8B"];
+    var CHANGE_CUTS = [-5, -2, -0.5, 0.5, 2, 5];
+    function changeScale(values) {
+        var v = values.filter(function (x) { return x != null && isFinite(x); });
+        if (!v.length) return null;
+        var lo = [-Infinity].concat(CHANGE_CUTS), hi = CHANGE_CUTS.concat([Infinity]);
+        var names = ["cae más de 5 pts", "cae 2-5 pts", "cae 0,5-2 pts", "estable (±0,5)", "sube 0,5-2 pts", "sube 2-5 pts", "sube más de 5 pts"];
+        return { classes: CHANGE.map(function (c, i) { return { lo: Math.max(lo[i], Math.min.apply(null, v)), hi: Math.min(hi[i], Math.max.apply(null, v)), color: c, name: names[i], fixedHi: hi[i] }; }),
+            min: Math.min.apply(null, v), max: Math.max.apply(null, v), change: true };
     }
 
     function metricFmt(v, metric) {
         if (v == null) return "—";
         if (metric === "participation" || metric === "party") return num(v, 2) + " %";
+        if (metric === "dpart" || metric === "dparty") return (v > 0 ? "+" : "") + num(v, 2) + " pts";
         var m = IND[metric];
         return indFmt(v, metric) + (m.unit === "€" ? " €" : m.unit === "%" ? " %" : "");
     }
@@ -405,6 +452,7 @@
 
     function classOf(v, scale) {
         if (v == null || !scale) return null;
+        if (scale.change) { for (var j = 0; j < scale.classes.length; j++) if (v < scale.classes[j].fixedHi) return j; return scale.classes.length - 1; }
         for (var i = 0; i < scale.classes.length; i++) if (v <= scale.classes[i].hi) return i;
         return scale.classes.length - 1;
     }
@@ -447,6 +495,11 @@
             var p = r.winner != null ? st.data.parties[r.winner] : null, mc = marginClass(r.margin);
             return Object.assign(base, { fillColor: p ? p.color : NODATA, fillOpacity: mc == null ? 0.2 : MARGINS[mc][2] });
         }
+        if (st.metric === "flip") {
+            if (!r.cmp) return Object.assign(base, { fillColor: NODATA, fillOpacity: 0.15 });
+            if (r.flip == null) return Object.assign(base, { fillColor: "#8A98A8", fillOpacity: 0.22 });
+            return Object.assign(base, { fillColor: GROUP_COLORS[r.flip] || NODATA, fillOpacity: 0.9 });
+        }
         var c = classOf(metricValue(r, st.metric), st.scale);
         return Object.assign(base, { fillColor: c == null ? NODATA : st.scale.classes[c].color, fillOpacity: c == null ? 0.35 : 0.88 });
     }
@@ -462,18 +515,35 @@
         st.top.slice(0, 4).forEach(function (t) {
             if (t.i !== r.winner) lines.push(dot(d.parties[t.i].color) + esc(d.parties[t.i].siglas) + " " + p2(r["p" + t.i]) + " %");
         });
-        if (st.metric !== "winner" && st.metric !== "participation") {
+        if (r.cmp) {
+            var g23 = r.win23 != null ? GROUP_NAMES[r.win23] : "—";
+            lines.push("2023: participación " + p2(r.part23) + " % (" + (r.dpart > 0 ? "+" : "") + p2(r.dpart) + " pts) · 1.ª fuerza " + esc(g23));
+        } else if (r.hasPrev) {
+            lines.push("<em>Sección modificada desde 2023: no se compara</em>");
+        } else {
+            lines.push("<em>Sección nueva: sin datos de 2023</em>");
+        }
+        if (st.metric !== "winner" && st.metric !== "participation" && st.metric !== "flip") {
             lines.push("<strong>" + esc(metricLabel()) + ": " + metricFmt(metricValue(r, st.metric), st.metric) + "</strong>");
         }
         if (r.renta_persona != null && st.metric.indexOf("renta") !== 0) lines.push("Renta/persona: " + indFmt(r.renta_persona, "renta_persona") + " € · Edad media: " + num(r.edad_media, 1));
         return lines.join("<br>");
     }
 
+    var GROUP_NAMES = { PP: "PP", PSOE: "PSOE", VOX: "VOX", SUMAR: "Sumar / FA", ERC: "ERC", JUNTS: "Junts", BILDU: "EH Bildu", PNV: "PNV", BNG: "BNG", CC: "CC",
+        ADELANTE: "Adelante Andalucía", SALF: "SALF", PODEMOS: "Podemos", OTROS: "Otros" };
+    var GROUP_COLORS = { PP: "#1F6FB2", PSOE: "#E3001B", VOX: "#5AB52B", SUMAR: "#C2185B", ERC: "#F5A623", JUNTS: "#00B3A4", BILDU: "#00A19A", PNV: "#2E8B57",
+        BNG: "#7EC8E3", CC: "#F2C200", ADELANTE: "#3BA55C", SALF: "#6D4C41", PODEMOS: "#7B3FA0", OTROS: "#9AA5B1" };
+    function groupLabel(p) { return GROUP_NAMES[p.group] || p.siglas; }
+
     function metricLabel() {
         var m = st.metric;
         if (m === "party") return "% voto a " + st.data.parties[+$("#sc-party").value].siglas;
         if (m === "participation") return "Participación";
         if (m === "winner") return "Partido ganador";
+        if (m === "flip") return "Cambio de primera fuerza frente a 2023";
+        if (m === "dpart") return "Variación de la participación frente a 2023";
+        if (m === "dparty") return "Variación del voto a " + groupLabel(st.data.parties[+$("#sc-party").value]) + " frente a 2023";
         return IND[m].label;
     }
 
@@ -488,7 +558,8 @@
         if (st.metric !== "winner") {
             var method = $("#sc-class").value;
             var palette = st.metric === "party" ? partyRamp(d.parties[+$("#sc-party").value].color) : SEQ;
-            st.scale = classify(st.filtered.map(function (r) { return metricValue(r, st.metric); }), method, palette);
+            var vals = st.filtered.map(function (r) { return metricValue(r, st.metric); });
+            st.scale = st.metric === "flip" ? null : (st.metric === "dpart" || st.metric === "dparty") ? changeScale(vals) : classify(vals, method, palette);
         }
         if (st.layer) st.map.removeLayer(st.layer);
         st.layer = L.geoJSON({ type: "FeatureCollection", features: feats }, {
@@ -533,19 +604,27 @@
                     var label = m[1] === Infinity ? "≥ " + m[0] + " pts" : m[0] + "–" + m[1] + " pts";
                     return '<span class="sc-leg-m"><i style="background:rgba(232,237,242,' + m[2] + ')"></i>' + label + " <small>(" + n + ")</small></span>";
                 }).join("") + "</div>";
+        } else if (st.metric === "flip") {
+            var fc = {}, same = 0, nc = 0;
+            rows.forEach(function (r) { if (!r.cmp) nc++; else if (r.flip == null) same++; else fc[r.flip] = (fc[r.flip] || 0) + 1; });
+            html = '<div class="sc-leg-title">Cambio de primera fuerza frente a 2023 <small>color del nuevo ganador</small></div><div class="sc-leg-rows">' +
+                Object.keys(fc).sort(function (a, b) { return fc[b] - fc[a]; }).map(function (g) {
+                    return legendRow(GROUP_COLORS[g], "Pasa a " + esc(GROUP_NAMES[g]), fc[g], rows.length, 0.9);
+                }).join("") + legendRow("#8A98A8", "Mismo ganador que en 2023", same, rows.length, 0.5) +
+                (nc ? legendRow(NODATA, "No comparable con 2023", nc, rows.length, 0.6) : "") + "</div>";
         } else if (!st.scale) {
             html = '<div class="sc-leg-title">' + esc(metricLabel()) + "</div><p class=\"sc-leg-empty\">Sin datos para esta magnitud en las secciones visibles.</p>";
         } else {
             var counts = st.scale.classes.map(function () { return 0; }), nodata = 0;
             rows.forEach(function (r) { var c = classOf(metricValue(r, st.metric), st.scale); if (c == null) nodata++; else counts[c]++; });
             var method = $("#sc-class").value;
-            var sub = method === "diverging" ? "media de las secciones " + metricFmt(st.scale.mean, st.metric) + " · cortes a ±0,5 y ±1,5 desviaciones típicas (σ = " + metricFmt(st.scale.sd, st.metric) + ")"
+            var sub = st.scale.change ? "puntos; solo secciones comparables (mismo código y censo parecido)" : method === "diverging" ? "media de las secciones " + metricFmt(st.scale.mean, st.metric) + " · cortes a ±0,5 y ±1,5 desviaciones típicas (σ = " + metricFmt(st.scale.sd, st.metric) + ")"
                 : method === "equal" ? "intervalos iguales" : "septiles: cada color agrupa ~1/7 de las secciones";
             html = '<div class="sc-leg-title">' + esc(metricLabel()) + " <small>" + esc(sub) + "</small></div>" +
                 '<div class="sc-leg-rows">' + st.scale.classes.map(function (c, i) {
-                    var label = metricFmt(c.lo, st.metric) + " – " + metricFmt(c.hi, st.metric) + (c.name ? " · " + c.name : "");
+                    var label = st.scale.change ? c.name : metricFmt(c.lo, st.metric) + " – " + metricFmt(c.hi, st.metric) + (c.name ? " · " + c.name : "");
                     return legendRow(c.color, esc(label), counts[i], rows.length, 0.88);
-                }).join("") + (nodata ? legendRow(NODATA, "Sin dato", nodata, rows.length, 0.6) : "") + "</div>" +
+                }).join("") + (nodata ? legendRow(NODATA, st.scale.change ? "No comparable con 2023" : "Sin dato", nodata, rows.length, 0.6) : "") + "</div>" +
                 '<div class="sc-leg-range">Mínimo ' + metricFmt(st.scale.min, st.metric) + " · máximo " + metricFmt(st.scale.max, st.metric) + "</div>";
         }
         $("#sc-legend").innerHTML = html;
@@ -849,8 +928,8 @@
 
     function syncMapControls() {
         var m = $("#sc-metric").value;
-        $("#sc-party-wrap").hidden = m !== "party";
-        $("#sc-class-wrap").hidden = m === "winner";
+        $("#sc-party-wrap").hidden = m !== "party" && m !== "dparty";
+        $("#sc-class-wrap").hidden = ["winner", "flip", "dpart", "dparty"].indexOf(m) >= 0;
     }
 
     $("#sc-province").addEventListener("change", function () { changeProvince(this.value); });

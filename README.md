@@ -122,6 +122,15 @@ en `.mcp.json`, fijado a una versión concreta. Claude Code (y otros clientes MC
 lo arrancan con `uvx`, sin instalar nada más; da acceso a las 110 operaciones del INE con tablas
 publicadas (padrón, EPA, renta, censo electoral…). Detalles en `docs/ine-mcp.md`.
 
+### Resultados de 2023 por mesa
+
+Infoelectoral no publica una API: el ZIP oficial de mesas del Congreso de julio de 2023
+(`02202307_MESA.zip`) está en `elecciones/data/raw/` y se convierte en un JSON por provincia con
+`python tools/import_mesas_2023.py elecciones/data/raw/02202307_MESA.zip elecciones/data/mesas2023`
+(lector en `elecciones/infoelectoral.py`, según el FICHEROS.doc oficial). El panel de secciones compara
+2026 con 2023 solo en las secciones comparables: mismo código y censo entre un −15 % y un +20 %.
+Los indicadores del INE de 2022 (`elecciones/data/ine/2022/`) acompañan a 2023.
+
 ### Distritos y barrios
 
 Los distritos censales del INE solo tienen número. Para las 52 capitales de provincia, el nombre del

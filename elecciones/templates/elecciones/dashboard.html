@@ -64,6 +64,7 @@
             <a href="#sec-territorio" data-section="sec-territorio">Territorio</a>
             <a href="#sec-resultados" data-section="sec-resultados">Resultados</a>
             <a href="#sec-mapa" data-section="sec-mapa">Mapa</a>
+            <a href="#sec-secciones" data-section="sec-secciones">Secciones</a>
             <a href="#sec-escano" data-section="sec-escano">&Uacute;ltimo esca&ntilde;o</a>
             <a href="#sec-comparativa" data-section="sec-comparativa">Comparativa {{ prev_year }}</a>
             <a href="{% url 'landing:como-se-obtienen-los-datos' %}">Fuentes</a>
@@ -307,6 +308,56 @@
             <div id="map-legend" class="map-legend"></div>
         </section>
 
+        <!-- MESAS Y SECCIONES CENSALES -->
+        <section class="panel panel-map panel-secciones" id="sec-secciones">
+            <div class="panel-header">
+                <h2>Mesas y secciones censales &middot; {{ year }}</h2>
+                <div class="map-controls sc-controls">
+                    <select autocomplete="off" id="sc-province" aria-label="Provincia"></select>
+                    <select autocomplete="off" id="sc-muni" aria-label="Municipio"></select>
+                    <select autocomplete="off" id="sc-metric" aria-label="Magnitud del mapa">
+                        <optgroup label="Resultados {{ year }}">
+                            <option value="winner">Partido ganador</option>
+                            <option value="party">% voto a un partido</option>
+                            <option value="participation">Participaci&oacute;n</option>
+                        </optgroup>
+                        <optgroup label="INE &middot; Atlas de renta de los hogares">
+                            <option value="renta_persona">Renta neta media por persona</option>
+                            <option value="renta_mediana_uc">Mediana de la renta por unidad de consumo</option>
+                            <option value="edad_media">Edad media</option>
+                            <option value="pct_65mas">% de 65 y m&aacute;s a&ntilde;os</option>
+                            <option value="pct_espanola">% poblaci&oacute;n espa&ntilde;ola</option>
+                            <option value="pct_unipersonales">% hogares unipersonales</option>
+                        </optgroup>
+                    </select>
+                    <select autocomplete="off" id="sc-party" style="display:none;" aria-label="Partido"></select>
+                </div>
+            </div>
+            <div class="province-detail">
+                <p id="sc-summary" class="an-summary">Elige una provincia y un municipio para ver el recuento mesa a mesa.</p>
+                <div id="sc-kpis" class="sc-kpis"></div>
+            </div>
+            <div id="sc-map" class="map-container sc-map"></div>
+            <div id="sc-legend" class="map-legend"></div>
+            <div class="province-detail">
+                <h3 class="sc-h3">Secciones censales <small id="sc-count"></small></h3>
+                <div class="comparison-table-wrap" style="max-height:560px;">
+                    <table id="sc-table" class="an-table"><thead></thead><tbody></tbody></table>
+                </div>
+                <h3 class="sc-h3" id="sc-mesas-title">Mesas <small>(pulsa una secci&oacute;n de la tabla o del mapa)</small></h3>
+                <div class="comparison-table-wrap" style="max-height:420px;">
+                    <table id="sc-mesas" class="an-table"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="an-note">
+                    Recuento provisional de cada mesa (fichero oficial <code>/mesas/getEscrutinio</code> del Ministerio del Interior), publicado al terminar el recuento provisional,
+                    y participaci&oacute;n de cada mesa en los avances (<code>/mesas/getAvances</code>). Las mesas se suman por secci&oacute;n censal (provincia + municipio + distrito + secci&oacute;n),
+                    el mismo c&oacute;digo que usa el INE. Los porcentajes de voto son sobre voto v&aacute;lido; la participaci&oacute;n, sobre el censo de residentes de la mesa.
+                    Indicadores socioecon&oacute;micos: <span id="sc-ine-src">INE, Atlas de Distribuci&oacute;n de Renta de los Hogares</span>; una secci&oacute;n sin dato puede ser nueva o haber cambiado de l&iacute;mites
+                    desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2025.
+                </p>
+            </div>
+        </section>
+
         <!-- LAST SEAT TRACKER -->
         <section class="panel panel-last-seat" id="sec-escano">
             <div class="panel-header">
@@ -345,7 +396,7 @@
         <p>
             <a href="/" style="color:var(--text-muted);text-decoration:none;">resultadoselectoralesendirecto.es</a>
             &middot; Elecciones Generales 2026 &middot; Congreso &middot; Datos provisionales &middot;
-            Fuente: Ministerio del Interior &middot; Cartograf&iacute;a: IGN (es-atlas)
+            Fuente: Ministerio del Interior &middot; Cartograf&iacute;a: IGN (es-atlas) e INE &middot; Indicadores socioecon&oacute;micos: INE
         </p>
     </footer>
 
@@ -353,5 +404,6 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     {{ app_config|json_script:"app-config" }}
     <script src="{% static 'elecciones/js/app.js' %}"></script>
+    <script src="{% static 'elecciones/js/secciones.js' %}"></script>
 </body>
 </html>

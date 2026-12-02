@@ -9,7 +9,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
 import config
-from elecciones import api_client, prev_avances, store
+from elecciones import api_client, mesas, prev_avances, store
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +45,7 @@ def dashboard(request):
         "geo_provinces": static("elecciones/data/provinces.geojson"),
         "geo_municipalities": static("elecciones/data/municipalities/"),
         "geo_districts": static("elecciones/data/districts/"),
+        "geo_sections": static("elecciones/data/sections/"),
         "district_provinces": config.DISTRICT_PROVINCES,
         "election_date": config.ELECTION_DATE_ISO,
         "schedule": config.ELECTION_SCHEDULE,
@@ -107,6 +108,35 @@ def api_municipalities(request, prov_code):
     data = store.get_municipios(prov_code)
     if data["current"] is None and data["prev"] is None:
         return JsonResponse({"error": "Datos municipales no disponibles"}, status=503)
+    return JsonResponse(data)
+
+
+_MUNI_RE = re.compile(r"^\d{5}$")
+
+
+@require_GET
+@json_errors
+@cache_control(public=True, max_age=300)
+def api_mesas_province(request, prov_code):
+    """Municipios de la provincia con mesas publicadas (fichero de mesas)."""
+    if not _PROV_RE.match(prov_code):
+        return JsonResponse({"error": "Provincia no válida"}, status=400)
+    data = mesas.province_summary(prov_code)
+    if data is None:
+        return JsonResponse({"error": "El fichero de mesas de esta provincia aún no está publicado"}, status=503)
+    return JsonResponse(data)
+
+
+@require_GET
+@json_errors
+@cache_control(public=True, max_age=300)
+def api_mesas_municipality(request, prov_code, muni_code):
+    """Secciones censales y mesas de un municipio, con indicadores del INE."""
+    if not _PROV_RE.match(prov_code) or not _MUNI_RE.match(muni_code) or muni_code[:2] != prov_code:
+        return JsonResponse({"error": "Municipio no válido"}, status=400)
+    data = mesas.municipality(prov_code, muni_code)
+    if data is None:
+        return JsonResponse({"error": "El fichero de mesas de esta provincia aún no está publicado"}, status=503)
     return JsonResponse(data)
 
 

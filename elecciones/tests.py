@@ -228,3 +228,43 @@ class ProtectionTests(SimpleTestCase):
             with self.assertRaises(api_client.ApiBlocked):
                 api_client.get_envio()
             self.assertEqual(len(t.calls), 3)
+
+
+class MesasTests(SimpleTestCase):
+    """Ficheros de mesas (manual, apartado 2.4), con líneas reales del 29N."""
+
+    ESCRUTINIO = (
+        "2611300312;08;42;9;173;01;001;A;4217301001A ;99;99;00001;00000621;00000621;10000;00000502;08084;"
+        "00000119;01916;00000007;00141;00000006;00120;0007;PP ;00000185;03727;0001;PSOE ;00000177;03566;"
+        "0006;VOX ;00000037;00745;0000; ;00000000;00000;\n"
+        "2611300312;08;42;9;173;01;001;B;4217301001B ;99;99;00001;00000646;00000646;10000;00000503;07786;"
+        "00000143;02214;00000003;00060;00000004;00080;0007;PP ;00000178;03567;0001;PSOE ;00000190;03807;"
+        "0006;VOX ;00000060;01202;0000; ;00000000;00000;\n"
+    )
+    AVANCES = (
+        "2611300416;08;42;9;173;01;001;A;4217301001A ;99;99;00001;00001;00000;00000621;00000621;00000000;"
+        "00001;00000621;05104;00001;00000621;07069;\n"
+        "2611300416;08;42;9;173;01;001;B;4217301001B ;99;99;00001;00001;00000;00000646;00000646;00000000;"
+        "00001;00000646;05000;00000;00000000;00000;\n"
+    )
+
+    def test_parse_y_agrega_por_seccion(self):
+        from elecciones import mesas
+        esc = mesas.parse_escrutinio(self.ESCRUTINIO)
+        self.assertEqual(len(esc), 2)
+        self.assertEqual((esc[0]["muni"], esc[0]["district"], esc[0]["section"], esc[0]["mesa"]), ("173", "01", "001", "A"))
+        self.assertEqual((esc[0]["census"], esc[0]["voters"], esc[0]["blank"], esc[0]["null"]), (621, 502, 7, 6))
+        self.assertEqual([p["siglas"] for p in esc[0]["parties"]], ["PP", "PSOE", "VOX"])
+        av = mesas.parse_avances(self.AVANCES)
+        self.assertEqual(av[("173", "01", "001", "A")]["avances"], [{"census": 621, "pct": 5104}, {"census": 621, "pct": 7069}])
+        self.assertIsNone(av[("173", "01", "001", "B")]["avances"][1])   # sin notificar el 2.º avance
+        data = mesas.build_province("42", esc, av, Catalog([]))
+        mu = data["municipalities"]["42173"]
+        self.assertEqual(len(mu["mesas"]), 2)
+        sec = mu["sections"][0]
+        self.assertEqual(sec["cusec"], "4217301001")
+        self.assertEqual((sec["mesas"], sec["census"], sec["voters"], sec["null"]), (2, 1267, 1005, 10))
+        pp = [i for i, p in enumerate(data["parties"]) if p["siglas"] == "PP"][0]
+        self.assertEqual(sec["votes"][pp], 363)
+        # avance 1 ponderado por censo de las dos mesas; avance 2 solo con la mesa A
+        self.assertEqual(sec["avances"], [round((621 * 5104 + 646 * 5000) / 1267), 7069])

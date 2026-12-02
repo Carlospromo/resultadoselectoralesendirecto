@@ -11,7 +11,8 @@ Se toma el último año publicado de dos familias de tablas, una por provincia:
   % de 65 y más, tamaño medio del hogar, % hogares unipersonales y
   % población española.
 
-    python tools/build_ine_data.py elecciones/data/ine
+    python tools/build_ine_data.py elecciones/data/ine            # último año publicado
+    python tools/build_ine_data.py elecciones/data/ine/2022 2022  # un año concreto
 
 Salida: {prov}.json -> {"year": {...}, "sections": {CUSEC: {...}}, "municipalities": {INE: {...}}}
 No necesita credenciales. Se ejecuta una vez al año, cuando el INE publica el ADRH.
@@ -78,7 +79,7 @@ def is_base(meta):
     return not any(m.get("T3_Variable") == "Tipo de dato" and m.get("Nombre") != "Dato base" for m in meta)
 
 
-def main(dst):
+def main(dst, year=None):
     os.makedirs(dst, exist_ok=True)
     out = {}
     with httpx.Client(timeout=120, headers={"User-Agent": "resultadoselectoralesendirecto/1.0"}) as client:
@@ -95,8 +96,9 @@ def main(dst):
                       if v.get("Nombre") in names]
             n = 0
             for v in values:
-                series = get(client, f"DATOS_TABLA/{t['Id']}", nult=1, tip="AM",
-                             tv=f"{v['FK_Variable']}:{v['Id']}")
+                when = {"date": f"{year}0101"} if year else {"nult": 1}
+                series = get(client, f"DATOS_TABLA/{t['Id']}", tip="AM",
+                             tv=f"{v['FK_Variable']}:{v['Id']}", **when)
                 if not isinstance(series, list):
                     print("  aviso:", t["Id"], v["Nombre"], series)
                     continue
@@ -124,4 +126,4 @@ def main(dst):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

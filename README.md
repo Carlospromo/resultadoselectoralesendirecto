@@ -131,6 +131,15 @@ Infoelectoral no publica una API: el ZIP oficial de mesas del Congreso de julio 
 2026 con 2023 solo en las secciones comparables: mismo código y censo entre un −15 % y un +20 %.
 Los indicadores del INE de 2022 (`elecciones/data/ine/2022/`) acompañan a 2023.
 
+### Mesas atípicas (escrutinio general)
+
+`python tools/informe/mesas_atipicas.py carpeta_mesas_2026 espana.json totales.json salida.json salida.xlsx`
+revisa todas las mesas del recuento provisional: aritmética del acta, votos anotados en la fila de otra
+candidatura (intercambios y ceros sospechosos), mesas muy distintas de las demás de su sección, nulos y
+blancos anómalos, cambios frente a 2023 y avances incoherentes. Descarta las diferencias que ya existían en
+2023, señala la mesa probablemente errónea y estima el efecto de corregir cada caso en los últimos escaños.
+Ninguno de sus avisos prueba una irregularidad.
+
 ### Distritos y barrios
 
 Los distritos censales del INE solo tienen número. Para las 52 capitales de provincia, el nombre del

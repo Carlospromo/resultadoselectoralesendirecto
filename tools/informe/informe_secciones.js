@@ -14,6 +14,8 @@ const path = require("path");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i < 0 ? d : (args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : true); };
 const R = JSON.parse(fs.readFileSync(String(opt("datos")), "utf8"));
+const MA = opt("mesas", null) ? JSON.parse(fs.readFileSync(String(opt("mesas")), "utf8")) : null;   // de mesas_atipicas.py
+const ONLY_MESAS = !!opt("solo-mesas", false);
 const OUT = String(opt("out", "secciones.pdf"));
 const AUTHOR = opt("autor", null) ? String(opt("autor")) : "";
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -488,6 +490,84 @@ function chCapitales() {
   });
 }
 
+
+// ═════════ 11 · Mesas a revisar en el escrutinio general ═════════
+function chMesas() {
+  if (!MA) return;
+  const CS = MA.cases, SEVN = { 3: "Alta", 2: "Media", 1: "Baja" }, SEVC = { 3: C.coral, 2: "#E0A100", 1: C.grey };
+  const nonAv = CS.filter(c => c.code !== "A4"), av = CS.filter(c => c.code === "A4");
+  const cnt = sv => CS.filter(c => c.sev === sv).length;
+  const nMesas = Object.values(MA.stats).reduce((a, s) => a + s.mesas, 0), nStruct = Object.values(MA.stats).reduce((a, s) => a + (s.structural || 0), 0);
+  const byCode = k => CS.filter(c => c.code === k).length;
+  const sevTag = c => `<span class="st" style="background:${SEVC[c.sev]}">${SEVN[c.sev]}</span>`;
+  const mesaTxt = c => c.likely ? `<b>${esc(c.likely)}</b>${c.mesas.length > 1 ? ` <span class="mut">(de ${c.mesas.length})</span>` : ""}` : `<span class="mut">${esc(c.mesas.join(", "))}</span>`;
+  const short = t => esc(t.length > 96 ? t.slice(0, 94) + "…" : t);
+  const grpJS = x => /PSOE|PSC/.test(x) ? "PSOE" : /^FA$|FRENTE AMPLIO|FRONT|SUMAR|COMPROM/i.test(x) ? "SUMAR" : /PP$|^PP/.test(x) ? "PP" : x;
+  const touches = (c, s) => c.parties.some(x => [s.ultima, s.proxima].includes(x) || [grpJS(s.ultima || ""), grpJS(s.proxima || "")].includes(grpJS(x)));
+  const TESTS = [["A1", "Aritmética del acta", "Candidaturas + blancos + nulos ≠ votantes, o votantes > censo."],
+    ["A2", "Intercambio de votos", "Una candidatura con muchos más votos y otra con muchos menos de lo esperado por las otras mesas de la sección, en cantidades parecidas: votos anotados en la fila equivocada."],
+    ["A3", "Cero sospechoso", "Un partido con al menos un 12 % en el resto de la sección y con peso en la provincia no obtiene ningún voto en una mesa de 100 o más votos válidos."],
+    ["M1", "Voto muy distinto en la sección", "Más de 12 puntos de diferencia con las otras mesas de la sección y desviación tipificada > 5 (ajustada por la variabilidad normal entre mesas)."],
+    ["M2", "Participación muy distinta", "Más de 15 puntos de diferencia con el resto de la sección (z > 5)."],
+    ["M3", "Nulos o blancos anómalos", "Más del 5 %, más de 4 veces la mediana provincial y al menos 15."],
+    ["M4", "Cambio frente a 2023 en la mesa", "La mesa cambia frente a su resultado de 2023 más de 15 puntos más que las otras mesas de su sección."],
+    ["B1", "Cambio extremo (mesa única)", "Sección de una sola mesa con un cambio frente a 2023 de más de 20 puntos sobre la mediana provincial."],
+    ["A4", "Avance incoherente", "El avance de las 18:00 supera la participación final de la mesa. Suele ser un error en el avance; si no, faltan votantes en el acta."]];
+  const seats = Object.entries(MA.seat).map(([p, s]) => ({ p, name: MA.provinces[p], ...s, cases: CS.filter(c => c.prov === p && c.code !== "A4") }));
+  const rel = seats.filter(s => s.relevant);
+  const tight = seats.filter(s => s.margin && s.margin < 2500).sort((a, b) => a.margin - b.margin);
+
+  page({ anchor: "mesas", label: "11 · Mesas a revisar en el escrutinio general", region: "11 · Mesas", chapter: "Mesas a revisar en el escrutinio general", chapterSmall: "Capítulo 11",
+    kicker: "Control de calidad del recuento provisional", title: "Qué mesas conviene comprobar del 4 al 7 de diciembre",
+    lead: `Se han analizado las ${fmt(nMesas)} mesas escrutadas buscando resultados incoherentes o estadísticamente improbables. La mayoría responden a errores al transcribir el acta (votos anotados en la fila de otra candidatura), que el escrutinio general puede corregir. Ninguno de estos avisos prueba una irregularidad.`,
+    body: `<div class="tiles"><div><small>Mesas analizadas</small><b>${fmt(nMesas)}</b><span>todas las escrutadas</span></div>
+      <div style="border-top-color:${C.coral}"><small>Casos de gravedad alta</small><b style="color:${C.coral}">${cnt(3)}</b><span>revisión prioritaria</span></div>
+      <div style="border-top-color:#E0A100"><small>Gravedad media</small><b style="color:#B88400">${cnt(2)}</b><span>${fmt(cnt(2) - av.filter(c => c.sev === 2).length)} de resultado y ${fmt(av.filter(c => c.sev === 2).length)} de avance</span></div>
+      <div><small>Gravedad baja</small><b>${cnt(1)}</b><span>${fmt(nStruct)} diferencias descartadas por existir ya en 2023</span></div></div>
+    <table class="dense"><thead><tr><th class="l">Prueba</th><th class="l">Qué detecta</th><th>Casos</th></tr></thead><tbody>
+      ${TESTS.map(([k, n, d]) => `<tr><td class="l b">${k} · ${n}</td><td class="l wrap" style="white-space:normal">${d}</td><td class="b">${byCode(k)}</td></tr>`).join("")}</tbody></table>
+    ${list([
+      `<b>Las actas cuadran aritméticamente:</b> en las ${fmt(nMesas)} mesas, los votos a candidaturas más blancos y nulos suman exactamente los votantes, y ninguna supera su censo. Los errores no son de suma, sino de <b>reparto entre candidaturas</b>.`,
+      `<b>El patrón dominante en los casos graves es el salto de fila:</b> los votos de un partido grande aparecen en la línea de una candidatura minoritaria (PP en PACMA o en PCTE, PSOE en FO, VOX en FO) y el partido grande queda casi a cero.`,
+      `<b>Cada caso agrupa los avisos de una sección</b> e indica la mesa probablemente errónea: la que tiene el cero sospechoso, la que más se aparta de su propio resultado de 2023 o, si no hay historial, la que más se aleja del resto de su municipio.`,
+      rel.length ? `<b>${rel.map(s => esc(s.name)).join(" y ")}: los casos detectados podrían afectar al último escaño.</b> ${rel.map(s => `En ${esc(s.name)} el último escaño (${esc(s.ultima)}) se decide por ${fmt(s.margin)} votos frente a ${esc(s.proxima)}, y los casos que afectan a esas dos candidaturas suman ${fmt(s.votes_parties)} votos en cuestión.`).join(" ")}` : `Ningún conjunto de casos alcanza el margen de un último escaño.`])}` });
+
+  const top = nonAv.filter(c => c.sev >= 2).slice(0, 27);
+  page({ anchor: "mesas-top", region: "11 · Mesas", kicker: "Casos prioritarios en toda España", title: "Los casos que más votos ponen en cuestión",
+    lead: "Casos de gravedad alta y media (sin los avances incoherentes), ordenados por gravedad y por votos en cuestión. «Mesa» es la probablemente errónea (distrito-sección-mesa).",
+    body: `<table class="dense pv"><thead><tr><th>Grav.</th><th class="l">Provincia</th><th class="l">Municipio</th><th class="l">Mesa</th><th class="l">Qué ocurre</th><th>Votos</th></tr></thead><tbody>
+      ${top.map(c => `<tr><td>${sevTag(c)}</td><td class="l">${esc(c.pname)}</td><td class="l">${esc(c.mname)}</td><td class="l">${mesaTxt(c)}</td><td class="l">${short(c.details[0].replace(/^[^:]+: /, ""))}</td><td class="b">${fmt(c.votes)}</td></tr>`).join("")}</tbody></table>` });
+
+  page({ anchor: "mesas-escanos", region: "11 · Mesas", kicker: "¿Pueden cambiar un escaño?", title: "Los casos frente a los últimos escaños más ajustados",
+    lead: "Provincias con el último escaño a menos de 2.500 votos. «De esas candidaturas»: votos en cuestión en los casos que afectan a las dos candidaturas que se disputan el escaño. «Margen corregido»: margen estimado si se corrigieran esos casos en la mesa probablemente errónea, con los divisores de D'Hondt de cada candidatura.",
+    body: `<table class="dense"><thead><tr><th class="l">Provincia</th><th class="l">Último escaño</th><th class="l">Siguiente</th><th>Margen</th><th>Casos</th><th>De esas candidaturas</th><th>Margen corregido</th><th class="l">Valoración</th></tr></thead><tbody>
+      ${tight.map(s => `<tr${s.relevant ? ' class="hl"' : ""}><td class="l b">${esc(s.name)}</td><td class="l">${esc((s.ultima || "").slice(0, 14))}</td><td class="l">${esc((s.proxima || "").slice(0, 14))}</td><td>${fmt(s.margin)}</td><td>${s.cases.length}</td><td class="b">${fmt(s.votes_parties)}</td><td class="${s.new_margin < s.margin ? "neg" : ""} b">${fmt(s.new_margin)}</td><td class="l">${s.relevant ? '<b style="color:' + C.coral + '">Prioritaria</b>' : s.new_margin < s.margin * 0.8 ? "Reduce margen" : s.votes_parties ? "No alcanza" : "Sin casos"}</td></tr>`).join("")}</tbody></table>
+    ${rel.map(s => `<h3>${esc(s.name)}: casos que afectan a ${esc(s.ultima)} y ${esc(s.proxima)}</h3><table class="dense pv"><thead><tr><th>Grav.</th><th class="l">Municipio</th><th class="l">Mesa</th><th class="l">Qué ocurre</th><th>Votos</th></tr></thead><tbody>
+      ${s.cases.filter(c => touches(c, s)).slice(0, 12).map(c => `<tr><td>${sevTag(c)}</td><td class="l">${esc(c.mname)}</td><td class="l">${mesaTxt(c)}</td><td class="l">${short(c.details.join(" · "))}</td><td class="b">${fmt(c.votes)}</td></tr>`).join("")}</tbody></table>`).join("")}
+    ${list([
+      ...rel.map(s => `<b>${esc(s.name)}:</b> los casos que afectan a ${esc(s.ultima)} y ${esc(s.proxima)} suman ${fmt(s.votes_parties)} votos en cuestión frente a un margen de ${fmt(s.margin)}, pero sus correcciones se compensan en parte: el margen estimado tras corregirlos sería de unos ${fmt(s.new_margin)} votos. Aun así, con un margen tan corto, conviene comprobar esas actas una a una.`),
+      ...tight.filter(s => !s.relevant && s.new_margin < s.margin * 0.8).map(s => `<b>${esc(s.name)}:</b> corregir los casos detectados reduciría el margen de ${fmt(s.margin)} a unos ${fmt(s.new_margin)} votos, sin llegar a cambiar el escaño.`),
+      `Las correcciones son estimaciones a partir de las otras mesas de cada sección: indican qué mesas mirar primero, no anticipan el resultado del escrutinio general, que además incorporará el voto exterior.`])}` });
+
+  // Detalle provincial: bloques empaquetados en páginas
+  const provs = Object.keys(MA.provinces).sort((a, b) => MA.provinces[a].localeCompare(MA.provinces[b], "es"));
+  const blocks = provs.map(p => {
+    const cs = CS.filter(c => c.prov === p), main = cs.filter(c => c.code !== "A4"), avp = cs.filter(c => c.code === "A4");
+    const s = MA.seat[p], st = MA.stats[p];
+    const shown = main.slice(0, 14);
+    const head = `<div class="pblock"><div class="phead"><b>${esc(MA.provinces[p])}</b><span>${fmt(st.mesas)} mesas · <b style="color:${C.coral}">${cs.filter(c => c.sev === 3).length}</b> alta · ${cs.filter(c => c.sev === 2).length} media · ${cs.filter(c => c.sev === 1).length} baja · último escaño ${esc(s.ultima || "—")} frente a ${esc(s.proxima || "—")} por ${fmt(s.margin)} votos${s.relevant ? ' · <b style="color:' + C.coral + '">puede afectar al escaño</b>' : ""}</span></div>`;
+    const body = shown.length ? `<table class="dense pv"><tbody>${shown.map(c => `<tr><td style="width:9%">${sevTag(c)}</td><td class="l" style="width:20%">${esc(c.mname)}</td><td class="l" style="width:14%">${mesaTxt(c)}</td><td class="l">${short(c.details[0].replace(/^[^:]+: /, ""))}</td><td class="b" style="width:7%">${fmt(c.votes)}</td></tr>`).join("")}</tbody></table>` : `<p class="note" style="margin:2px 0 4px">Sin casos de resultado.</p>`;
+    const foot = `<p class="note" style="margin:1px 0 0">${main.length > shown.length ? `${main.length - shown.length} casos más en el Excel. ` : ""}${avp.length ? `${avp.length} mesas con el avance de las 18:00 mayor que la participación final.` : ""}</p></div>`;
+    return { rows: 2 + Math.max(1, shown.length) + 1, html: head + body + foot };
+  });
+  const pagesB = []; let cur = [], used = 0; const CAP = 50;
+  blocks.forEach(b => { if (used + b.rows > CAP && cur.length) { pagesB.push(cur); cur = []; used = 0; } cur.push(b); used += b.rows; });
+  if (cur.length) pagesB.push(cur);
+  pagesB.forEach((bl, i) => page({ anchor: i ? null : "mesas-provincias", region: "11 · Mesas", kicker: `Detalle provincial (${i + 1} de ${pagesB.length})`, title: i ? "Mesas a revisar, provincia a provincia (cont.)" : "Mesas a revisar, provincia a provincia",
+    lead: i ? "" : "Casos de cada provincia ordenados por gravedad y votos en cuestión (hasta 14 por provincia; la lista completa, con todos los avisos, está en el Excel adjunto). Mesa: distrito-sección-mesa probablemente errónea; entre paréntesis, cuántas mesas tiene la sección.",
+    body: bl.map(b => b.html).join("") }));
+}
+
 function method() {
   page({ anchor: "metodo", label: "Metodología", region: "Metodología", kicker: "Metodología y fuentes", title: "Cómo se ha hecho este informe", body: `<div class="txt">
     <h3>Resultados</h3><p>2026: recuento provisional por mesa de la API de descargas para medios del Ministerio del Interior (ficheros /mesas/getEscrutinio y /mesas/getAvances), sumado por sección censal. Julio de 2023: resultados por mesa publicados en Infoelectoral (fichero 02202307_MESA). Solo residentes en España (sin voto CERA) en los dos años; porcentajes sobre voto válido.</p>
@@ -509,6 +589,15 @@ function cover() {
   <div class="c-parties">${MAIN.map(k => `<div style="border-top-color:${GC[k]}"><b>${GL[k]}</b><span>${pct(sh(D10.all, k), 1)}</span><small>en los barrios más ricos · ${pct(sh(D1.all, k), 1)} en los más pobres</small></div>`).join("")}</div></div>
   <div>${n ? `<div class="c-author"><small>Elaborado por</small><b>${esc(n)}</b>${r.length ? `<span>${esc(r.join(" - "))}</span>` : ""}</div>` : ""}<div class="c-bot"><div><small>Secciones</small>${fmt(ALL.k)}</div><div><small>Comparables con 2023</small>${fmt(NAT.n_cmp)} (${pct(CMP.census / ALL.census * 100, 0)} del censo)</div><div><small>Fuentes</small>Ministerio del Interior · INE 2022 y 2024</div></div></div></section>`;
 }
+function coverMesas() {
+  const [n, ...r] = AUTHOR ? AUTHOR.split(/\s+[-–—]\s+/) : [];
+  const cs = MA.cases;
+  return `<section class="page cover"><div class="c-top"><span>ELECCIONES GENERALES · 29 DE NOVIEMBRE DE 2026</span><span>ESCRUTINIO GENERAL</span></div>
+  <div class="c-mid"><div class="c-kicker">Control de calidad del recuento provisional</div><h1>Mesas a revisar<br>en el escrutinio</h1>
+  <div class="c-sub">Resultados incoherentes o estadísticamente improbables en las mesas del recuento provisional del Congreso, con la mesa probablemente errónea, los votos en cuestión y su posible efecto en los últimos escaños, provincia a provincia.</div>
+  <div class="c-parties">${[[3, "Gravedad alta", C.coral], [2, "Gravedad media", "#E0A100"], [1, "Gravedad baja", "#9AA5B1"]].map(([sv, l, c]) => `<div style="border-top-color:${c}"><b>${l}</b><span>${cs.filter(x => x.sev === sv).length}</span><small>casos</small></div>`).join("")}<div style="border-top-color:#7FE0E8"><b>Provincias</b><span>${Object.values(MA.seat).filter(s => s.relevant).length}</span><small>donde puede afectar al último escaño</small></div></div></div>
+  <div>${n ? `<div class="c-author"><small>Elaborado por</small><b>${esc(n)}</b>${r.length ? `<span>${esc(r.join(" - "))}</span>` : ""}</div>` : ""}<div class="c-bot"><div><small>Mesas analizadas</small>${fmt(Object.values(MA.stats).reduce((a, s) => a + s.mesas, 0))}</div><div><small>Escrutinio general</small>4 a 7 de diciembre</div><div><small>Fuentes</small>Ministerio del Interior (2026 y 2023)</div></div></div></section>`;
+}
 function indexPage() {
   const L = PAGES.filter(p => p.label);
   return `<section class="page" id="indice"><header><span>${HEADER}</span><span class="hr">Índice</span></header>
@@ -525,12 +614,15 @@ const extra = `
 .rk td{padding:1.6px 3px;font-size:7.3pt}.rk td.l{white-space:normal}
 .maps2 svg{display:block;margin:0 auto}
 .three h3{margin-top:4px}
+.st{display:inline-block;font-size:6.6pt;font-weight:700;color:#fff;padding:1px 5px;border-radius:2px;text-transform:uppercase;letter-spacing:.03em}
+.pblock{margin-bottom:3.2mm}.phead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid ${C.navy};padding-bottom:2px;margin-bottom:1px}
+.phead b{font-size:9.5pt;color:${C.navy}}.phead span{font-size:7.2pt;color:#4A5868}
 `;
 
 (async () => {
-  essentials(); chRenta(); chEdad(); chOrigen(); chPart(); chCambio(); chTipos(); chUrbano(); chTerritorios(); chPP(); chCapitales(); method();
-  const all = [cover(), indexPage(), ...PAGES.map(p => p.html)];
-  const pageOf = {}; PAGES.forEach((p, i) => { if (p.anchor) pageOf[p.anchor] = i + 3; });
+  if (ONLY_MESAS) { chMesas(); } else { essentials(); chRenta(); chEdad(); chOrigen(); chPart(); chCambio(); chTipos(); chUrbano(); chTerritorios(); chPP(); chCapitales(); chMesas(); method(); }
+  const all = ONLY_MESAS ? [coverMesas(), ...PAGES.map(p => p.html)] : [cover(), indexPage(), ...PAGES.map(p => p.html)];
+  const pageOf = {}; PAGES.forEach((p, i) => { if (p.anchor) pageOf[p.anchor] = i + (ONLY_MESAS ? 2 : 3); });
   let n = 0;
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>El voto, barrio a barrio · Generales 29N 2026</title><style>${BASECSS}${extra}</style></head><body>${all.join("")}</body></html>`
     .replace(/@@P:([\w-]+)@@/g, (x, a) => pageOf[a] || "")

@@ -179,6 +179,10 @@ Ninguno de sus avisos prueba una irregularidad.
   participación por horas (voto tardío: lo contado tras el avance de las 18:00), correlaciona el cambio
   con los indicadores del INE y sitúa los servicios de OSM en cada sección por categorías. Genera un
   JSON y un Excel; el capítulo se maqueta con `informe_secciones.js --melilla … [--solo-melilla]`.
+  Con `--solo-melilla` sale el informe suelto de Melilla: portada a media página (foto `melilla.jpg` de la carpeta
+  de fotos) y una página final con las acciones para la revisión de actas.
+- **Versión ejecutiva**: `informe_secciones.js … --ejecutivo` (con todos los datos del informe completo) genera una
+  portada a media página y seis páginas de conclusiones, con la página del informe completo de cada capítulo.
 
 ### Distritos y barrios
 

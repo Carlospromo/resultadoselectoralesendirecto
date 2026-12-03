@@ -1,7 +1,7 @@
 """Fotos de apertura del informe postelectoral (uso interno).
 
 Descarga del álbum público del Partido Popular en Flickr (flickr.com/photos/populares) las fotos de
-apertura de cada capítulo y escribe meta.json con el acto y la fecha de cada una (se citan al pie).
+apertura de cada capítulo (y la de portada del informe de Melilla) y escribe meta.json con el acto y la fecha de cada una (se citan al pie).
 La foto de portada (portada.jpg, ya recortada a proporción A4 vertical), el símbolo del PP en blanco
 (logo_pp_blanco.png) y la tipografía del logotipo (montserrat-700.woff2) se añaden a mano a la carpeta.
 
@@ -136,6 +136,14 @@ FOTOS = {
         "secret": "f54bc2703c",
         "title": "Feijóo en Toledo",
         "date": "2026-06-03"
+    },
+    "melilla": {
+        "server": "65535",
+        "id": "54568725469",
+        "secret": "efacf944c0",
+        "size": "h",
+        "title": "Feijóo en Melilla",
+        "date": "2025-06-05"
     }
 }
 
@@ -147,7 +155,7 @@ def main(dst):
         for key, f in FOTOS.items():
             path = os.path.join(dst, key + ".jpg")
             if not os.path.exists(path):
-                r = client.get(f"https://live.staticflickr.com/{f['server']}/{f['id']}_{f['secret']}_b.jpg")
+                r = client.get(f"https://live.staticflickr.com/{f['server']}/{f['id']}_{f['secret']}_{f.get('size', 'b')}.jpg")
                 r.raise_for_status()
                 open(path, "wb").write(r.content)
                 Image.open(path).convert("RGB").save(path, quality=72, optimize=True)

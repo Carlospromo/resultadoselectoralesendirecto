@@ -2,7 +2,8 @@
 
 Descarga del álbum público del Partido Popular en Flickr (flickr.com/photos/populares) las fotos de
 apertura de cada capítulo y escribe meta.json con el acto y la fecha de cada una (se citan al pie).
-La foto de portada (portada.jpg, ya recortada a proporción A4 vertical) se añade a mano a la carpeta.
+La foto de portada (portada.jpg, ya recortada a proporción A4 vertical), el símbolo del PP en blanco
+(logo_pp_blanco.png) y la tipografía del logotipo (montserrat-700.woff2) se añaden a mano a la carpeta.
 
     python tools/informe/fotos_informe.py carpeta_fotos
 """

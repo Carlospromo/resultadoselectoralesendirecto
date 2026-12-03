@@ -39,7 +39,24 @@ const BOOK = !(ONLY_MEL || ONLY_MESAS || ONLY_ESC || ONLY_NEW);   // informe com
 const FMETA = FOTOS && fs.existsSync(path.join(FOTOS, "meta.json")) ? JSON.parse(fs.readFileSync(path.join(FOTOS, "meta.json"), "utf8")) : {};
 const foto = k => { const f = FOTOS && path.join(FOTOS, k + ".jpg"); return f && fs.existsSync(f) ? "data:image/jpeg;base64," + fs.readFileSync(f).toString("base64") : null; };
 const COVER_OPACITY = Math.max(0, Math.min(1, parseFloat(opt("portada-opacidad", "0.75")) || 0.75));   // 0,75 = foto un 25 % traslúcida
-const ORG1 = "Secretaría de Segmentación y Audiencias", ORG2 = "Coordinación de Planificación y Estrategia";
+const ORG = "Secretaría General del Partido Popular";
+// Créditos (página 2). La autoría no aparece en la portada ni en los pies.
+const CREDITS = [
+  ["Contenido y gráficos", "Carlos Poza, secretario ejecutivo de Segmentación y Audiencias"],
+  ["Supervisión", "Coordinación de Planificación y Estrategia"],
+  ["Maquetación y revisión", "Claude Opus / Fable (Anthropic), como herramienta de maquetación y de revisión de datos"],
+  ["Fotografías", "Flickr del Partido Popular (flickr.com/photos/populares) y sus autores. El pie de cada fotografía indica el acto y la fecha"]];
+// Logotipo: símbolo del PP en blanco (logo_pp_blanco.png en la carpeta de fotos) + «SECRETARÍA GENERAL» en Montserrat 700
+// (montserrat-700.woff2 en la misma carpeta; si falta, Inter). Proporciones tomadas del logotipo oficial (símbolo de 195 unidades de alto).
+function ppLogo(h) {
+  const mk = FOTOS && fs.existsSync(path.join(FOTOS, "logo_pp_blanco.png")) ? "data:image/png;base64," + fs.readFileSync(path.join(FOTOS, "logo_pp_blanco.png")).toString("base64") : null;
+  if (!mk) return "";
+  const k = h / 195, fz = 111.5 * k, top = y => (y - 0.1585 * 111.5) * k;
+  return `<div class="pplogo" style="height:${h}mm;width:${(451 + 760) * k}mm"><img src="${mk}" alt="" style="height:${h}mm">
+    <i style="left:${358 * k}mm;height:${h}mm"></i>
+    ${[["SECRETARÍA", 12], ["GENERAL", 117]].map(([t, y]) => `<span style="left:${451 * k}mm;top:${top(y)}mm;font-size:${fz}mm">${t}</span>`).join("")}</div>`;
+}
+const LOGOFONT = FOTOS && fs.existsSync(path.join(FOTOS, "montserrat-700.woff2")) ? `@font-face{font-family:"PPLogo";font-weight:700;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FOTOS, "montserrat-700.woff2")).toString("base64")}) format("woff2")}` : "";
 const TITLE = "Informe postelectoral 29N", SUBTITLE = "Feijóo Presidente";
 const srcEs = fs.readFileSync(path.join(__dirname, "informe_espana.js"), "utf8");
 const grab = name => { const i = srcEs.indexOf(`const ${name} = \``); return srcEs.slice(i + name.length + 10, srcEs.indexOf("`;", i)); };
@@ -167,7 +184,7 @@ function sectionMap(muni, fill, opts) {
 // ── páginas ──
 const PAGES = [];
 const HEADER = BOOK ? `${TITLE} · ${SUBTITLE}` : "Generales 29N 2026 · El voto por secciones censales";
-const FOOT = BOOK ? `${ORG1} · ${ORG2}` : "Secciones censales · 2026 provisional frente a julio de 2023 · Ministerio del Interior e INE";
+const FOOT = BOOK ? "Elecciones generales del 29 de noviembre de 2026 · Documento de uso interno" : "Secciones censales · 2026 provisional frente a julio de 2023 · Ministerio del Interior e INE";
 const plain = h => String(h || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const OPEN = {};   // capítulo → { n, k (foto), s (entradilla) }; se rellena más abajo
 let CHAP = null;
@@ -1353,24 +1370,23 @@ function cover() {
   return `<section class="page cv">${im ? `<img src="${im}" alt="" style="opacity:${COVER_OPACITY}">` : ""}<div class="shade"></div>
   <div class="cv-top"><span>Elecciones generales</span><span>29 de noviembre de 2026</span></div>
   <div class="cv-mid"><div class="cv-k">Informe postelectoral</div><div class="cv-n">29N</div><div class="cv-s">${esc(SUBTITLE)}</div></div>
-  <div class="cv-bot"><span><small>Autoría</small>${esc(ORG1)}</span><span><small>Coautoría</small>${esc(ORG2)}</span></div></section>`;
+  <div class="cv-logo">${ppLogo(13)}</div></section>`;
 }
 function colophon() {
   const mesas = MA ? Object.values(MA.stats).reduce((a, x) => a + x.mesas, 0) : null;
   const row = (k, v) => `<div class="crow"><small>${k}</small><div>${v}</div></div>`;
   return `<section class="page colo"><div class="colo-top"><b>${esc(TITLE)}</b><span>${esc(SUBTITLE)}</span></div>
-  <div class="colo-body">
+  <div class="colo-body"><div class="colo-org">${esc(ORG)}</div>
   ${row("Título", `${esc(TITLE)} – ${esc(SUBTITLE)}. El voto de las elecciones generales del 29 de noviembre de 2026, sección a sección y mesa a mesa.`)}
-  ${row("Autoría", esc(ORG1))}
-  ${row("Coautoría", esc(ORG2))}
+  ${CREDITS.filter(c => c[0] !== "Fotografías").map(c => row(c[0], esc(c[1]) + ".")).join("")}
   ${row("Edición", "Primera edición. Madrid, diciembre de 2026.")}
   ${row("Ámbito", `${fmt(ALL.k)} secciones censales${mesas ? `, ${fmt(mesas)} mesas electorales` : ""} y 52 circunscripciones. ${fmt(NAT.n_cmp)} secciones son comparables con julio de 2023 (${pct(CMP.census / ALL.census * 100)} del censo).`)}
   ${row("Datos electorales", "Recuento provisional del Congreso por mesa, Ministerio del Interior (29 de noviembre de 2026). Resultados definitivos de julio de 2023 por mesa, Ministerio del Interior. Solo electores residentes en España: no incluye el voto exterior (CERA).")}
   ${row("Datos sociales", "Instituto Nacional de Estadística: Atlas de Distribución de Renta de los Hogares (2022 y 2024), Padrón municipal (2025) y Censo de Población y Viviendas 2021. Barrios y servicios: OpenStreetMap (© colaboradores de OpenStreetMap, ODbL).")}
   ${row("Advertencias", "Las cifras de 2026 son provisionales y pueden cambiar con el escrutinio general. Las transferencias de voto, los votos potenciales y los escenarios de escaños son estimaciones estadísticas, no recuentos. Las mesas señaladas son puntos de control: ninguna prueba una irregularidad. Todas las relaciones se refieren a barrios, no a personas.")}
-  ${row("Fotografías", `${foto("portada") ? "Portada: noche electoral del 29 de noviembre de 2026. " : ""}Interiores: Partido Popular (flickr.com/photos/populares). El pie de cada fotografía indica el acto y la fecha.`)}
+  ${row("Fotografías", esc(CREDITS[3][1]) + ".")}
   ${row("Uso", "Documento de trabajo de uso interno. No está destinado a su difusión pública.")}
-  </div><div class="colo-bot"><span>${esc(ORG1)}</span><span>${esc(ORG2)}</span><span>Partido Popular</span></div></section>`;
+  </div><div class="colo-bot"><span>${esc(ORG)}</span><span>Madrid, diciembre de 2026</span></div></section>`;
 }
 function coverEsc() {
   const [n, ...r] = AUTHOR ? AUTHOR.split(/\s+[-–—]\s+/) : [];
@@ -1477,6 +1493,10 @@ th{border-bottom:1px solid ${C.navy}}tr.hl td{border-bottom:1px solid ${C.navy};
 .cv-mid{bottom:44mm}.cv-k{font-size:25pt;font-weight:300;letter-spacing:-.01em;line-height:1}
 .cv-n{font-size:118pt;font-weight:800;letter-spacing:-.055em;line-height:.92;margin:2mm 0 3mm -1.5mm}
 .cv-s{display:inline-block;font-size:27pt;font-weight:800;letter-spacing:-.02em;line-height:1;background:${BLUE};padding:3.2mm 4.5mm 3.6mm}
+.cv-logo{bottom:15mm;display:flex;justify-content:flex-end}
+.pplogo{position:relative;flex:none}.cv .pplogo img,.pplogo img{position:absolute;inset:auto;left:0;top:0;width:auto;object-fit:contain;opacity:1;display:block}.pplogo i{position:absolute;top:0;width:.32mm;background:#fff}
+.pplogo span{position:absolute;font-family:"PPLogo",Inter,Arial,sans-serif;font-weight:700;line-height:1;letter-spacing:-.025em;color:#fff;white-space:nowrap}
+.colo-org{font-size:15pt;font-weight:800;letter-spacing:-.015em;color:${BLUE};margin-bottom:6mm}
 .cv-bot{bottom:14mm;display:flex;justify-content:space-between;gap:6mm;border-top:1px solid rgba(255,255,255,.55);padding-top:3mm;font-size:9.4pt;font-weight:600;white-space:nowrap}
 .cv-bot small{display:inline-block;font-size:6.4pt;letter-spacing:.16em;text-transform:uppercase;font-weight:500;opacity:.75;margin-right:2.2mm}
 /* página de créditos */
@@ -1510,7 +1530,7 @@ th{border-bottom:1px solid ${C.navy}}tr.hl td{border-bottom:1px solid ${C.navy};
   const all = [...front, ...PAGES.map(p => p.html)];
   const pageOf = {}; all.forEach((h, i) => { const m = h.match(/^<section class="[^"]*" id="([^"]+)"/); if (m && !pageOf[m[1]]) pageOf[m[1]] = i + 1; });
   const n = all.length;
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${BOOK ? `${TITLE} – ${SUBTITLE}` : "El voto, barrio a barrio · Generales 29N 2026"}</title><style>${BASECSS}${extra}</style></head><body>${all.map((h, i) => h.replace(/@@PN@@/g, String(i + 1))).join("")}</body></html>`
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${BOOK ? `${TITLE} – ${SUBTITLE}` : "El voto, barrio a barrio · Generales 29N 2026"}</title><style>${LOGOFONT}${BASECSS}${extra}</style></head><body>${all.map((h, i) => h.replace(/@@PN@@/g, String(i + 1))).join("")}</body></html>`
     .replace(/@@P:([\w-]+)@@/g, (x, a) => pageOf[a] || "");
   const { chromium } = require("playwright");
   const browser = await chromium.launch(), pg = await browser.newPage();

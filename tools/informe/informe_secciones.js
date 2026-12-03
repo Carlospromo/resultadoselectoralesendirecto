@@ -621,9 +621,9 @@ function chTransfer() {
     <div class="two" style="margin-top:4mm"><div><h3>El PP: votos que llegan (miles)</h3>${hbars(inflow.map(x => ({ label: OL[x.o], value: x.v / 1000, color: OC[x.o] })), { fmt: v => dec(v, 0), lab: 100 })}</div>
       <div><h3>El PP: votos que se van (miles)</h3>${hbars(outflow.map(x => ({ label: OL[x.d], value: x.v / 1000, color: OC[x.d] })), { fmt: v => dec(v, 0), lab: 100 })}</div></div>
     ${list([
-      `El PP suma ${fmt(inflow.reduce((a, x) => a + x.v, 0))} votos nuevos en estas secciones y pierde ${fmt(outflow.filter(x => x.d !== "BAJAS").reduce((a, x) => a + x.v, 0))} (más ${fmt(N[ppo][di("BAJAS")])} bajas del censo). Su principal fuente es el PSOE (${fmt(N[oi("PSOE")][pp])}), seguida de los nuevos electores, la abstención de 2023 y «otros» (sobre todo el antiguo votante de Ciudadanos, que en 2023 ya era residual, y el voto en blanco).`,
+      `El PP suma ${fmt(inflow.reduce((a, x) => a + x.v, 0))} votos nuevos en estas secciones y pierde ${fmt(outflow.filter(x => x.d !== "BAJAS").reduce((a, x) => a + x.v, 0))} (más ${fmt(N[ppo][di("BAJAS")])} bajas del censo). Su principal fuente es el PSOE (${fmt(N[oi("PSOE")][pp])}), seguida de los nuevos electores, la abstención de 2023 y «otros» (voto en blanco y pequeñas candidaturas de 2023; es el flujo más incierto de la estimación).`,
       `Con VOX el intercambio es casi un empate: ${fmt(N[oi("VOX")][pp])} votantes de VOX de 2023 votan ahora al PP y ${fmt(N[ppo][di("VOX")])} hacen el camino contrario. El crecimiento de VOX no sale del PP, sino de la abstención (${fmt(N[oi("ABST")][di("VOX")])}), del PSOE (${fmt(N[oi("PSOE")][di("VOX")])}) y de los nuevos electores (${fmt(N[oi("NUEVOS")][di("VOX")])}).`,
-      `El ${pct(comp("PP").find(x => x.o === "PP").v, 0)} del electorado del PP de 2026 ya le votó en 2023; en VOX esa fidelidad baja al ${pct(comp("VOX").find(x => x.o === "VOX").v, 0)}: casi la mitad de sus votantes son nuevos para el partido, un electorado más volátil.`])}` });
+      `El ${pct(comp("PP").find(x => x.o === "PP").v, 0)} del electorado del PP de 2026 ya le votó en 2023; en VOX esa fidelidad baja al ${pct(comp("VOX").find(x => x.o === "VOX").v, 0)}: el ${pct(100 - comp("VOX").find(x => x.o === "VOX").v, 0)} de sus votantes no le votó en 2023, un electorado más reciente y más volátil.`])}` });
 
   // por renta, tipo y tamaño
   const G = TR.groups;
@@ -636,11 +636,10 @@ function chTransfer() {
     ${lineChart([{ label: "PSOE→PP", color: GC.PP, values: Array.from({ length: 10 }, (_, i) => f("PSOE", "PP", G.dec[String(i + 1)])) },
       { label: "PSOE→VOX", color: GC.VOX, values: Array.from({ length: 10 }, (_, i) => f("PSOE", "VOX", G.dec[String(i + 1)])) },
       { label: "Abst.→VOX", color: "#2E7D32", values: Array.from({ length: 10 }, (_, i) => f("ABST", "VOX", G.dec[String(i + 1)])) },
-      { label: "PP→VOX", color: "#7CB342", values: Array.from({ length: 10 }, (_, i) => f("PP", "VOX", G.dec[String(i + 1)])), dash: true }], { xlabels: decLabels, unit: "%", min: 0, max: 15, step: 5, h: 160 })}
+      { label: "PP→VOX", color: "#7CB342", values: Array.from({ length: 10 }, (_, i) => f("PP", "VOX", G.dec[String(i + 1)])), dash: true }], { xlabels: decLabels, unit: "%", min: 0, max: 15, step: 5, h: 140 })}
     <h3>Por tipo de barrio</h3><table class="dense"><thead><tr><th class="l">Tipo</th>${kfHead}</tr></thead><tbody>
       ${Object.keys(TL).filter(k => G.typ[k]).map(k => `<tr><td class="l">${TL[k]}</td>${kfRow(G.typ[k])}</tr>`).join("")}</tbody></table>
-    <h3>Por tamaño de municipio</h3><table class="dense"><thead><tr><th class="l">Municipio</th>${kfHead}</tr></thead><tbody>
-      ${Object.keys(UL).filter(k => G.urb[k]).map(k => `<tr><td class="l">${UL[k]}</td>${kfRow(G.urb[k])}</tr>`).join("")}</tbody></table>
+
     ${list([
       `<b>El trasvase PSOE → PP es de clase media y alta:</b> ${pct(f("PSOE", "PP", G.dec["10"]), 1)} en el decil más rico frente a ${pct(f("PSOE", "PP", G.dec["1"]), 1)} en el más pobre; el PSOE → VOX es al revés (${pct(f("PSOE", "VOX", G.dec["1"]), 1)} en D1, ${pct(f("PSOE", "VOX", G.dec["10"]), 1)} en D10).`,
       `<b>La abstención de los barrios pobres despierta hacia VOX:</b> ${pct(f("ABST", "VOX", G.dec["1"]), 1)} en D1 frente a ${pct(f("ABST", "VOX", G.dec["10"]), 1)} en D10.`,
@@ -672,7 +671,7 @@ function chPriority() {
   const T = PRI.totals, A = PRI.actions, rows = PRI.rows;
   const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
   const AC = { recuperar_vox: GC.VOX, movilizar: C.teal, disputar_psoe: GC.PSOE, ampliar: GC.PP, defender: C.navy };
-  const AS = { recuperar_vox: "Recuperar (VOX/SALF)", movilizar: "Movilizar", disputar_psoe: "Disputar al PSOE", ampliar: "Ampliar", defender: "Defender" };
+  const AS = { recuperar_vox: "Recuperar", movilizar: "Movilizar", disputar_psoe: "Disputar al PSOE", ampliar: "Ampliar", defender: "Defender" };
   const tag = a => `<span class="st" style="background:${AC[a]}">${AS[a]}</span>`;
   const name = r => esc(r.muni) + (r.barrio ? ` · <span class="mut">${esc(r.barrio)}</span>` : "");
   const seats = Object.entries(PRI.seat).map(([p, s]) => ({ name: PROV[p], ...s }));
@@ -700,7 +699,7 @@ function chPriority() {
 
   const sm = Object.entries(PRI.summary).map(([p, x]) => ({ p, ...x })).sort((a, b) => b.pot_AB - a.pot_AB);
   page({ anchor: "prioridad-provincias", region: "13 · Prioridad", kicker: "Resumen provincial", title: "Dónde está el potencial, provincia a provincia",
-    body: `<table class="dense terr"><thead><tr><th class="l">Provincia</th><th>A</th><th>B</th><th>Votos pot. A+B</th><th>Votos pot. totales</th>${Object.keys(A).map(a => `<th>${AS[a]}</th>`).join("")}<th class="l">Escaño en juego</th></tr></thead><tbody>
+    body: `<table class="dense terr tiny"><thead><tr><th class="l">Provincia</th><th>A</th><th>B</th><th>Votos pot. A+B</th><th>Votos pot. totales</th>${Object.keys(A).map(a => `<th>${AS[a]}</th>`).join("")}<th class="l">Escaño en juego</th></tr></thead><tbody>
       ${sm.map(x => `<tr><td class="l b">${esc(x.name)}</td><td>${x.A}</td><td>${x.B}</td><td class="b">${fmt(x.pot_AB)}</td><td>${fmt(x.pot)}</td>${Object.keys(A).map(a => `<td>${x.actions[a] || ""}</td>`).join("")}<td class="l">${x.seat ? (x.seat.pp_holds ? "Defender (" + fmt(x.seat.margin) + ")" : "A " + fmt(x.seat.margin) + " votos") : ""}</td></tr>`).join("")}</tbody></table>` });
 
   const provs = Object.keys(PRI.summary).sort((a, b) => PROV[a].localeCompare(PROV[b], "es"));
@@ -710,7 +709,7 @@ function chPriority() {
     return { rows: 2 + lst.length, html: `<div class="pblock"><div class="phead"><b>${esc(x.name)}</b><span>${x.A} secciones A · ${x.B} B · ${fmt(x.pot_AB)} votos potenciales en A+B${x.seat ? ` · <b style="color:${C.coral}">último escaño en juego (${fmt(x.seat.margin)} votos)</b>` : ""}</span></div>
       <table class="dense pv"><tbody>${lst.map(r => `<tr><td style="width:4%">${r.rank_prov}</td><td class="l" style="width:34%">${name(r)}</td><td style="width:8%">${r.sec}</td><td style="width:8%">${fmt(r.census)}</td><td style="width:8%">${pct(r.pp)}</td><td style="width:8%" class="${cls(r.dpp)}">${pp(r.dpp)}</td><td class="b" style="width:7%">${fmt(r.pot)}</td><td class="l">${tag(r.action)}</td></tr>`).join("")}</tbody></table></div>` };
   });
-  const pagesB = []; let cur = [], used = 0; const CAP = 52;
+  const pagesB = []; let cur = [], used = 0; const CAP = 46;
   blocks.forEach(b => { if (used + b.rows > CAP && cur.length) { pagesB.push(cur); cur = []; used = 0; } cur.push(b); used += b.rows; });
   if (cur.length) pagesB.push(cur);
   pagesB.forEach((bl, i) => page({ anchor: i ? null : "prioridad-detalle", region: "13 · Prioridad", kicker: `Detalle provincial (${i + 1} de ${pagesB.length})`, title: i ? "Las 8 primeras secciones de cada provincia (cont.)" : "Las 8 primeras secciones de cada provincia",
@@ -779,6 +778,7 @@ const extra = `
 .rk td{padding:1.6px 3px;font-size:7.3pt}.rk td.l{white-space:normal}
 .maps2 svg{display:block;margin:0 auto}
 .three h3{margin-top:4px}
+.tiny td{padding:1.3px 2.4px!important;font-size:6.9pt!important}.tiny th{padding:2px 2.4px!important}
 .mtx td{padding:3.4px 3px;font-size:7.8pt;text-align:center}.mtx th{text-align:center;font-size:6.4pt}.mtx td.l{text-align:left}
 .stkrow{display:grid;grid-template-columns:24mm 1fr;align-items:center;gap:2mm;margin:2.2mm 0}.stkrow b{font-size:7.8pt;color:${C.navy}}
 .stk{display:flex;height:6.4mm;border-radius:2px;overflow:hidden}.stk i{display:flex;align-items:center;justify-content:center;font-style:normal}

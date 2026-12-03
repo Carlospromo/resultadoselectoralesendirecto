@@ -55,10 +55,10 @@ FOTOS = {
     },
     "c5": {
         "server": "65535",
-        "id": "55637277612",
-        "secret": "d8fa86084f",
-        "title": "Feijóo clausura un acto en Valladolid",
-        "date": "2026-11-07"
+        "id": "55658560458",
+        "secret": "9e5807e9e3",
+        "title": "Acto en Bilbao",
+        "date": "2026-11-17"
     },
     "c6": {
         "server": "65535",
@@ -76,10 +76,10 @@ FOTOS = {
     },
     "c8": {
         "server": "65535",
-        "id": "55638407498",
-        "secret": "f8a400e26c",
-        "title": "Feijóo clausura un acto en Valladolid",
-        "date": "2026-11-07"
+        "id": "55658953743",
+        "secret": "3d88b7518e",
+        "title": "Acto en Logroño",
+        "date": "2026-11-17"
     },
     "c9": {
         "server": "65535",
@@ -118,10 +118,10 @@ FOTOS = {
     },
     "c14": {
         "server": "65535",
-        "id": "55681335517",
-        "secret": "0f63563806",
-        "title": "Noche electoral en Génova",
-        "date": "2026-11-29"
+        "id": "55685903248",
+        "secret": "bd2580b808",
+        "title": "Feijóo en un acto en IFEMA",
+        "date": "2026-10-10"
     },
     "c15": {
         "server": "65535",
@@ -132,10 +132,10 @@ FOTOS = {
     },
     "c16": {
         "server": "65535",
-        "id": "55638438189",
-        "secret": "07e4d49199",
-        "title": "El Partido Popular presenta su lema de campaña",
-        "date": "2026-11-06"
+        "id": "55312752602",
+        "secret": "f54bc2703c",
+        "title": "Feijóo en Toledo",
+        "date": "2026-06-03"
     }
 }
 

@@ -155,6 +155,19 @@ Ninguno de sus avisos prueba una irregularidad.
   frágiles y trabajo de campo. Calcula el coste del siguiente escaño del PP por provincia, el margen de
   la mayoría de la derecha y curvas de rendimiento. Sin voto CERA. Genera un JSON y un Excel.
 
+### Melilla, mesa a mesa
+
+- `tools/informe/melilla_fuentes.py`: descarga una vez las fuentes de Melilla y las guarda en
+  `elecciones/data/melilla/`: todas las tablas del ADRH del INE por sección y distrito (2022-2024: renta,
+  fuentes de ingresos, umbrales de pobreza, Gini), los indicadores del Censo 2021 por sección (a partir
+  del fichero oficial `C2021_Indicadores.csv`, que se pasa como argumento), los barrios y los servicios
+  de OpenStreetMap (Overpass, con servidores alternativos, y Nominatim a una petición por segundo).
+- `tools/informe/melilla.py`: compara las 87 mesas con julio de 2023 (candidaturas detalladas, incluida
+  Coalición por Melilla), comprueba censos (frente a población y adultos españoles estimados) y
+  participación por horas (voto tardío: lo contado tras el avance de las 18:00), correlaciona el cambio
+  con los indicadores del INE y sitúa los servicios de OSM en cada sección por categorías. Genera un
+  JSON y un Excel; el capítulo se maqueta con `informe_secciones.js --melilla … [--solo-melilla]`.
+
 ### Distritos y barrios
 
 Los distritos censales del INE solo tienen número. Para las 52 capitales de provincia, el nombre del

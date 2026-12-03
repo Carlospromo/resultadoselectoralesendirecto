@@ -1,0 +1,310 @@
+{
+"5200101001": {
+"barrio": "Melilla La Vieja",
+"lat": 35.293975,
+"lon": -2.933218,
+"road": "Calle Alta",
+"suburb": null
+},
+"5200101002": {
+"barrio": "Barrio Ataque Seco",
+"lat": 35.297191,
+"lon": -2.939032,
+"road": "Ronda Compañía de Mar",
+"suburb": null
+},
+"5200102001": {
+"barrio": "Barrio Héroes de España",
+"lat": 35.293324,
+"lon": -2.939785,
+"road": "Avenida Juan Carlos I Rey",
+"suburb": null
+},
+"5200102002": {
+"barrio": "Barrio Gómez Jordana",
+"lat": 35.292827,
+"lon": -2.943267,
+"road": "Calle Pedro Segura",
+"suburb": null
+},
+"5200102003": {
+"barrio": "Barrio Príncipe de Asturias",
+"lat": 35.291843,
+"lon": -2.946693,
+"road": "Calle Ibáñez Marín",
+"suburb": null
+},
+"5200103001": {
+"barrio": "Barrio del Carmen",
+"lat": 35.296233,
+"lon": -2.940748,
+"road": "Calle de Alicante",
+"suburb": null
+},
+"5200103002": {
+"barrio": "Barrio del Carmen",
+"lat": 35.2997,
+"lon": -2.940369,
+"road": "Carretera de Horcas Coloradas A",
+"suburb": null
+},
+"5200104001": {
+"barrio": "Triángulo de Oro",
+"lat": 35.296721,
+"lon": -2.944465,
+"road": "Calle Martínez Campos",
+"suburb": null
+},
+"5200104002": {
+"barrio": null,
+"lat": 35.305916,
+"lon": -2.948568,
+"road": null,
+"suburb": null
+},
+"5200104003": {
+"barrio": null,
+"lat": 35.300546,
+"lon": -2.943172,
+"road": "Calle Río Guadalhorce",
+"suburb": null
+},
+"5200104004": {
+"barrio": null,
+"lat": 35.301272,
+"lon": -2.950326,
+"road": null,
+"suburb": null
+},
+"5200105001": {
+"barrio": "Barrio Cristóbal Colón",
+"lat": 35.29793,
+"lon": -2.950559,
+"road": "Calle Costa Rica",
+"suburb": null
+},
+"5200105002": {
+"barrio": "Barrio Cristóbal Colón",
+"lat": 35.300017,
+"lon": -2.952576,
+"road": "Calle Carolinas",
+"suburb": null
+},
+"5200105003": {
+"barrio": "Barrio Regina Regente",
+"lat": 35.297864,
+"lon": -2.957032,
+"road": "Plaza de los Abedules",
+"suburb": null
+},
+"5200105004": {
+"barrio": null,
+"lat": 35.295368,
+"lon": -2.948236,
+"road": "Calle Hermanos de La Salle Sennen y Mauricio",
+"suburb": null
+},
+"5200105005": {
+"barrio": "Barrio Batería Jota",
+"lat": 35.295839,
+"lon": -2.952325,
+"road": "Calle Acera del Negrete",
+"suburb": null
+},
+"5200105006": {
+"barrio": "Barrio de la Cañada Hidum",
+"lat": 35.299742,
+"lon": -2.961354,
+"road": "Calle de Tolomo",
+"suburb": null
+},
+"5200105007": {
+"barrio": "Barrio Hernán Cortés",
+"lat": 35.294686,
+"lon": -2.954838,
+"road": "Calle I. Francisco Carcaño Mas",
+"suburb": null
+},
+"5200105008": {
+"barrio": "Barrio de los Pinares",
+"lat": 35.307007,
+"lon": -2.958659,
+"road": "Pista de Carros",
+"suburb": null
+},
+"5200106001": {
+"barrio": "Triángulo de Oro",
+"lat": 35.290634,
+"lon": -2.938775,
+"road": "Avenida de La Marina Española",
+"suburb": null
+},
+"5200106002": {
+"barrio": "Triángulo de Oro",
+"lat": 35.288538,
+"lon": -2.941131,
+"road": "Avenida de Antonio Diez",
+"suburb": null
+},
+"5200106003": {
+"barrio": "Triángulo de Oro",
+"lat": 35.287827,
+"lon": -2.945815,
+"road": "Calle General Pintos",
+"suburb": null
+},
+"5200107001": {
+"barrio": null,
+"lat": 35.27729,
+"lon": -2.939793,
+"road": "Calle General Villalba",
+"suburb": null
+},
+"5200107002": {
+"barrio": null,
+"lat": 35.274812,
+"lon": -2.941998,
+"road": "Calle Vizcaya",
+"suburb": null
+},
+"5200107003": {
+"barrio": null,
+"lat": 35.275212,
+"lon": -2.945704,
+"road": "Calle Valencia",
+"suburb": null
+},
+"5200107004": {
+"barrio": null,
+"lat": 35.271795,
+"lon": -2.938599,
+"road": "Carretera Cuartel de Valenzuela",
+"suburb": null
+},
+"5200107005": {
+"barrio": null,
+"lat": 35.273438,
+"lon": -2.943353,
+"road": "Calle Cataluña",
+"suburb": null
+},
+"5200107006": {
+"barrio": null,
+"lat": 35.272769,
+"lon": -2.948685,
+"road": "Hach Mohamed Amar \"El Artista\"",
+"suburb": null
+},
+"5200107007": {
+"barrio": null,
+"lat": 35.27343,
+"lon": -2.944844,
+"road": "Calle Mar Chica",
+"suburb": null
+},
+"5200108001": {
+"barrio": null,
+"lat": 35.284643,
+"lon": -2.945918,
+"road": "Calle Matrona Yamina Mizzian",
+"suburb": null
+},
+"5200108002": {
+"barrio": null,
+"lat": 35.284072,
+"lon": -2.943356,
+"road": "Calle Hermanos Carnovaca",
+"suburb": null
+},
+"5200108003": {
+"barrio": null,
+"lat": 35.281651,
+"lon": -2.957821,
+"road": "Pista de Carros",
+"suburb": null
+},
+"5200108004": {
+"barrio": "Barrio de Alfonso XIII",
+"lat": 35.281809,
+"lon": -2.945664,
+"road": "Calle Gonzalo Herranz",
+"suburb": null
+},
+"5200108005": {
+"barrio": null,
+"lat": 35.287345,
+"lon": -2.949767,
+"road": "Calle las Navas",
+"suburb": null
+},
+"5200108006": {
+"barrio": null,
+"lat": 35.289246,
+"lon": -2.950638,
+"road": "Calle Estrella",
+"suburb": null
+},
+"5200108007": {
+"barrio": null,
+"lat": 35.284663,
+"lon": -2.939708,
+"road": "Calle Teniente Morán",
+"suburb": null
+},
+"5200108008": {
+"barrio": null,
+"lat": 35.279791,
+"lon": -2.937558,
+"road": "Calle Teniente Casaña",
+"suburb": null
+},
+"5200108009": {
+"barrio": "Barrio de Alfonso XIII",
+"lat": 35.283586,
+"lon": -2.950789,
+"road": "Calle General Gotarredona Teniente",
+"suburb": null
+},
+"5200108010": {
+"barrio": null,
+"lat": 35.288125,
+"lon": -2.953508,
+"road": "Calle Madrid",
+"suburb": null
+},
+"5200108011": {
+"barrio": "La Quinta",
+"lat": 35.290751,
+"lon": -2.960417,
+"road": "Calle Constantino Domínguez Sánchez",
+"suburb": null
+},
+"5200108012": {
+"barrio": null,
+"lat": 35.28185,
+"lon": -2.938692,
+"road": "Calle Marqués de los Vélez",
+"suburb": null
+},
+"5200108013": {
+"barrio": null,
+"lat": 35.27428,
+"lon": -2.933516,
+"road": "Calle Héroes de Alcántara",
+"suburb": null
+},
+"5200108014": {
+"barrio": "Constitución",
+"lat": 35.292495,
+"lon": -2.957589,
+"road": "Barriada de la Constitución",
+"suburb": null
+},
+"5200108015": {
+"barrio": null,
+"lat": 35.283243,
+"lon": -2.941379,
+"road": "Calle Álvaro de Bazán",
+"suburb": null
+}
+}

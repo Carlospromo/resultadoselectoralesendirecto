@@ -54,11 +54,13 @@ def main(mesas_dir, espana, poblacion, dst):
         secs = {}
         for m in esc:
             cusec = m["prov"] + m["muni"] + m["district"] + m["section"]
-            s = secs.setdefault(cusec, {"c": 0, "v": 0, "n": 0, "b": 0, "g": {}, "a": [[0, 0], [0, 0]], "m": 0})
+            s = secs.setdefault(cusec, {"c": 0, "v": 0, "n": 0, "b": 0, "g": {}, "sig": {}, "a": [[0, 0], [0, 0]], "m": 0})
             s["c"] += m["census"]; s["v"] += m["voters"]; s["n"] += m["null"]; s["b"] += m["blank"]; s["m"] += 1
             for p in m["parties"]:
                 g = group_of(p["siglas"])
                 s["g"][g] = s["g"].get(g, 0) + p["votes"]
+                if p["votes"]:
+                    s["sig"][p["siglas"]] = s["sig"].get(p["siglas"], 0) + p["votes"]
             a = av.get((m["muni"], m["district"], m["section"], m["mesa"]))
             if a:
                 for j, x in enumerate(a["avances"]):
@@ -76,7 +78,7 @@ def main(mesas_dir, espana, poblacion, dst):
             muni = cusec[:5]
             rec = {
                 "id": cusec, "prov": prov, "ccaa": ccaa[prov][0], "muni": muni, "mname": mname.get(muni, muni),
-                "pop": pop.get(muni), "cap": muni in caps, "c": s["c"], "v": s["v"], "n": s["n"], "b": s["b"], "g": s["g"],
+                "pop": pop.get(muni), "cap": muni in caps, "c": s["c"], "v": s["v"], "n": s["n"], "b": s["b"], "g": s["g"], "sig": s["sig"],
                 "a": [round(x[0] / x[1] * 100, 2) if x[1] else None for x in s["a"]],
                 "i24": {k: (i24.get(cusec) or {}).get(k) for k in IND} if i24.get(cusec) else None,
             }

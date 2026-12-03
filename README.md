@@ -147,6 +147,13 @@ Ninguno de sus avisos prueba una irregularidad.
 - `tools/informe/secciones_prioritarias.py`: votos potenciales del PP en cada sección (votantes perdidos
   según las transferencias, brecha con el perfil y abstención afín), puntuación, prioridad A/B/C y acción
   recomendada. Genera un JSON y un Excel.
+- `tools/informe/escenarios_escanos.py`: «Del barrio al escaño». Reparte los escaños (D'Hondt con
+  barrera del 3 %) a partir de las candidaturas sumadas por sección —reproduce los 350 del recuento— y
+  simula escenarios por bloques: recuperación de VOX, destino de SALF, trasvase PSOE → PP, vuelta a la
+  participación de 2023 (quitando en cada sección a los votantes llegados de la abstención o nuevos,
+  según su matriz de transferencias), lista única de la izquierda alternativa, defensa de secciones
+  frágiles y trabajo de campo. Calcula el coste del siguiente escaño del PP por provincia, el margen de
+  la mayoría de la derecha y curvas de rendimiento. Sin voto CERA. Genera un JSON y un Excel.
 
 ### Distritos y barrios
 

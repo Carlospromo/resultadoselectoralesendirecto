@@ -11,8 +11,12 @@ tres bolsas (todas en votos):
      más de un punto frente a 2023 y solo un 20 % si no (brecha estructural: candidaturas locales,
      comunidades con voto muy propio) o un 10 % si el PP queda más de 18 puntos por debajo de su
      perfil, con un máximo del 15 % de los votos válidos.
-  3. Abstención afín: abstencionistas de 2026 multiplicados por el voto al PP que predice
-     el perfil de la sección, con un 10 % de probabilidad de movilización.
+  3. Votante transversal del PSOE: votantes del PSOE en 2026 multiplicados por la tasa de paso
+     PSOE → PP estimada en la propia sección (máximo 30 %); se cuenta la mitad. Es la bolsa de
+     persuasión en las secciones donde ese trasvase ya se ha producido.
+  4. Abstención afín: abstencionistas de 2026 multiplicados por el voto al PP que predice el
+     perfil de la sección, con solo un 3 % de probabilidad de movilización: la participación
+     de 2026 (79,5 % de los residentes) está en máximos y apenas tiene margen para subir.
 
 La suma («votos potenciales») se multiplica por 1,3 en las provincias donde el PP disputa el
 último escaño por menos de 3.000 votos y por 1,2 en las secciones bisagra (el PP es segundo a
@@ -27,10 +31,12 @@ El tipo de acción recomendada sale de la bolsa dominante y de la competencia en
 import json
 import sys
 
+LOCAL = {}
+
 ACTIONS = {
     "recuperar_vox": "Recuperar voto que se fue a VOX o SALF",
     "movilizar": "Movilizar al votante propio y a la abstención afín",
-    "disputar_psoe": "Disputar la sección al PSOE",
+    "disputar_psoe": "Disputar al PSOE: persuadir al votante socialista transversal",
     "ampliar": "Ampliar: el PP rinde por debajo de su perfil",
     "defender": "Defender: el PP gana por menos de 5 puntos",
 }
@@ -39,7 +45,10 @@ ACTIONS = {
 def main(src, der_path, tr_path, tot_path, dst, xlsx):
     D = json.load(open(src, encoding="utf-8"))
     DER = json.load(open(der_path, encoding="utf-8"))
-    TR = json.load(open(tr_path, encoding="utf-8"))["sections"]
+    TRALL = json.load(open(tr_path, encoding="utf-8"))
+    TR = TRALL["sections"]
+    global LOCAL
+    LOCAL = TRALL.get("local", {})
     TOT = [r for r in json.load(open(tot_path, encoding="utf-8")) if r["type"] == "PR"]
     meta = D["meta"]
     # provincias con último escaño en disputa del PP por menos de 3.000 votos
@@ -75,11 +84,18 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
             w_gap = 0.1   # desvío enorme: el perfil no describe a esta comunidad (voto identitario o local)
         gap = min(w_gap * max(0.0, (pred - share)) / 100 * valid, 0.15 * valid) if pred is not None else 0
         abst = s["c"] - s["v"]
-        aff = 0.10 * abst * max(0.0, (pred if pred is not None else share)) / 100
-        pot = rec + gap + aff
+        aff = 0.03 * abst * max(0.0, (pred if pred is not None else share)) / 100
+        psoe26 = sum(v for k, v in s.get("sig", {}).items() if "PSOE" in k or k == "PSC")
+        rate = 0.0
+        if t and LOCAL.get(s["id"]):
+            row = LOCAL[s["id"]][1]                      # fila PSOE 2023 de la matriz local
+            rate = min(0.30, t["psoe_pp"] / sum(row)) if sum(row) else 0.0
+        trans = 0.5 * rate * psoe26
+        pot = rec + gap + aff + trans
         factor = (1.3 if s["prov"] in seat else 1.0) * (1.2 if swing else 1.0)
         score = pot * factor
-        comps = {"recuperar_vox": 0.5 * ((t["pp_vox"] + t["pp_salf"]) if t else 0), "movilizar": 0.5 * (t["pp_abst"] if t else 0) + aff, "ampliar": gap}
+        comps = {"recuperar_vox": 0.5 * ((t["pp_vox"] + t["pp_salf"]) if t else 0), "movilizar": 0.5 * (t["pp_abst"] if t else 0) + aff,
+                 "ampliar": gap, "disputar_psoe": trans}
         action = max(comps, key=comps.get)
         if swing and first[0] == "PSOE":
             action = "disputar_psoe"
@@ -93,7 +109,7 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
             "dpp": dpp,
             "first": first[0], "second": second[0], "pp_rank": pp_rank, "gap_first": gap_to_first, "lead": lead if first[0] == "PP" else None,
             "renta": i24.get("renta_persona"), "edad": i24.get("edad_media"), "typ": d.get("typ"), "urb": d.get("urb"),
-            "rec": rec, "rec_vox": comps["recuperar_vox"], "rec_abst": 0.5 * (t["pp_abst"] if t else 0), "gap": gap, "aff": aff,
+            "rec": rec, "rec_vox": comps["recuperar_vox"], "rec_abst": 0.5 * (t["pp_abst"] if t else 0), "gap": gap, "aff": aff, "trans": trans,
             "pot": pot, "score": score, "swing": swing, "fragile": fragile, "seat": s["prov"] in seat, "action": action, "cmp": bool(t),
         })
     rows.sort(key=lambda r: -r["score"])
@@ -117,7 +133,7 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
            "totals": {"pot": sum(r["pot"] for r in rows), "pot_A": sum(r["pot"] for r in rows if r["tier"] == "A"),
                       "pot_AB": sum(r["pot"] for r in rows if r["tier"] in ("A", "B")),
                       "census_A": sum(r["census"] for r in rows if r["tier"] == "A"), "census_AB": sum(r["census"] for r in rows if r["tier"] in ("A", "B")),
-                      "rec": sum(r["rec"] for r in rows), "gap": sum(r["gap"] for r in rows), "aff": sum(r["aff"] for r in rows),
+                      "rec": sum(r["rec"] for r in rows), "gap": sum(r["gap"] for r in rows), "aff": sum(r["aff"] for r in rows), "trans": sum(r["trans"] for r in rows),
                       "actions_AB": {a: sum(1 for r in rows if r["tier"] in ("A", "B") and r["action"] == a) for a in ACTIONS},
                       "typ_AB": {}, "dec_AB": {}}}
     for r in rows:
@@ -144,12 +160,12 @@ def write_xlsx(out, path):
     ws.title = "Ranking de secciones"
     ws["A1"] = "Secciones prioritarias para el trabajo de campo del PP · Generales 29N 2026"
     ws["A1"].font = Font(bold=True, size=14, color="0E2A47")
-    ws["A2"] = ("Votos potenciales = 50 % del voto PP 2023 perdido (a VOX, SALF o abstención, estimado) + 50 % de la brecha con el perfil (20 % si es estructural) + 10 % de la abstención afín. "
+    ws["A2"] = ("Votos potenciales = 50 % del voto PP 2023 perdido (a VOX, SALF o abstención, estimado) + 50 % de la brecha con el perfil (20 % si es estructural) + 50 % del votante transversal del PSOE + 3 % de la abstención afín. "
                 "Puntuación = votos potenciales × 1,3 si el PP disputa el último escaño de la provincia × 1,2 si es sección bisagra.")
     ws["A2"].font = Font(italic=True, size=9, color="555555")
     H = ["Prioridad", "Rango España", "Rango provincia", "Provincia", "Comunidad", "Municipio", "Barrio", "Sección", "Código INE", "Censo", "Participación %",
          "PP %", "PP esperado por perfil %", "Δ PP vs 2023", "1.ª fuerza", "PP posición", "Distancia al 1.º (pts)", "Ventaja PP (pts)",
-         "Renta/persona", "Edad media", "Tipo de barrio", "Recuperables VOX/SALF", "Recuperables abstención", "Brecha de perfil", "Abstención afín",
+         "Renta/persona", "Edad media", "Tipo de barrio", "Recuperables VOX/SALF", "Recuperables abstención", "Brecha de perfil", "Votante transversal PSOE", "Abstención afín",
          "Votos potenciales", "Puntuación", "Acción recomendada", "Escaño en juego"]
     for j, h in enumerate(H, 1):
         c = ws.cell(4, j, h); c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="0E2A47")
@@ -160,7 +176,7 @@ def write_xlsx(out, path):
                 round(r["part"], 2) if r["part"] else None, round(r["pp"], 2), round(r["pred"], 2) if r["pred"] is not None else None,
                 round(r["dpp"], 2) if r["dpp"] is not None else None, r["first"], r["pp_rank"], round(r["gap_first"], 2),
                 round(r["lead"], 2) if r["lead"] is not None else None, r["renta"], r["edad"], TYPL.get(r["typ"], ""),
-                round(r["rec_vox"]), round(r["rec_abst"]), round(r["gap"]), round(r["aff"]), round(r["pot"]), round(r["score"]),
+                round(r["rec_vox"]), round(r["rec_abst"]), round(r["gap"]), round(r["trans"]), round(r["aff"]), round(r["pot"]), round(r["score"]),
                 out["actions"][r["action"]], "Sí" if r["seat"] else ""]
         for j, v in enumerate(vals, 1):
             c = ws.cell(i, j, v)
@@ -168,7 +184,7 @@ def write_xlsx(out, path):
                 c.fill = PatternFill("solid", fgColor=fills[r["tier"]])
                 if r["tier"] == "A":
                     c.font = Font(bold=True, color="FFFFFF")
-    for j, w in enumerate([8, 8, 8, 16, 18, 22, 22, 9, 12, 8, 9, 7, 9, 8, 10, 7, 9, 8, 9, 7, 20, 10, 10, 9, 9, 9, 9, 40, 8], 1):
+    for j, w in enumerate([8, 8, 8, 16, 18, 22, 22, 9, 12, 8, 9, 7, 9, 8, 10, 7, 9, 8, 9, 7, 20, 10, 10, 9, 10, 9, 9, 9, 40, 8], 1):
         ws.column_dimensions[get_column_letter(j)].width = w
     ws.freeze_panes = "G5"
     ws.auto_filter.ref = f"A4:{get_column_letter(len(H))}{4 + len(out['rows'])}"

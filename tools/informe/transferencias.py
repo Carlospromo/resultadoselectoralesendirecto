@@ -142,6 +142,7 @@ def main(src, der_path, dst):
             add(("urb", d.get("urb", "")), M)
             # flujos por sección que usa la lista priorizada
             o, k = ORIG.index, DEST.index
+            out.setdefault("local", {})[s["id"]] = np.rint(M).astype(int).tolist()   # matriz completa de la sección
             out["sections"][s["id"]] = {
                 "pp23": round(float(x[o("PP")])), "pp_abst": round(float(M[o("PP"), k("ABST")])), "pp_vox": round(float(M[o("PP"), k("VOX")])),
                 "pp_psoe": round(float(M[o("PP"), k("PSOE")])), "pp_salf": round(float(M[o("PP"), k("SALF")])),

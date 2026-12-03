@@ -84,6 +84,11 @@ El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con
 8 hilos; los estáticos los sirve WhiteNoise. Comprobación de vida en `/healthz` (no sale a la API).
 El manual de la API desaconseja desplegar sobre planes gratuitos.
 
+Para la zona interna: `INTERNAL_USERS` (usuarios con la contraseña cifrada) e `INTERNAL_DATA_DIR`
+(directorio con los datos internos, por ejemplo un volumen de Railway montado en `/data/interno`).
+Con `DJANGO_SECRET_KEY` fija las sesiones sobreviven a los reinicios; sin ella, cada despliegue cierra
+todas las sesiones.
+
 ## Rutas
 
 | Ruta | Descripción |
@@ -98,6 +103,7 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 | `…/api/mesas/{prov}/secciones` | Todas las secciones de la provincia con sus indicadores del INE (correlaciones) |
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
 | `/healthz` | Estado del servicio y del cortacircuitos |
+| `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
 
 ### Avances de 2023
 
@@ -183,6 +189,59 @@ Ninguno de sus avisos prueba una irregularidad.
   de fotos) y una página final con las acciones para la revisión de actas.
 - **Versión ejecutiva**: `informe_secciones.js … --ejecutivo` (con todos los datos del informe completo) genera una
   portada a media página y seis páginas de conclusiones, con la página del informe completo de cada capítulo.
+
+### Datos del análisis en la web (fase 0)
+
+La cadena del informe se ejecuta de una vez con `tools/informe/pipeline.py`, que reparte el resultado
+en dos destinos y **no escribe nada si alguna comprobación falla**:
+
+```
+python tools/informe/pipeline.py --entrada DIR [--trabajo DIR] [--interno DIR] [--desde paso] [--rehacer]
+```
+
+`DIR` contiene `mesas26/getEscrutinio_XX.csv` y `getAvances_XX.csv` (52 provincias), `espana.json`,
+`poblacion2025.json` y `tot26.json` (totales del envío). Pasos: `secciones`, `analisis`, `atipicas`,
+`transferencias`, `prioritarias`, `escenarios`, `melilla`; cada uno se repite solo si sus entradas han
+cambiado. Necesita numpy y scipy. No descarga nada ni usa las credenciales de la API.
+
+- **Público** — `elecciones/data/analisis/` (en el repositorio): `nacional.json` (renta, edad, origen,
+  tipos de sección, urbano/rural, perfil del votante del PP), `territorios.json` (comunidades, provincias y
+  capitales), `transferencias.json` (matrices agregadas, no por sección), `escenarios.json` (reparto base y
+  escenarios generales) y `secciones/XX.json` (cada sección: censo, votos 2026 y, si es comparable, 2023,
+  ganador, decil de renta, tipo, tamaño de municipio, voto del PP esperado por perfil y residuo).
+  Se leen con `elecciones/analisis.py`.
+- **Interno** — `INTERNAL_DATA_DIR` (por defecto `.interno/`, fuera de git porque el repositorio es público):
+  estrategia del PP (bisagra, frágiles, competencia con VOX, bastiones), secciones prioritarias A/B, mesas a
+  revisar, escenarios de campaña y coste por escaño, y Melilla. Solo los sirve la zona interna.
+
+`manifest.json` guarda la fecha, el envío, el commit, la suma SHA-256 de cada fichero, las **cifras de
+control** del informe (134 escaños del PP, 186 de la derecha, 95,6 % de retención, 34.785 secciones
+comparables…) y la **conciliación** de cada diferencia entre recuentos:
+
+| Diferencia | Explicación |
+|---|---|
+| 61.033 mesas en el envío, 61.031 analizadas | 2 mesas sin escrutar (1.169 electores) quedan fuera; la web en directo las muestra con cero votos |
+| 34.786 secciones con 2023, 34.785 comparables | Una sección sin votos válidos en uno de los años sale de las comparaciones |
+| 36.760 secciones, 36.391 con decil y tipo | 369 sin renta del INE (secciones nuevas o sin dato) |
+| 3.303 bisagra en el análisis del PP, 3.553 en la lista priorizada | El análisis agrupa a los nacionalistas; la lista trata cada partido por separado. 25 bisagra no tienen tipo (sin renta) |
+| 4.026 frágiles en el análisis, 3.972 en la lista (escenario «defensa») | Misma diferencia de agrupación |
+| Votos de PODEMOS: +220 en el total nacional del envío | El total nacional suma a PODEMOS los 220 votos de PAZ, CASA Y TRABAJO en Ceuta; se compara con la suma de las 52 circunscripciones |
+
+Las pruebas (`elecciones/tests_analisis.py`) recalculan desde los ficheros las cifras del informe,
+comprueban que todo suma (secciones = provincias = nación, votos = votantes − nulos, 350 escaños, filas de
+transferencias al 100 %), que la comparabilidad y la renta del INE coinciden con las que usa la web y que no
+hay ningún bloque interno en lo público. Las de los datos internos se saltan si el servidor no los tiene.
+
+### Zona interna
+
+`/interno/` exige usuario y contraseña. Los usuarios se definen en `INTERNAL_USERS` con la contraseña ya
+cifrada; cada entrada se genera con `python manage.py clave_interna <usuario>` (pide la contraseña por
+teclado, mínimo 12 caracteres). En un fichero `.env`, pon el valor entre comillas simples por los `$`.
+La sesión va en una cookie firmada, `HttpOnly`, `Secure` y `SameSite=Lax`, y caduca a las 8 horas
+(`INTERNAL_SESSION_HOURS`). Tras 5 fallos desde una IP, o 10 contra un mismo usuario, la entrada se bloquea
+15 minutos. Todas las respuestas llevan `Cache-Control: private, no-store` y `X-Robots-Tag: noindex`.
+La portada interna muestra las cifras de control, las comprobaciones de la última exportación y qué
+ficheros internos hay en el servidor; `/interno/api/{nombre}` devuelve cada fichero interno en JSON.
 
 ### Distritos y barrios
 

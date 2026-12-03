@@ -1,0 +1,29 @@
+{% extends "interno/base.html" %}
+{% load humanize_es %}
+{% block title %}Inicio{% endblock %}
+{% block user %}<form method="post" action="{% url 'interno:salir' %}">{% csrf_token %}<span>{{ usuario }}</span> <button type="submit">Salir</button></form>{% endblock %}
+{% block content %}
+<h1>Análisis postelectoral 29N</h1>
+<p class="mut">Datos generados el {{ publico.generado|default:"—" }} con el envío {{ publico.envio|default:"—" }}{% if publico.codigo %} (código {{ publico.codigo }}){% endif %}.</p>
+
+{% if not publico %}<div class="aviso">No hay datos públicos exportados (elecciones/data/analisis/manifest.json).</div>{% endif %}
+{% if not data_dir_ok %}<div class="aviso">Los datos internos no están en este servidor. Ejecuta tools/informe/pipeline.py con INTERNAL_DATA_DIR apuntando a un directorio fuera del repositorio.</div>
+{% elif not mismo_envio %}<div class="aviso">Los datos internos y los públicos no proceden de la misma exportación: vuelve a ejecutar el pipeline.</div>{% endif %}
+{% if fallos %}<div class="aviso">{{ fallos|length }} comprobaciones fallaron en la última exportación (se publicó con --forzar).</div>{% endif %}
+
+<div class="grid">
+  <div>
+    <h2>Cifras de control (públicas)</h2>
+    <table>{% for k, v in cifras %}<tr><td>{{ k }}</td><td class="n">{{ v|es_num }}</td></tr>{% endfor %}</table>
+  </div>
+  <div>
+    <h2>Cifras internas</h2>
+    <table>{% for k, v in cifras_int %}<tr><td>{{ k }}</td><td class="n">{{ v|es_num }}</td></tr>{% empty %}<tr><td class="mut">Sin datos internos</td></tr>{% endfor %}</table>
+    <h2>Ficheros internos</h2>
+    <table>{% for k, label in nombres.items %}<tr><td>{{ label }}</td><td class="n">{% if k in disponibles %}<span class="ok">disponible</span>{% else %}<span class="bad">falta</span>{% endif %}</td></tr>{% endfor %}</table>
+  </div>
+</div>
+
+<h2>Comprobaciones de la exportación</h2>
+<table>{% for c in publico.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle|truncatechars:120 }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -147,6 +147,15 @@ Ninguno de sus avisos prueba una irregularidad.
 - `tools/informe/secciones_prioritarias.py`: votos potenciales del PP en cada sección (votantes perdidos
   según las transferencias, brecha con el perfil y abstención afín), puntuación, prioridad A/B/C y acción
   recomendada. Genera un JSON y un Excel.
+- **Informe postelectoral completo** (`tools/informe/informe_secciones.js` sin opciones `--solo-…`): portada con
+  foto, página de créditos, índice en dos páginas, resumen ejecutivo, capítulos 1 a 16 con apertura fotográfica
+  (el 16 son diez acciones para 2027) y metodología. `--fotos carpeta` indica dónde están `portada.jpg`,
+  `resumen.jpg`, `c1.jpg`…`c16.jpg` y `meta.json`; `tools/informe/fotos_informe.py carpeta` descarga las de
+  apertura del álbum público del PP en Flickr (la de portada se añade a mano, recortada a A4 vertical).
+  `--portada-opacidad 0.75` fija la opacidad de la foto de portada. Las fotos no se guardan en el repositorio.
+- `tools/informe/secciones_prioritarias.py` admite un séptimo argumento, `atipicas.json`: las secciones con una
+  mesa a revisar quedan fuera de la lista. Donde VOX no tuvo votos en 2023 (Santa Cruz de Tenerife) el voto
+  PP → VOX pesa un 15 %, y en Ceuta y Melilla no se usan las transferencias.
 - `tools/informe/escenarios_escanos.py`: «Del barrio al escaño». Reparte los escaños (D'Hondt con
   barrera del 3 %) a partir de las candidaturas sumadas por sección —reproduce los 350 del recuento— y
   simula escenarios por bloques: recuperación de VOX, destino de SALF, trasvase PSOE → PP, vuelta a la

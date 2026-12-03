@@ -42,7 +42,10 @@ ACTIONS = {
 }
 
 
-def main(src, der_path, tr_path, tot_path, dst, xlsx):
+NO_MATRIX = {"51", "52"}   # Ceuta y Melilla: pocas secciones y cambios de participación extremos
+
+
+def main(src, der_path, tr_path, tot_path, dst, xlsx, atip=None):
     D = json.load(open(src, encoding="utf-8"))
     DER = json.load(open(der_path, encoding="utf-8"))
     TRALL = json.load(open(tr_path, encoding="utf-8"))
@@ -58,6 +61,16 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
         a, b = sig.get(r["cod_ultima"], ""), sig.get(r["cod_proxima"], "")
         if r["votos_faltantes"] and r["votos_faltantes"] < 3000 and ("PP" in (a, b) or "UPN-PP" in (a, b)):
             seat[r["prov"]] = {"ultima": a, "proxima": b, "margin": r["votos_faltantes"], "pp_holds": a in ("PP", "UPN-PP")}
+    # Provincias donde VOX no tuvo votos en 2023: el voto PP → VOX de 2026 es voto prestado que vuelve
+    # a su partido, no una fuga recuperable; pesa un 15 % en vez de un 50 %.
+    vox23 = {}
+    for s in D["sections"]:
+        if "p" in s:
+            vox23[s["prov"]] = vox23.get(s["prov"], 0) + s["p"]["g"].get("VOX", 0)
+    NOVOX23 = {p for p, v in vox23.items() if v == 0}
+    # Secciones con una mesa a revisar (gravedad media o alta, mesas_atipicas.py): su resultado puede cambiar
+    # en el escrutinio general, así que se dejan fuera de la lista hasta que se confirme.
+    review = {c["cusec"] for c in json.load(open(atip, encoding="utf-8"))["cases"] if c["sev"] >= 2} if atip else set()
     rows = []
     for s in D["sections"]:
         valid = s["v"] - s["n"]
@@ -67,6 +80,9 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
         pp = g.get("PP", 0)
         d = DER.get(s["id"], {})
         t = TR.get(s["id"])
+        if s["prov"] in NO_MATRIX:
+            t = None   # matriz de transferencias no fiable: solo cuentan la brecha de perfil y la abstención afín
+        w_vox = 0.15 if s["prov"] in NOVOX23 else 0.5
         ordered = sorted(g.items(), key=lambda x: -x[1])
         first, second = ordered[0], ordered[1] if len(ordered) > 1 else ("", 0)
         pp_rank = [k for k, _ in ordered].index("PP") + 1 if "PP" in g else 99
@@ -74,12 +90,12 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
         gap_to_first = (first[1] - pp) / valid * 100 if first[0] != "PP" else 0
         swing = pp_rank == 2 and gap_to_first < 5
         fragile = first[0] == "PP" and lead < 5
-        rec = 0.5 * ((t["pp_abst"] + t["pp_vox"] + t["pp_salf"]) if t else 0)
+        rec = (0.5 * t["pp_abst"] + w_vox * (t["pp_vox"] + t["pp_salf"])) if t else 0
         pred = d.get("pred")
         share = pp / valid * 100
         dpp = (share - s["p"]["g"].get("PP", 0) / (s["p"]["v"] - s["p"]["n"]) * 100) if "p" in s and s["p"]["v"] - s["p"]["n"] > 0 else None
         # la brecha que ya existía en 2023 (el PP no ha perdido) es estructural: pesa menos
-        w_gap = 0.5 if dpp is not None and dpp < -1 else 0.2
+        w_gap = 0.5 if dpp is not None and dpp < -1 and s["prov"] not in NOVOX23 else 0.2
         if pred is not None and pred - share > 18:
             w_gap = 0.1   # desvío enorme: el perfil no describe a esta comunidad (voto identitario o local)
         gap = min(w_gap * max(0.0, (pred - share)) / 100 * valid, 0.15 * valid) if pred is not None else 0
@@ -94,7 +110,7 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
         pot = rec + gap + aff + trans
         factor = (1.3 if s["prov"] in seat else 1.0) * (1.2 if swing else 1.0)
         score = pot * factor
-        comps = {"recuperar_vox": 0.5 * ((t["pp_vox"] + t["pp_salf"]) if t else 0), "movilizar": 0.5 * (t["pp_abst"] if t else 0) + aff,
+        comps = {"recuperar_vox": w_vox * ((t["pp_vox"] + t["pp_salf"]) if t else 0), "movilizar": 0.5 * (t["pp_abst"] if t else 0) + aff,
                  "ampliar": gap, "disputar_psoe": trans}
         action = max(comps, key=comps.get)
         if swing and first[0] == "PSOE":
@@ -110,12 +126,12 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
             "first": first[0], "second": second[0], "pp_rank": pp_rank, "gap_first": gap_to_first, "lead": lead if first[0] == "PP" else None,
             "renta": i24.get("renta_persona"), "edad": i24.get("edad_media"), "typ": d.get("typ"), "urb": d.get("urb"),
             "rec": rec, "rec_vox": comps["recuperar_vox"], "rec_abst": 0.5 * (t["pp_abst"] if t else 0), "gap": gap, "aff": aff, "trans": trans,
-            "pot": pot, "score": score, "swing": swing, "fragile": fragile, "seat": s["prov"] in seat, "action": action, "cmp": bool(t),
+            "pot": pot, "score": score, "swing": swing, "fragile": fragile, "seat": s["prov"] in seat, "action": action, "cmp": bool(t), "review": s["id"] in review,
         })
-    rows.sort(key=lambda r: -r["score"])
+    rows.sort(key=lambda r: (r["review"], -r["score"]))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
-        r["tier"] = "A" if i <= 1000 else "B" if i <= 4000 else "C" if r["pot"] >= 40 else ""
+        r["tier"] = "" if r["review"] else "A" if i <= 1000 else "B" if i <= 4000 else "C" if r["pot"] >= 40 else ""
     byp = {}
     for r in rows:
         byp.setdefault(r["prov"], []).append(r)
@@ -129,7 +145,7 @@ def main(src, der_path, tr_path, tot_path, dst, xlsx):
                    "pot": sum(r["pot"] for r in lst), "seat": seat.get(p),
                    "actions": {a: sum(1 for r in lst if r["tier"] in ("A", "B") and r["action"] == a) for a in ACTIONS},
                    "top": [r["id"] for r in lst[:10]]}
-    out = {"rows": rows, "summary": summ, "seat": seat, "actions": ACTIONS,
+    out = {"rows": rows, "summary": summ, "seat": seat, "actions": ACTIONS, "no_vox23": sorted(NOVOX23), "no_matrix": sorted(NO_MATRIX), "review": sum(1 for r in rows if r["review"]),
            "totals": {"pot": sum(r["pot"] for r in rows), "pot_A": sum(r["pot"] for r in rows if r["tier"] == "A"),
                       "pot_AB": sum(r["pot"] for r in rows if r["tier"] in ("A", "B")),
                       "census_A": sum(r["census"] for r in rows if r["tier"] == "A"), "census_AB": sum(r["census"] for r in rows if r["tier"] in ("A", "B")),
@@ -206,4 +222,4 @@ def write_xlsx(out, path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:7])
+    main(*sys.argv[1:8])

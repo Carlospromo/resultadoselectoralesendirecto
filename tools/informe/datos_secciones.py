@@ -48,7 +48,8 @@ def main(mesas_dir, espana, poblacion, dst):
     stats = {"sections": 0, "census": 0, "cmp": 0, "cmp_census": 0, "prev_only": 0}
     for n in range(1, 53):
         prov = "%02d" % n
-        esc = mesas.parse_escrutinio(open(os.path.join(mesas_dir, f"getEscrutinio_{prov}.csv"), encoding="utf-8").read())
+        esc = [m for m in mesas.parse_escrutinio(open(os.path.join(mesas_dir, f"getEscrutinio_{prov}.csv"), encoding="utf-8").read())
+               if m["census_counted"] >= m["census"]]   # las mesas aún sin escrutar se dejan fuera
         av = mesas.parse_avances(open(os.path.join(mesas_dir, f"getAvances_{prov}.csv"), encoding="utf-8").read())
         secs = {}
         for m in esc:

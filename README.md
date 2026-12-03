@@ -140,6 +140,14 @@ blancos anómalos, cambios frente a 2023 y avances incoherentes. Descarta las di
 2023, señala la mesa probablemente errónea y estima el efecto de corregir cada caso en los últimos escaños.
 Ninguno de sus avisos prueba una irregularidad.
 
+### Transferencias de voto y secciones prioritarias
+
+- `tools/informe/transferencias.py`: inferencia ecológica 2023 → 2026 (lphom: programación lineal por
+  provincia y ajuste proporcional por sección) sobre las secciones comparables. Necesita `scipy`.
+- `tools/informe/secciones_prioritarias.py`: votos potenciales del PP en cada sección (votantes perdidos
+  según las transferencias, brecha con el perfil y abstención afín), puntuación, prioridad A/B/C y acción
+  recomendada. Genera un JSON y un Excel.
+
 ### Distritos y barrios
 
 Los distritos censales del INE solo tienen número. Para las 52 capitales de provincia, el nombre del

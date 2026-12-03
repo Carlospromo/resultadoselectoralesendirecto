@@ -478,6 +478,10 @@ def main(src, dst):
                                                   round(s["dPP"], 1) if "dPP" in s else None, s["w26"]] for s in rows})
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(R, fh, ensure_ascii=False, separators=(",", ":"))
+    # atributos derivados de cada sección (para transferencias y la lista priorizada)
+    der = {s["id"]: {"dec": s.get("dec"), "typ": s.get("typ"), "urb": s["urb"], "pred": s.get("pred"), "res": s.get("res")} for s in S}
+    with open(dst.replace(".json", "_secciones.json"), "w", encoding="utf-8") as fh:
+        json.dump(der, fh, separators=(",", ":"))
     print("ok", len(R["capitals"]), "capitales · R² modelo PP", round(PP["model"]["r2"], 3), "· solo provincia", round(PP["model"]["r2_prov_only"], 3))
 
 

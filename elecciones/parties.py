@@ -116,3 +116,52 @@ class Catalog:
             return info
         key, color = family_for(siglas)
         return {"key": key, "color": color, "siglas": siglas or str(code or ""), "name": ""}
+
+
+# ── Grupos comparables entre convocatorias (análisis por sección) ──
+GROUPS = [
+    ("PP", "PP", "#1F6FB2"), ("PSOE", "PSOE", "#E3001B"), ("VOX", "VOX", "#5AB52B"),
+    ("SUMAR", "Sumar / FA", "#C2185B"), ("ERC", "ERC", "#F5A623"), ("JUNTS", "Junts", "#00B3A4"),
+    ("BILDU", "EH Bildu", "#00A19A"), ("PNV", "PNV", "#2E8B57"), ("BNG", "BNG", "#7EC8E3"),
+    ("CC", "CC", "#F2C200"), ("ADELANTE", "Adelante Andalucía", "#3BA55C"), ("SALF", "SALF", "#6D4C41"),
+    ("PODEMOS", "Podemos", "#7B3FA0"), ("OTROS", "Otros", "#9AA5B1"),
+]
+GROUP_LABEL = {k: l for k, l, _ in GROUPS}
+GROUP_COLOR = {k: c for k, _, c in GROUPS}
+
+
+def group_of(siglas):
+    """Grupo comparable de una candidatura (2023 y 2026) a partir de sus siglas.
+
+    PP incluye UPN y UPN-PP; PSOE, sus federaciones (PSC, PSdeG, PSE-EE...);
+    «Sumar / FA», Sumar y sus confluencias de 2023 y Frente Amplio y las suyas en 2026.
+    """
+    s = normalize(siglas)
+    if s in ("PP", "UPN", "U.P.N.", "UPN-PP") or s.startswith("PP-") or s.endswith("-PP"):
+        return "PP"
+    if "PSOE" in s or s in ("PSC", "PSC-PSOE"):
+        return "PSOE"
+    if s == "VOX":
+        return "VOX"
+    if s.startswith("PODEMOS"):
+        return "PODEMOS"
+    if ("SUMAR" in s or "FRENTE AMPLIO" in s or "FRONT AMPLI" in s or "FRONTE AMPLA" in s or s == "FA"
+            or s.startswith("COMPROMIS") or s.startswith("COMUNS") or s.startswith("ARAMES") or "IU-MS" in s):
+        return "SUMAR"
+    if s.startswith("ERC"):
+        return "ERC"
+    if s.startswith("JXCAT") or "JUNTS" in s:
+        return "JUNTS"
+    if "BILDU" in s:
+        return "BILDU"
+    if "PNV" in s:
+        return "PNV"
+    if s.replace(".", "") == "BNG":
+        return "BNG"
+    if s.startswith("CCA") or "-CCA" in s:
+        return "CC"
+    if s.startswith("ADELANTE"):
+        return "ADELANTE"
+    if s == "SALF":
+        return "SALF"
+    return "OTROS"

@@ -1,0 +1,120 @@
+import logging
+
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from elecciones import analisis
+
+from . import auth
+
+logger = logging.getLogger(__name__)
+
+
+def _destino(request, raw):
+    home = reverse("interno:inicio")
+    if raw and raw.startswith(home) and url_has_allowed_host_and_scheme(
+            raw, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return raw
+    return home
+
+
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+@auth.privado
+def entrar(request):
+    nxt = request.POST.get("next") or request.GET.get("next") or ""
+    if auth.usuario_actual(request):
+        return redirect(_destino(request, nxt))
+    ctx = {"next": nxt, "configurada": bool(auth.usuarios()), "error": None, "usuario": ""}
+    status = 200
+    if request.method == "POST":
+        usuario = (request.POST.get("usuario") or "").strip()[:64]
+        clave = request.POST.get("clave") or ""
+        ctx["usuario"] = usuario
+        if auth.bloqueado(request, usuario):
+            ctx["error"] = "Demasiados intentos fallidos. Espera unos minutos y vuelve a probar."
+            status = 429
+            logger.warning("Zona interna: entrada bloqueada (%s)", auth.client_ip(request))
+        elif auth.verificar(usuario, clave):
+            auth.limpiar_fallos(request, usuario)
+            auth.entrar(request, usuario)
+            logger.info("Zona interna: entra %s", usuario.lower())
+            return redirect(_destino(request, nxt))
+        else:
+            auth.registrar_fallo(request, usuario)
+            ctx["error"] = "Usuario o contraseña incorrectos."
+            status = 401
+            logger.warning("Zona interna: fallo de entrada (%s)", auth.client_ip(request))
+    return render(request, "interno/entrar.html", ctx, status=status)
+
+
+@require_POST
+@csrf_protect
+@auth.privado
+def salir(request):
+    request.session.flush()
+    return redirect("interno:entrar")
+
+
+def _estado():
+    pub = analisis.manifest() or {}
+    intl = analisis.interno("manifest") or {}
+    return {
+        "publico": pub,
+        "interno": intl,
+        "disponibles": analisis.internos_disponibles(),
+        "fallos": [c for c in pub.get("comprobaciones", []) if not c["ok"]],
+        "mismo_envio": bool(pub) and bool(intl) and pub.get("envio") == intl.get("envio")
+        and pub.get("generado") == intl.get("generado"),
+    }
+
+
+@require_GET
+@auth.requiere_sesion
+def inicio(request):
+    est = _estado()
+    return render(request, "interno/inicio.html", {
+        **est, "usuario": request.interno_usuario, "nombres": NOMBRES,
+        "cifras": [(CIFRAS.get(k, k), v) for k, v in (est["publico"].get("cifras_control") or {}).items()],
+        "cifras_int": [(CIFRAS.get(k, k), v) for k, v in (est["interno"].get("cifras_control") or {}).items()],
+        "data_dir_ok": bool(est["disponibles"]),
+    })
+
+
+@require_GET
+@auth.requiere_sesion
+def api_datos(request, nombre):
+    """Fichero interno completo (JSON) para las páginas de la zona interna."""
+    if nombre not in analisis.INTERNOS:
+        raise Http404
+    data = analisis.interno(nombre)
+    if data is None:
+        return JsonResponse({"error": "Datos internos no disponibles en este servidor"}, status=503)
+    return JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+
+
+NOMBRES = {
+    "pp_estrategia": "Estrategia del PP: bisagra, frágiles, competencia con VOX y bastiones",
+    "prioritarias": "Secciones prioritarias A/B y votos potenciales",
+    "atipicas": "Mesas a revisar en el escrutinio general",
+    "escenarios_campana": "Escenarios de campaña y coste por escaño",
+    "melilla": "Melilla, mesa a mesa",
+}
+
+CIFRAS = {
+    "escanos_pp": "Escaños del PP", "escanos_psoe": "Escaños del PSOE", "escanos_vox": "Escaños de VOX",
+    "escanos_derecha": "Escaños de la derecha", "escanos_total": "Escaños en total", "votos_pp": "Votos del PP",
+    "pct_pp": "% del PP (votos válidos)", "participacion": "Participación (%)", "secciones": "Secciones",
+    "secciones_comparables": "Secciones comparables con 2023", "pct_censo_comparable": "% del censo comparable",
+    "retencion_pp": "Retención del voto PP de 2023 (%)", "pp_primera_2026": "Secciones con el PP primero (comparables, 2026)",
+    "pp_primera_2023": "Secciones con el PP primero (2023)", "pp_gana_secciones": "Secciones que gana el PP",
+    "pp_pierde_secciones": "Secciones que pierde el PP", "mesas_analizadas": "Mesas analizadas",
+    "bisagra": "Secciones bisagra", "bisagra_votos": "Votos para ganar las bisagra", "fragiles": "Secciones frágiles",
+    "prioridad_a": "Secciones de prioridad A", "prioridad_b": "Secciones de prioridad B",
+    "votos_potenciales_a": "Votos potenciales (A)", "votos_potenciales_ab": "Votos potenciales (A+B)",
+    "avisos_mesa": "Avisos de mesa", "casos_mesa": "Casos de mesa a revisar",
+}

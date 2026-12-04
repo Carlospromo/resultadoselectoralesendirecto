@@ -1,0 +1,19 @@
+{% extends "interno/base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="box" style="max-width:380px;margin:40px auto">
+  <h1>Entrar</h1>
+  <p class="mut">Documentación de uso interno. El acceso queda registrado.</p>
+  {% if not configurada %}<div class="aviso">La zona interna no tiene usuarios configurados en este servidor.</div>{% endif %}
+  {% if error %}<div class="aviso" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{% url 'interno:entrar' %}" autocomplete="on">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="u">Usuario</label>
+    <input id="u" name="usuario" value="{{ usuario }}" autocomplete="username" autocapitalize="none" required maxlength="64">
+    <label for="c">Contraseña</label>
+    <input id="c" name="clave" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

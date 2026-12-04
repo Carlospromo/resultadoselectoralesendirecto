@@ -1,0 +1,200 @@
+"""Zona interna: nadie entra sin usuario, los intentos están limitados y nada se cachea ni indexa."""
+
+import json
+import os
+import shutil
+import tempfile
+import time
+from io import StringIO
+from unittest import mock
+
+from django.contrib.auth.hashers import check_password, make_password
+from django.core.cache import cache
+from django.core.management import CommandError, call_command
+from django.test import SimpleTestCase, override_settings
+from django.urls import reverse
+
+from electoral_site.settings import _internal_users
+from elecciones import analisis
+from interno.templatetags.humanize_es import es_num
+
+HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]   # rápido, solo en pruebas
+LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+
+@override_settings(PASSWORD_HASHERS=HASHERS, CACHES=LOCMEM, INTERNAL_LOGIN_ATTEMPTS=5, INTERNAL_SESSION_HOURS=8,
+                   SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
+class AccesoTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+        self.tmp = tempfile.mkdtemp()
+        with open(os.path.join(self.tmp, "pp_estrategia.json"), "w", encoding="utf-8") as f:
+            json.dump({"swing": {"n": 1}}, f)
+        with open(os.path.join(self.tmp, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump({"generado": "x", "envio": "y", "cifras_control": {"bisagra": 1}}, f)
+        self.over = override_settings(INTERNAL_USERS={"ana": make_password("clave-larga-de-prueba")},
+                                      INTERNAL_DATA_DIR=self.tmp)
+        self.over.enable()
+        analisis.clear_cache()
+
+    def tearDown(self):
+        self.over.disable()
+        shutil.rmtree(self.tmp)
+        analisis.clear_cache()
+
+    def entrar(self, usuario="ana", clave="clave-larga-de-prueba", **extra):
+        return self.client.post(reverse("interno:entrar"), {"usuario": usuario, "clave": clave, **extra})
+
+    def assertPrivado(self, resp):
+        self.assertIn("no-store", resp["Cache-Control"])
+        self.assertIn("private", resp["Cache-Control"])
+        self.assertIn("noindex", resp["X-Robots-Tag"])
+        self.assertEqual(resp["Referrer-Policy"], "no-referrer")
+
+    def test_anonimo_no_entra(self):
+        for url in (reverse("interno:inicio"), reverse("interno:api-datos", args=["pp_estrategia"])):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 302, url)
+            self.assertTrue(r["Location"].startswith(reverse("interno:entrar") + "?next="), url)
+            self.assertNotIn(b"swing", r.content)
+            self.assertPrivado(r)
+
+    def test_pagina_de_entrada(self):
+        r = self.client.get(reverse("interno:entrar"))
+        self.assertEqual(r.status_code, 200)
+        self.assertPrivado(r)
+        self.assertContains(r, "csrfmiddlewaretoken")
+        self.assertContains(r, 'name="robots" content="noindex')
+
+    def test_clave_incorrecta(self):
+        r = self.entrar(clave="otra")
+        self.assertEqual(r.status_code, 401)
+        self.assertContains(r, "incorrectos", status_code=401)
+        r = self.entrar(usuario="nadie")
+        self.assertEqual(r.status_code, 401)
+        self.assertEqual(self.client.get(reverse("interno:inicio")).status_code, 302)
+
+    def test_entra_y_ve_datos(self):
+        r = self.entrar(usuario=" ANA ")
+        self.assertRedirects(r, reverse("interno:inicio"), fetch_redirect_response=False)
+        r = self.client.get(reverse("interno:inicio"))
+        self.assertEqual(r.status_code, 200)
+        self.assertPrivado(r)
+        self.assertContains(r, "Cifras de control")
+        self.assertContains(r, "ana")
+        r = self.client.get(reverse("interno:api-datos", args=["pp_estrategia"]))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json(), {"swing": {"n": 1}})
+        self.assertPrivado(r)
+        cookie = self.client.cookies["sessionid"]
+        self.assertTrue(cookie["httponly"])
+        self.assertEqual(cookie["samesite"], "Lax")
+
+    def test_api_ficheros(self):
+        self.entrar()
+        self.assertEqual(self.client.get(reverse("interno:api-datos", args=["prioritarias"])).status_code, 503)
+        self.assertEqual(self.client.get(reverse("interno:api-datos", args=["manifest"])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("interno:api-datos", args=["..%2Fsecret"])).status_code, 404)
+
+    def test_limite_de_intentos(self):
+        for _ in range(5):
+            self.assertEqual(self.entrar(clave="mal").status_code, 401)
+        r = self.entrar()   # ni con la clave buena mientras dura el bloqueo
+        self.assertEqual(r.status_code, 429)
+        self.assertEqual(self.client.get(reverse("interno:inicio")).status_code, 302)
+        cache.clear()
+        self.assertEqual(self.entrar().status_code, 302)
+
+    def test_limite_por_usuario_desde_varias_ip(self):
+        for i in range(10):
+            r = self.client.post(reverse("interno:entrar"), {"usuario": "ana", "clave": "mal"}, REMOTE_ADDR=f"10.0.0.{i}")
+            self.assertEqual(r.status_code, 401)
+        r = self.client.post(reverse("interno:entrar"), {"usuario": "ana", "clave": "clave-larga-de-prueba"},
+                             REMOTE_ADDR="10.0.1.1")
+        self.assertEqual(r.status_code, 429)
+
+    def test_ip_tras_el_proxy(self):
+        # la última entrada la escribe el proxy: falsear las anteriores no esquiva el límite
+        for i in range(5):
+            self.client.post(reverse("interno:entrar"), {"usuario": f"u{i}", "clave": "mal"},
+                             HTTP_X_FORWARDED_FOR=f"1.2.3.{i}, 9.9.9.9")
+        r = self.client.post(reverse("interno:entrar"), {"usuario": "ana", "clave": "clave-larga-de-prueba"},
+                             HTTP_X_FORWARDED_FOR="5.5.5.5, 9.9.9.9")
+        self.assertEqual(r.status_code, 429)
+
+    def test_next_sin_redireccion_abierta(self):
+        for nxt in ("https://evil.example/", "//evil.example/", "/elecciones/generales-2026/"):
+            self.client.post(reverse("interno:salir"))
+            cache.clear()
+            r = self.entrar(next=nxt)
+            self.assertEqual(r["Location"], reverse("interno:inicio"), nxt)
+        self.client.post(reverse("interno:salir"))
+        r = self.entrar(next=reverse("interno:api-datos", args=["pp_estrategia"]))
+        self.assertEqual(r["Location"], reverse("interno:api-datos", args=["pp_estrategia"]))
+
+    def test_salir(self):
+        self.entrar()
+        self.assertEqual(self.client.get(reverse("interno:salir")).status_code, 405)
+        r = self.client.post(reverse("interno:salir"))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self.client.get(reverse("interno:inicio")).status_code, 302)
+
+    def test_sesion_caducada(self):
+        self.entrar()
+        s = self.client.session
+        s["interno_desde"] = int(time.time()) - 9 * 3600
+        s.save()
+        self.client.cookies["sessionid"] = s.session_key
+        self.assertEqual(self.client.get(reverse("interno:inicio")).status_code, 302)
+
+    def test_usuario_retirado(self):
+        self.entrar()
+        with override_settings(INTERNAL_USERS={"luis": make_password("x" * 12)}):
+            self.assertEqual(self.client.get(reverse("interno:inicio")).status_code, 302)
+
+    def test_cookie_manipulada(self):
+        self.entrar()
+        self.client.cookies["sessionid"] = self.client.cookies["sessionid"].value[:-2] + "xx"
+        self.assertEqual(self.client.get(reverse("interno:inicio")).status_code, 302)
+
+    def test_csrf(self):
+        from django.test import Client
+        c = Client(enforce_csrf_checks=True)
+        r = c.post(reverse("interno:entrar"), {"usuario": "ana", "clave": "clave-larga-de-prueba"})
+        self.assertEqual(r.status_code, 403)
+
+    @override_settings(INTERNAL_USERS={})
+    def test_sin_usuarios_configurados(self):
+        r = self.client.get(reverse("interno:entrar"))
+        self.assertContains(r, "no tiene usuarios configurados")
+        self.assertEqual(self.entrar().status_code, 401)
+
+
+@override_settings(PASSWORD_HASHERS=HASHERS)
+class UtilidadesTests(SimpleTestCase):
+    def test_parseo_de_usuarios(self):
+        self.assertEqual(_internal_users(" Ana:md5$a$b , luis:pbkdf2_sha256$1$s$h,mal,:x,y: "),
+                         {"ana": "md5$a$b", "luis": "pbkdf2_sha256$1$s$h"})
+        self.assertEqual(_internal_users(None), {})
+
+    def test_comando_clave_interna(self):
+        out = StringIO()
+        with mock.patch("getpass.getpass", side_effect=["Una-clave-bastante-larga-29N"] * 2):
+            call_command("clave_interna", "Ana", stdout=out, stderr=StringIO())
+        user, _, hashed = out.getvalue().strip().partition(":")
+        self.assertEqual(user, "ana")
+        self.assertTrue(check_password("Una-clave-bastante-larga-29N", hashed))
+
+    def test_comando_rechaza_claves_debiles(self):
+        for claves in (["corta", "corta"], ["Una-clave-bastante-larga", "otra-distinta-larga"]):
+            with mock.patch("getpass.getpass", side_effect=claves), self.assertRaises(CommandError):
+                call_command("clave_interna", "ana", stdout=StringIO(), stderr=StringIO())
+        with self.assertRaises(CommandError):
+            call_command("clave_interna", "ana:mal", stdout=StringIO(), stderr=StringIO())
+
+    def test_formato_numeros(self):
+        self.assertEqual(es_num(1234567), "1.234.567")
+        self.assertEqual(es_num(94.6), "94,6")
+        self.assertEqual(es_num(32.95), "32,95")
+        self.assertEqual(es_num(True), True)
+        self.assertEqual(es_num("x"), "x")

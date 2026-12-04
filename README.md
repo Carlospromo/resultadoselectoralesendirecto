@@ -84,6 +84,11 @@ El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con
 8 hilos; los estáticos los sirve WhiteNoise. Comprobación de vida en `/healthz` (no sale a la API).
 El manual de la API desaconseja desplegar sobre planes gratuitos.
 
+Para la zona interna: `INTERNAL_USERS` (usuarios con la contraseña cifrada) e `INTERNAL_DATA_DIR`
+(directorio con los datos internos, por ejemplo un volumen de Railway montado en `/data/interno`).
+Con `DJANGO_SECRET_KEY` fija las sesiones sobreviven a los reinicios; sin ella, cada despliegue cierra
+todas las sesiones.
+
 ## Rutas
 
 | Ruta | Descripción |
@@ -98,6 +103,7 @@ El manual de la API desaconseja desplegar sobre planes gratuitos.
 | `…/api/mesas/{prov}/secciones` | Todas las secciones de la provincia con sus indicadores del INE (correlaciones) |
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
 | `/healthz` | Estado del servicio y del cortacircuitos |
+| `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
 
 ### Avances de 2023
 
@@ -121,6 +127,121 @@ Para consultas propias, el repositorio registra el [servidor MCP oficial del INE
 en `.mcp.json`, fijado a una versión concreta. Claude Code (y otros clientes MCP que lean ese fichero)
 lo arrancan con `uvx`, sin instalar nada más; da acceso a las 110 operaciones del INE con tablas
 publicadas (padrón, EPA, renta, censo electoral…). Detalles en `docs/ine-mcp.md`.
+
+### Resultados de 2023 por mesa
+
+Infoelectoral no publica una API: el ZIP oficial de mesas del Congreso de julio de 2023
+(`02202307_MESA.zip`) está en `elecciones/data/raw/` y se convierte en un JSON por provincia con
+`python tools/import_mesas_2023.py elecciones/data/raw/02202307_MESA.zip elecciones/data/mesas2023`
+(lector en `elecciones/infoelectoral.py`, según el FICHEROS.doc oficial). El panel de secciones compara
+2026 con 2023 solo en las secciones comparables: mismo código y censo entre un −15 % y un +20 %.
+Los indicadores del INE de 2022 (`elecciones/data/ine/2022/`) acompañan a 2023.
+
+### Mesas atípicas (escrutinio general)
+
+`python tools/informe/mesas_atipicas.py carpeta_mesas_2026 espana.json totales.json salida.json salida.xlsx`
+revisa todas las mesas del recuento provisional: aritmética del acta, votos anotados en la fila de otra
+candidatura (intercambios y ceros sospechosos), mesas muy distintas de las demás de su sección, nulos y
+blancos anómalos, cambios frente a 2023 y avances incoherentes. Descarta las diferencias que ya existían en
+2023, señala la mesa probablemente errónea y estima el efecto de corregir cada caso en los últimos escaños.
+Ninguno de sus avisos prueba una irregularidad.
+
+### Transferencias de voto y secciones prioritarias
+
+- `tools/informe/transferencias.py`: inferencia ecológica 2023 → 2026 (lphom: programación lineal por
+  provincia y ajuste proporcional por sección) sobre las secciones comparables. Necesita `scipy`.
+- `tools/informe/secciones_prioritarias.py`: votos potenciales del PP en cada sección (votantes perdidos
+  según las transferencias, brecha con el perfil y abstención afín), puntuación, prioridad A/B/C y acción
+  recomendada. Genera un JSON y un Excel.
+- **Informe postelectoral completo** (`tools/informe/informe_secciones.js` sin opciones `--solo-…`): portada con
+  foto, página de créditos, índice en dos páginas, resumen ejecutivo, capítulos 1 a 16 con apertura fotográfica
+  (el 16 son diez acciones para 2027) y metodología. `--fotos carpeta` indica dónde están `portada.jpg`,
+  `resumen.jpg`, `c1.jpg`…`c16.jpg` y `meta.json`; `tools/informe/fotos_informe.py carpeta` descarga las de
+  apertura del álbum público del PP en Flickr (la de portada se añade a mano, recortada a A4 vertical).
+  `--portada-opacidad 0.75` fija la opacidad de la foto de portada. En la misma carpeta, `logo_pp_blanco.png`
+  (símbolo del PP en blanco sobre transparente) y `montserrat-700.woff2` (tipografía libre OFL, paquete
+  `@fontsource/montserrat`) componen el logotipo «Secretaría General» de la portada. Las fotos y el logotipo no se
+  guardan en el repositorio.
+- `tools/informe/secciones_prioritarias.py` admite un séptimo argumento, `atipicas.json`: las secciones con una
+  mesa a revisar quedan fuera de la lista. Donde VOX no tuvo votos en 2023 (Santa Cruz de Tenerife) el voto
+  PP → VOX pesa un 15 %, y en Ceuta y Melilla no se usan las transferencias.
+- `tools/informe/escenarios_escanos.py`: «Del barrio al escaño». Reparte los escaños (D'Hondt con
+  barrera del 3 %) a partir de las candidaturas sumadas por sección —reproduce los 350 del recuento— y
+  simula escenarios por bloques: recuperación de VOX, destino de SALF, trasvase PSOE → PP, vuelta a la
+  participación de 2023 (quitando en cada sección a los votantes llegados de la abstención o nuevos,
+  según su matriz de transferencias), lista única de la izquierda alternativa, defensa de secciones
+  frágiles y trabajo de campo. Calcula el coste del siguiente escaño del PP por provincia, el margen de
+  la mayoría de la derecha y curvas de rendimiento. Sin voto CERA. Genera un JSON y un Excel.
+
+### Melilla, mesa a mesa
+
+- `tools/informe/melilla_fuentes.py`: descarga una vez las fuentes de Melilla y las guarda en
+  `elecciones/data/melilla/`: todas las tablas del ADRH del INE por sección y distrito (2022-2024: renta,
+  fuentes de ingresos, umbrales de pobreza, Gini), los indicadores del Censo 2021 por sección (a partir
+  del fichero oficial `C2021_Indicadores.csv`, que se pasa como argumento), los barrios y los servicios
+  de OpenStreetMap (Overpass, con servidores alternativos, y Nominatim a una petición por segundo).
+- `tools/informe/melilla.py`: compara las 87 mesas con julio de 2023 (candidaturas detalladas, incluida
+  Coalición por Melilla), comprueba censos (frente a población y adultos españoles estimados) y
+  participación por horas (voto tardío: lo contado tras el avance de las 18:00), correlaciona el cambio
+  con los indicadores del INE y sitúa los servicios de OSM en cada sección por categorías. Genera un
+  JSON y un Excel; el capítulo se maqueta con `informe_secciones.js --melilla … [--solo-melilla]`.
+  Con `--solo-melilla` sale el informe suelto de Melilla: portada a media página (foto `melilla.jpg` de la carpeta
+  de fotos) y una página final con las acciones para la revisión de actas.
+- **Versión ejecutiva**: `informe_secciones.js … --ejecutivo` (con todos los datos del informe completo) genera una
+  portada a media página y seis páginas de conclusiones, con la página del informe completo de cada capítulo.
+
+### Datos del análisis en la web (fase 0)
+
+La cadena del informe se ejecuta de una vez con `tools/informe/pipeline.py`, que reparte el resultado
+en dos destinos y **no escribe nada si alguna comprobación falla**:
+
+```
+python tools/informe/pipeline.py --entrada DIR [--trabajo DIR] [--interno DIR] [--desde paso] [--rehacer]
+```
+
+`DIR` contiene `mesas26/getEscrutinio_XX.csv` y `getAvances_XX.csv` (52 provincias), `espana.json`,
+`poblacion2025.json` y `tot26.json` (totales del envío). Pasos: `secciones`, `analisis`, `atipicas`,
+`transferencias`, `prioritarias`, `escenarios`, `melilla`; cada uno se repite solo si sus entradas han
+cambiado. Necesita numpy y scipy. No descarga nada ni usa las credenciales de la API.
+
+- **Público** — `elecciones/data/analisis/` (en el repositorio): `nacional.json` (renta, edad, origen,
+  tipos de sección, urbano/rural, perfil del votante del PP), `territorios.json` (comunidades, provincias y
+  capitales), `transferencias.json` (matrices agregadas, no por sección), `escenarios.json` (reparto base y
+  escenarios generales) y `secciones/XX.json` (cada sección: censo, votos 2026 y, si es comparable, 2023,
+  ganador, decil de renta, tipo, tamaño de municipio, voto del PP esperado por perfil y residuo).
+  Se leen con `elecciones/analisis.py`.
+- **Interno** — `INTERNAL_DATA_DIR` (por defecto `.interno/`, fuera de git porque el repositorio es público):
+  estrategia del PP (bisagra, frágiles, competencia con VOX, bastiones), secciones prioritarias A/B, mesas a
+  revisar, escenarios de campaña y coste por escaño, y Melilla. Solo los sirve la zona interna.
+
+`manifest.json` guarda la fecha, el envío, el commit, la suma SHA-256 de cada fichero, las **cifras de
+control** del informe (134 escaños del PP, 186 de la derecha, 95,6 % de retención, 34.785 secciones
+comparables…) y la **conciliación** de cada diferencia entre recuentos:
+
+| Diferencia | Explicación |
+|---|---|
+| 61.033 mesas en el envío, 61.031 analizadas | 2 mesas sin escrutar (1.169 electores) quedan fuera; la web en directo las muestra con cero votos |
+| 34.786 secciones con 2023, 34.785 comparables | Una sección sin votos válidos en uno de los años sale de las comparaciones |
+| 36.760 secciones, 36.391 con decil y tipo | 369 sin renta del INE (secciones nuevas o sin dato) |
+| 3.303 bisagra en el análisis del PP, 3.553 en la lista priorizada | El análisis agrupa a los nacionalistas; la lista trata cada partido por separado. 25 bisagra no tienen tipo (sin renta) |
+| 4.026 frágiles en el análisis, 3.972 en la lista (escenario «defensa») | Misma diferencia de agrupación |
+| Votos de PODEMOS: +220 en el total nacional del envío | El total nacional suma a PODEMOS los 220 votos de PAZ, CASA Y TRABAJO en Ceuta; se compara con la suma de las 52 circunscripciones |
+
+Las pruebas (`elecciones/tests_analisis.py`) recalculan desde los ficheros las cifras del informe,
+comprueban que todo suma (secciones = provincias = nación, votos = votantes − nulos, 350 escaños, filas de
+transferencias al 100 %), que la comparabilidad y la renta del INE coinciden con las que usa la web y que no
+hay ningún bloque interno en lo público. Las de los datos internos se saltan si el servidor no los tiene.
+
+### Zona interna
+
+`/interno/` exige usuario y contraseña. Los usuarios se definen en `INTERNAL_USERS` con la contraseña ya
+cifrada; cada entrada se genera con `python manage.py clave_interna <usuario>` (pide la contraseña por
+teclado, mínimo 12 caracteres). En un fichero `.env`, pon el valor entre comillas simples por los `$`.
+La sesión va en una cookie firmada, `HttpOnly`, `Secure` y `SameSite=Lax`, y caduca a las 8 horas
+(`INTERNAL_SESSION_HOURS`). Tras 5 fallos desde una IP, o 10 contra un mismo usuario, la entrada se bloquea
+15 minutos. Todas las respuestas llevan `Cache-Control: private, no-store` y `X-Robots-Tag: noindex`.
+La portada interna muestra las cifras de control, las comprobaciones de la última exportación y qué
+ficheros internos hay en el servidor; `/interno/api/{nombre}` devuelve cada fichero interno en JSON.
 
 ### Distritos y barrios
 

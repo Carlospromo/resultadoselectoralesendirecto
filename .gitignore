@@ -34,3 +34,7 @@ staticfiles/
 # Geometrías sobrantes de es-atlas (Gibraltar y condominios): no se usan
 elecciones/static/elecciones/data/municipalities/53.geojson
 elecciones/static/elecciones/data/municipalities/54.geojson
+
+# Datos internos del análisis (estrategia, prioritarias, mesas a revisar): nunca al repositorio
+.interno/
+.exp-*/

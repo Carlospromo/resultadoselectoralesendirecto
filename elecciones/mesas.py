@@ -22,10 +22,11 @@ from django.core.cache import cache
 
 import config
 from elecciones import api_client, ine
+from elecciones.parties import group_of
 
 logger = logging.getLogger(__name__)
 
-_V = "v1"
+_V = "v2"
 _TTL_FULL = 6 * 3600      # recuento provisional publicado: casi no cambia
 _TTL_EMPTY = 120          # aún no publicado: se vuelve a preguntar pronto
 
@@ -108,7 +109,8 @@ def build_province(prov, escrutinio, avances, catalog):
         info = catalog.resolve(code, siglas)
         if info["key"] not in party_index:
             party_index[info["key"]] = len(parties)
-            parties.append({"key": info["key"], "siglas": siglas or info["siglas"], "color": info["color"]})
+            parties.append({"key": info["key"], "siglas": siglas or info["siglas"], "color": info["color"],
+                            "group": group_of(siglas or info["siglas"])})
         return party_index[info["key"]]
 
     munis = {}
@@ -204,6 +206,8 @@ def municipality(prov, muni_code):
         return {"parties": [], "sections": [], "mesas": [], "summary": None, "ine": ine.metadata(prov)}
     ine_secs = ine.sections(prov)
     names = ine.barrios(muni_code)
+    prev = ine.mesas_2023(prov)["sections"]
+    ine22 = ine.sections_ine(prov, 2022)
     named = names.get("sections", {})
     sections = []
     for s in mu["sections"]:
@@ -211,6 +215,10 @@ def municipality(prov, muni_code):
         row["ine"] = ine_secs.get(s["cusec"])
         if s["cusec"] in named:
             row["dname"], row["barrio"] = named[s["cusec"]]
+        p23 = prev.get(s["cusec"])
+        if p23:
+            row["prev"] = {"census": p23["c"], "voters": p23["v"], "null": p23["n"], "groups": p23["g"],
+                           "stable": ine.comparable(s["census"], p23["c"]), "ine": ine22.get(s["cusec"])}
         sections.append(row)
     used = sorted({i for s in sections for i in s["votes"]})
     remap = {old: new for new, old in enumerate(used)}

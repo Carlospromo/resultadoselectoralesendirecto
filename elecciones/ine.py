@@ -65,3 +65,36 @@ def barrios(muni_code):
             return json.load(fh)
     except (OSError, ValueError):
         return {}
+
+
+_PREV_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "mesas2023")
+STABLE_RATIO = (0.85, 1.20)   # censo 2026 / censo 2023 para considerar la sección comparable
+
+
+@functools.lru_cache(maxsize=64)
+def mesas_2023(prov):
+    """Resultados de julio de 2023 por sección y mesa (tools/import_mesas_2023.py)."""
+    try:
+        with open(os.path.join(_PREV_DIR, f"{prov}.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {"sections": {}, "mesas": {}}
+
+
+@functools.lru_cache(maxsize=64)
+def sections_ine(prov, year):
+    """Indicadores del INE de un año concreto (elecciones/data/ine/{año}/{prov}.json)."""
+    path = os.path.join(_DIR, str(year), f"{prov}.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)["sections"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def comparable(census_now, census_prev):
+    """True si la sección mantiene código y su censo no cambia de forma sospechosa."""
+    if not census_now or not census_prev:
+        return False
+    r = census_now / census_prev
+    return STABLE_RATIO[0] <= r <= STABLE_RATIO[1]

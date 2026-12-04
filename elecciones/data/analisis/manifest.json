@@ -1,0 +1,528 @@
+{
+ "formato": 1,
+ "generado": "2026-12-03T14:22:37+00:00",
+ "envio": "2611300312",
+ "codigo": "05a8aab",
+ "cifras_control": {
+  "escanos_pp": 134,
+  "escanos_psoe": 116,
+  "escanos_vox": 52,
+  "escanos_derecha": 186,
+  "escanos_total": 350,
+  "votos_pp": 9322091,
+  "pct_pp": 32.95,
+  "participacion": 79.52,
+  "secciones": 36760,
+  "secciones_comparables": 34785,
+  "pct_censo_comparable": 94.6,
+  "retencion_pp": 95.6,
+  "pp_primera_2026": 18494,
+  "pp_primera_2023": 17321,
+  "pp_gana_secciones": 2331,
+  "pp_pierde_secciones": 1158,
+  "mesas_analizadas": 61031
+ },
+ "conciliacion": {
+  "mesas": {
+   "envio": {
+    "mesas": 61033,
+    "censo": 35958965,
+    "censo_escrutado": 35957796,
+    "votantes": 28593848,
+    "blancos": 359232,
+    "nulos": 303309
+   },
+   "ficheros": {
+    "mesas": 61033,
+    "censo": 35958965,
+    "votantes": 28593848
+   },
+   "sin_escrutar": [
+    {
+     "prov": "25",
+     "muni": "909",
+     "distrito": "01",
+     "seccion": "001",
+     "mesa": "U",
+     "censo": 139,
+     "censo_escrutado": 0,
+     "votantes": 0
+    },
+    {
+     "prov": "41",
+     "muni": "091",
+     "distrito": "10",
+     "seccion": "009",
+     "mesa": "B",
+     "censo": 1030,
+     "censo_escrutado": 0,
+     "votantes": 0
+    }
+   ],
+   "analizadas": {
+    "mesas": 61031,
+    "censo": 35957796
+   },
+   "nota": "Las secciones solo suman mesas escrutadas; las que aún no lo están quedan fuera del análisis (la web en directo las muestra con cero votos)."
+  },
+  "secciones": {
+   "total": 36760,
+   "con_2023_comparable": 34786,
+   "sin_votos_validos": [
+    "1102201003"
+   ],
+   "comparables": 34785,
+   "codigo_2023_censo_inestable": 1502,
+   "sin_seccion_2023": 472,
+   "sin_renta_ine": 369,
+   "con_renta_ine": 36391,
+   "censo": 35957796,
+   "censo_comparable": 34002973,
+   "nota": "Comparable: mismo código que en julio de 2023 y censo entre −15 % y +20 % (ine.STABLE_RATIO). Las secciones sin votos válidos en algún año salen de las comparaciones. Sin renta del INE no hay decil ni tipo de sección."
+  },
+  "votos": {
+   "oficial": {
+    "PSOE": 8168941,
+    "BILDU": 514281,
+    "PP": 9322091,
+    "PNV": 257067,
+    "VOX": 4555225,
+    "SUMAR": 1907851,
+    "SALF": 462618,
+    "OTROS": 415582,
+    "PODEMOS": 91671,
+    "ADELANTE": 541427,
+    "ERC": 849520,
+    "JUNTS": 428895,
+    "BNG": 287072,
+    "CC": 129066
+   },
+   "secciones": {
+    "BILDU": 514281,
+    "PSOE": 8168941,
+    "PP": 9322091,
+    "PNV": 257067,
+    "VOX": 4555225,
+    "SUMAR": 1907851,
+    "SALF": 462618,
+    "OTROS": 415582,
+    "PODEMOS": 91671,
+    "ADELANTE": 541427,
+    "ERC": 849520,
+    "JUNTS": 428895,
+    "BNG": 287072,
+    "CC": 129066
+   },
+   "diferencia": {},
+   "votantes": [
+    28593848,
+    28593848
+   ],
+   "blancos": [
+    359232,
+    359232
+   ],
+   "nulos": [
+    303309,
+    303309
+   ],
+   "total_nacional_envio": {
+    "OTROS": -220,
+    "PODEMOS": 220
+   },
+   "nota": "PP incluye UPN-PP y SUMAR las candidaturas del espacio (parties.group_of), igual que el informe. Se compara con la suma de las 52 circunscripciones. «total_nacional_envio» recoge las diferencias del total nacional del envío, que agrupa algunas candidaturas locales con la candidatura nacional de igual código de cabecera (en el 29N, los 220 votos de PAZ, CASA Y TRABAJO en Ceuta aparecen dentro de PODEMOS)."
+  },
+  "escanos": {
+   "oficial": {
+    "PP": 134,
+    "PSOE": 116,
+    "VOX": 52,
+    "ERC": 11,
+    "SUMAR": 13,
+    "BILDU": 7,
+    "JUNTS": 5,
+    "ADELANTE": 4,
+    "BNG": 3,
+    "PNV": 3,
+    "CC": 2
+   },
+   "modelo": {
+    "PSOE": 116,
+    "BILDU": 7,
+    "PP": 134,
+    "VOX": 52,
+    "SUMAR": 13,
+    "ERC": 11,
+    "JUNTS": 5,
+    "ADELANTE": 4,
+    "BNG": 3,
+    "PNV": 3,
+    "CC": 2
+   },
+   "oficial_bloques": {
+    "DER": 186,
+    "IZQ": 129,
+    "NACI": 25,
+    "NACD": 10
+   },
+   "modelo_bloques": {
+    "DER": 186,
+    "IZQ": 129,
+    "NACI": 25,
+    "NACD": 10
+   }
+  },
+  "definiciones": {
+   "bisagra": {
+    "analisis": 3303,
+    "lista_priorizada": 3553,
+    "con_tipo": 3278,
+    "sin_tipo": 25,
+    "nota": "Análisis del PP: nacionalistas agrupados y sin «otros» en cabeza. Lista priorizada: cada partido por separado. Sin tipo: secciones sin renta del INE."
+   },
+   "fragiles": {
+    "analisis": 4026,
+    "lista_priorizada": 3972,
+    "nota": "Misma diferencia de agrupación que en las bisagra; el escenario «defensa» usa la lista priorizada."
+   },
+   "vuelcos": {
+    "gana": 2331,
+    "pierde": 1158,
+    "gana_con_tipo": 2327,
+    "pierde_con_tipo": 1156,
+    "identidad": [
+     1173,
+     1173
+    ]
+   }
+  }
+ },
+ "comprobaciones": [
+  {
+   "nombre": "mesas: fichero = envío",
+   "ok": true,
+   "detalle": "61033 / 61033"
+  },
+  {
+   "nombre": "censo escrutado = censo de las mesas analizadas",
+   "ok": true,
+   "detalle": "35957796 / 35957796"
+  },
+  {
+   "nombre": "censo de secciones = censo escrutado",
+   "ok": true,
+   "detalle": ""
+  },
+  {
+   "nombre": "comparables = con 2023 − sin votos válidos",
+   "ok": true,
+   "detalle": ""
+  },
+  {
+   "nombre": "votos por candidatura = envío",
+   "ok": true,
+   "detalle": "{}"
+  },
+  {
+   "nombre": "votantes = envío",
+   "ok": true,
+   "detalle": "28593848 / 28593848"
+  },
+  {
+   "nombre": "blancos = envío",
+   "ok": true,
+   "detalle": "359232 / 359232"
+  },
+  {
+   "nombre": "nulos = envío",
+   "ok": true,
+   "detalle": "303309 / 303309"
+  },
+  {
+   "nombre": "escaños del modelo D'Hondt = oficiales",
+   "ok": true,
+   "detalle": "[{\"PP\": 134, \"PSOE\": 116, \"VOX\": 52, \"ERC\": 11, \"SUMAR\": 13, \"BILDU\": 7, \"JUNTS\": 5, \"ADELANTE\": 4, \"BNG\": 3, \"PNV\": 3, \"CC\": 2}, {\"PSOE\": 116, \"BILDU\": 7, \"PP\": 134, \"VOX\": 52, \"SUMAR\": 13, \"ERC\": 11, \"JUNTS\": 5, \"ADELANTE\": 4, \"BNG\": 3, \"PNV\": 3, \"CC\": 2}]"
+  },
+  {
+   "nombre": "escaños suman 350",
+   "ok": true,
+   "detalle": ""
+  },
+  {
+   "nombre": "primeras 2026 − 2023 = ganadas − perdidas",
+   "ok": true,
+   "detalle": "[1173, 1173]"
+  },
+  {
+   "nombre": "secciones exportadas = total",
+   "ok": true,
+   "detalle": "36760"
+  },
+  {
+   "nombre": "censo exportado = nacional",
+   "ok": true,
+   "detalle": ""
+  },
+  {
+   "nombre": "votos exportados = nacional",
+   "ok": true,
+   "detalle": ""
+  },
+  {
+   "nombre": "comparables exportadas = nacional",
+   "ok": true,
+   "detalle": "34785"
+  },
+  {
+   "nombre": "en cada sección: candidaturas + blancos = votantes − nulos",
+   "ok": true,
+   "detalle": "0 secciones no cuadran"
+  },
+  {
+   "nombre": "transferencias: filas provinciales suman 100 %",
+   "ok": true,
+   "detalle": ""
+  },
+  {
+   "nombre": "transferencias: nacional = suma provincial",
+   "ok": true,
+   "detalle": "máx. diferencia 4 (redondeo)"
+  },
+  {
+   "nombre": "censo provincial = nacional",
+   "ok": true,
+   "detalle": "35957796"
+  },
+  {
+   "nombre": "sin bloques internos en lo público",
+   "ok": true,
+   "detalle": ""
+  }
+ ],
+ "ficheros": {
+  "escenarios.json": {
+   "bytes": 14944,
+   "sha256": "7ab02f507e56680b8f78129294522e342117dda9d20569a80484c107196d0156"
+  },
+  "nacional.json": {
+   "bytes": 229303,
+   "sha256": "4f8df2af982d7392780933b0096dacebf5e44eba3dacd601755cf9919388d16c"
+  },
+  "secciones/01.json": {
+   "bytes": 41060,
+   "sha256": "dbd13e213b8eb1270ed45f212481953ab885b08b3cf974a45c8916145ebe0e66"
+  },
+  "secciones/02.json": {
+   "bytes": 46746,
+   "sha256": "efbaaabf475e37900b64b02a4c662ff5971bf9b89d811705108bc0e4b33ee40f"
+  },
+  "secciones/03.json": {
+   "bytes": 182906,
+   "sha256": "c23aece8ac5909ef383d74bd313ecb24563d0d6893ef9500cff697b7bf7b47c1"
+  },
+  "secciones/04.json": {
+   "bytes": 71670,
+   "sha256": "15b1479510789f3e88d1b178492502adbcb993503ce50d956fa9d7d397f2ad6b"
+  },
+  "secciones/05.json": {
+   "bytes": 46312,
+   "sha256": "903ce49c63ae37684e5b3e767880ed6c984df74d33f7350b6f47a22f0375ee86"
+  },
+  "secciones/06.json": {
+   "bytes": 83485,
+   "sha256": "d9bcb22a036f3323581691e6a4b4663f5fec535357349dfe64b989f886f09df2"
+  },
+  "secciones/07.json": {
+   "bytes": 110480,
+   "sha256": "1eaa27e6b3e603508ba8412f00169f1213a17eedf503b692e01d4f4863c913d4"
+  },
+  "secciones/08.json": {
+   "bytes": 588288,
+   "sha256": "52de36d210f3c4ed3b9f6f3a34206ef68bbf2955d2bbf6465f759e1e5d12ccc0"
+  },
+  "secciones/09.json": {
+   "bytes": 93290,
+   "sha256": "a7467c4c0cf5b77a6f935d17700141d5e8e0cfdbb2e39cb031c90a3d0e06b373"
+  },
+  "secciones/10.json": {
+   "bytes": 63981,
+   "sha256": "d8ce3d47c33ab1ae6b3b5e846825e21881845d93e557a14822431f0414231592"
+  },
+  "secciones/11.json": {
+   "bytes": 134604,
+   "sha256": "81aa880c05c40fed15b96c73988428d3f4825b100c68f803c71c459f8090038e"
+  },
+  "secciones/12.json": {
+   "bytes": 65612,
+   "sha256": "ad00831fc3a70eb45dac78a8ec44d108e48d9d9bd5112baf2cc60cd8a8cb35e5"
+  },
+  "secciones/13.json": {
+   "bytes": 59178,
+   "sha256": "5d6af6fa55bdd874f75f399cbc2f66c7d02b525f8eeef8696a48194f71b52133"
+  },
+  "secciones/14.json": {
+   "bytes": 100225,
+   "sha256": "25c57574aba9fac6c9c338f31d81ff6a585cf86ced94ffa4e6110b2779b390cf"
+  },
+  "secciones/15.json": {
+   "bytes": 121920,
+   "sha256": "27d3b4c7e42b04e27a5d4c6437bdf155abe3fd6c35a80f6ff33406b07301fee3"
+  },
+  "secciones/16.json": {
+   "bytes": 46937,
+   "sha256": "915cdd419eb05236646c02aaed8a41eacb2a7cdf4fdfd6d533ed9b7eb152f021"
+  },
+  "secciones/17.json": {
+   "bytes": 83294,
+   "sha256": "57f2a950626ad33f8337bd24de8eed88d64082dafd563d02d85ecdd78dd43a7b"
+  },
+  "secciones/18.json": {
+   "bytes": 105021,
+   "sha256": "ce79ca8aee5ef452b99000daac3df874f501373f921dcf90765ad2509f18ebff"
+  },
+  "secciones/19.json": {
+   "bytes": 63471,
+   "sha256": "11f038f95b6a2360639ff95ae768172abe85f90a22cba20dd7a3532d79f8c217"
+  },
+  "secciones/20.json": {
+   "bytes": 82821,
+   "sha256": "6545364faea32588511723fc06467aafc76050a34642178fa7b6947ed698f23e"
+  },
+  "secciones/21.json": {
+   "bytes": 54294,
+   "sha256": "ef667f8cff8915deb34ffb0bdd2957233830e8d483afce8682883702d5a4b9b2"
+  },
+  "secciones/22.json": {
+   "bytes": 43901,
+   "sha256": "6834e4c1a58cc8be2a08ac6c37e7bf7e01fdd239ab60a3b36cfc9a4227c6cd2b"
+  },
+  "secciones/23.json": {
+   "bytes": 70717,
+   "sha256": "0e24858d66c8af75dad5f4418fdebd1566dae6288b9f4b75e6bbb885aee51b63"
+  },
+  "secciones/24.json": {
+   "bytes": 69957,
+   "sha256": "545d7dd697652f94f37de9dac295954e4a113afffe711b03156838d40c537fac"
+  },
+  "secciones/25.json": {
+   "bytes": 58271,
+   "sha256": "4b430bebd6c7583847c5a51d054ad86ab52a628aa47326bcbf498a6b66da75b6"
+  },
+  "secciones/26.json": {
+   "bytes": 55633,
+   "sha256": "f509bbfb048ecf66264dc0f903d359a4f481fb4b89a6189df752befd664f6952"
+  },
+  "secciones/27.json": {
+   "bytes": 38063,
+   "sha256": "8692d54ed66f04777fd98c5e82ec34a7ad571ec77dfae226ce3175ecc3f26c89"
+  },
+  "secciones/28.json": {
+   "bytes": 757619,
+   "sha256": "094f99726f93a501ad5500ccd4aec7c044894364f65ceed22df1d1aa091ef135"
+  },
+  "secciones/29.json": {
+   "bytes": 178334,
+   "sha256": "4f667eca2527db0c5ca9434c78ba48a2b03d4229ff63b11e3ce950f24adb441a"
+  },
+  "secciones/30.json": {
+   "bytes": 169846,
+   "sha256": "fcd4507f9cab57527cdfe19f04f8b427ac1af80338bcb9dde4febefdeee261d2"
+  },
+  "secciones/31.json": {
+   "bytes": 92837,
+   "sha256": "32f65d43ddb262f46330df94d677f84f953abfc0ed20073ba2995b742967fa09"
+  },
+  "secciones/32.json": {
+   "bytes": 36643,
+   "sha256": "da917486e0f22ea933e0b2114e59f33fb50db01827216a9d65697947f817ad39"
+  },
+  "secciones/33.json": {
+   "bytes": 123624,
+   "sha256": "28b64985213b5a97493677253280d4b1ecee707a6bc0b3b99841ee883987ddcb"
+  },
+  "secciones/34.json": {
+   "bytes": 43206,
+   "sha256": "1ab0a9901f4ce415a49fec6291d0583e9a00fe6a6e794b73b4c11ada789bebc5"
+  },
+  "secciones/35.json": {
+   "bytes": 115822,
+   "sha256": "96204fe1d46c25501b0d4cfe12b70344b6682362218bef4bd94d2989b6ff906b"
+  },
+  "secciones/36.json": {
+   "bytes": 101451,
+   "sha256": "73ba8b1ba148cdde0d6c2b960e236d5aa8d2e356baeb93281de84c76a60a3c6b"
+  },
+  "secciones/37.json": {
+   "bytes": 80811,
+   "sha256": "e324c8cc62140771202efda8f8a910bcd40007d206b9e59d1cbc2ba9cfc8fbd2"
+  },
+  "secciones/38.json": {
+   "bytes": 107131,
+   "sha256": "506d2bafa318ae8036f1abe931574439c4615176900b0c0d25bbc88c194188a4"
+  },
+  "secciones/39.json": {
+   "bytes": 69273,
+   "sha256": "41b7528fd6aa0a51253e41e3c392b9f7db8019bbee01b7650aca2c447c73ec84"
+  },
+  "secciones/40.json": {
+   "bytes": 41632,
+   "sha256": "050e3b57790ebf72421e8889fd294570df1a2205143e8ae17f992c3e9353071a"
+  },
+  "secciones/41.json": {
+   "bytes": 225898,
+   "sha256": "65ec6f9876c70e03d03f4db4e5fc57ce0f49dd2ac7912326764e5e18e55e801a"
+  },
+  "secciones/42.json": {
+   "bytes": 32839,
+   "sha256": "15036b9ea24fdb249eab2161934ed1f1bcf44156247d35130f8f62c0351cab29"
+  },
+  "secciones/43.json": {
+   "bytes": 88781,
+   "sha256": "6b43347257cde8bce911e822ec5a63c083ac4a3294c5d7c25e32e99790295f76"
+  },
+  "secciones/44.json": {
+   "bytes": 42269,
+   "sha256": "f901fbf211ea183332517fb95ec488287ee9dd52dab3eb825edaa91747cb8094"
+  },
+  "secciones/45.json": {
+   "bytes": 79143,
+   "sha256": "1c2343d903e92e99e91dfa5a98340f901627d2fb9888536d6221e00e268f2743"
+  },
+  "secciones/46.json": {
+   "bytes": 289598,
+   "sha256": "d99860c9682b50ef2a05fe4f076650c5cdb224b3e1dfba89f3fd4b452ecd8122"
+  },
+  "secciones/47.json": {
+   "bytes": 91862,
+   "sha256": "4ae43f13a311348907a79ae0ae6dcd4585f6d00b13d2829e39fb1e84fb3dc22a"
+  },
+  "secciones/48.json": {
+   "bytes": 141084,
+   "sha256": "a0b2661963caf046246a94cf92a3492f2746e5543b69fc25d07902aa2a3e906e"
+  },
+  "secciones/49.json": {
+   "bytes": 48972,
+   "sha256": "d7cf145e0d674c6c13e0212ca6c3ab0edb0600bd1f1bb9b5a3a1adf18316286f"
+  },
+  "secciones/50.json": {
+   "bytes": 148088,
+   "sha256": "5b4a39902c6958f60727b3fd2e57058f4300b7fbca6154cb8702dad7cb8a5fab"
+  },
+  "secciones/51.json": {
+   "bytes": 9590,
+   "sha256": "dc09a46a526bee8b9fe6115a01c8a4ac69c4d9663df49471eeeedfce109b28ba"
+  },
+  "secciones/52.json": {
+   "bytes": 6384,
+   "sha256": "1a3e0ac8be364eaed1ed3819be1dbb3405df97926605f3b7dc6310365b998481"
+  },
+  "territorios.json": {
+   "bytes": 811195,
+   "sha256": "eb72bdb881b386174ed4aed18d6e64b612e58abf2c19714a74f8efb0b55a05b1"
+  },
+  "transferencias.json": {
+   "bytes": 89396,
+   "sha256": "9e55cee5278c709a52610efce61f8fe05c7d05453e8a31713892cdf07c13d331"
+  }
+ }
+}

@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "landing",
     "elecciones",
+    "interno",
 ]
 
 MIDDLEWARE = [
@@ -188,6 +189,35 @@ CACHES = {
         "OPTIONS": {"MAX_ENTRIES": 1000},
     }
 }
+
+# ── Zona interna (/interno/) ──
+# Datos que no van al repositorio (es público): estrategia del PP, secciones prioritarias, mesas a
+# revisar, Melilla. Los genera tools/informe/pipeline.py en este directorio.
+INTERNAL_DATA_DIR = os.getenv("INTERNAL_DATA_DIR") or str(BASE_DIR / ".interno")
+
+
+def _internal_users(raw):
+    """INTERNAL_USERS="ana:pbkdf2_sha256$…,luis:pbkdf2_sha256$…" (python manage.py clave_interna)."""
+    out = {}
+    for item in (raw or "").split(","):
+        user, sep, hashed = item.strip().partition(":")
+        if sep and user.strip() and hashed.strip():
+            out[user.strip().lower()] = hashed.strip()
+    return out
+
+
+INTERNAL_USERS = _internal_users(os.getenv("INTERNAL_USERS"))
+INTERNAL_SESSION_HOURS = int(os.getenv("INTERNAL_SESSION_HOURS", "8"))
+INTERNAL_LOGIN_ATTEMPTS = int(os.getenv("INTERNAL_LOGIN_ATTEMPTS", "5"))   # fallos por IP en 15 minutos
+
+# Sesiones en cookie firmada: el sitio no tiene base de datos persistente (SQLite efímero en
+# Railway). La cookie solo guarda el usuario y la hora de entrada; va firmada con SECRET_KEY.
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_HTTPONLY = True
 
 LOGGING = {
     "version": 1,

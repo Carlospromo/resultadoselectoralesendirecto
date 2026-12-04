@@ -96,6 +96,19 @@ class AccesoTests(SimpleTestCase):
         self.assertEqual(self.client.get(reverse("interno:api-datos", args=["manifest"])).status_code, 404)
         self.assertEqual(self.client.get(reverse("interno:api-datos", args=["..%2Fsecret"])).status_code, 404)
 
+    def test_datos_subidos_sin_reiniciar(self):
+        self.entrar()
+        url = reverse("interno:api-datos", args=["prioritarias"])
+        self.assertEqual(self.client.get(url).status_code, 503)
+        path = os.path.join(self.tmp, "prioritarias.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"v": 1}, f)
+        self.assertEqual(self.client.get(url).json(), {"v": 1})
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"v": 2}, f)
+        os.utime(path, ns=(time.time_ns() + 10**9, time.time_ns() + 10**9))
+        self.assertEqual(self.client.get(url).json(), {"v": 2})
+
     def test_limite_de_intentos(self):
         for _ in range(5):
             self.assertEqual(self.entrar(clave="mal").status_code, 401)

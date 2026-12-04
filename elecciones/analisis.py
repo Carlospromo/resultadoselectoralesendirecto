@@ -70,8 +70,8 @@ def internal_dir():
 
 
 @functools.lru_cache(maxsize=16)
-def _interno(base, name):
-    return _read(os.path.join(base, name + ".json"))
+def _interno(path, mtime):
+    return _read(path)
 
 
 def interno(name):
@@ -81,7 +81,12 @@ def interno(name):
     base = internal_dir()
     if not base:
         return None
-    return _interno(base, name)
+    path = os.path.join(base, name + ".json")
+    try:
+        mtime = os.stat(path).st_mtime_ns
+    except OSError:
+        return None          # no se guarda en caché: en cuanto se suba el fichero, se lee
+    return _interno(path, mtime)   # un fichero nuevo (otra fecha) se vuelve a leer sin reiniciar
 
 
 def internos_disponibles():

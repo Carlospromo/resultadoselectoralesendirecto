@@ -104,6 +104,7 @@ todas las sesiones.
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
 | `/healthz` | Estado del servicio y del cortacircuitos |
 | `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
+| `/interno/espacial/` | Malla común de secciones y equivalencias entre años (ver «Modelo espacial») |
 
 ### Avances de 2023
 
@@ -242,6 +243,40 @@ La sesión va en una cookie firmada, `HttpOnly`, `Secure` y `SameSite=Lax`, y ca
 15 minutos. Todas las respuestas llevan `Cache-Control: private, no-store` y `X-Robots-Tag: noindex`.
 La portada interna muestra las cifras de control, las comprobaciones de la última exportación y qué
 ficheros internos hay en el servidor; `/interno/api/{nombre}` devuelve cada fichero interno en JSON.
+
+### Modelo espacial · día 1: malla común de secciones
+
+Para comparar elecciones desde 2001 hace falta una sola malla territorial. `tools/espacial/` toma el
+seccionado del INE de cada año (cartografía de secciones censales, `www.ine.es/prodyser/cartografia`,
+2001 y 2003–2026), lo pasa a ETRS89-LAEA (EPSG:3035, de áreas iguales) y reparte cada sección de cada
+año entre las secciones del seccionado de 2026 (la malla) según la superficie que comparten.
+
+```bash
+pip install -r tools/espacial/requirements.txt   # aparte de la web: pyshp, shapely, pyproj, pyarrow, duckdb
+python tools/espacial/pipeline.py                # descarga, normaliza, equivalencias y validación
+```
+
+* `fuentes.json` es el catálogo (URL, organismo, licencia y atribución de cada fuente). `descargar.py`
+  guarda los ficheros en `.espacial/bruto/` (fuera de git; `ESPACIAL_DATA_DIR` lo cambia) con su SHA-256
+  en `registro_descargas.json`. El servidor del INE no envía el certificado intermedio de la FNMT: va en
+  `tools/espacial/certs/` y se verifica contra la raíz del sistema; nunca se desactiva la verificación TLS.
+* `geometrias.py` normaliza cada año: código de sección, geometrías reparadas, códigos repetidos
+  fusionados y, en 2003, la provincia que falta en 620 secciones (611 de Navarra) se deduce por
+  solapamiento. Las cartografías de 2001–2010 vienen en ED50: se transforman con la rejilla NTv2 del IGN
+  (`es_ign_SPED2ETV2`, error de unos 0,2 m) en lugar de la transformación por defecto de PROJ (~9 m).
+* `equivalencias.py` escribe `elecciones/data/espacial/equivalencias/AAAA.parquet` (origen, destino,
+  peso, cobertura, clase y marcas). El reparto se hace dentro del mismo municipio cuando este sigue
+  existiendo, así que los totales municipales se conservan; se descartan astillas de digitalización.
+  Clases: idéntica, retocada, recodificada, fusionada, dividida y redibujada.
+* `validar.py` comprueba que los pesos suman 1, que el censo de julio de 2023 llevado a la malla
+  conserva el de cada municipio, cuántas secciones del 29N tienen contorno, el contraste con las
+  secciones comparables de la web y tres provincias de control (Madrid, Soria y Murcia). Escribe
+  `resumen.json` y `estabilidad.json` (año desde el que cada sección conserva código y límites).
+  `/interno/espacial/` lo muestra.
+
+El reparto por superficie supone población uniforme dentro de cada sección: es una primera
+aproximación hasta añadir los edificios del Catastro. Las secciones creadas después del seccionado de
+2026 no tienen contorno hasta que el INE publique el de 2027.
 
 ### Distritos y barrios
 

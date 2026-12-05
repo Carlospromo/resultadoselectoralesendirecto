@@ -1,0 +1,118 @@
+{% extends "interno/base.html" %}
+{% load static humanize_es %}
+{% block title %}Malla de secciones{% endblock %}
+{% block user %}<form method="post" action="{% url 'interno:salir' %}">{% csrf_token %}<a href="{% url 'interno:inicio' %}" style="color:#fff">Inicio</a> · <span>{{ usuario }}</span> <button type="submit">Salir</button></form>{% endblock %}
+{% block content %}
+<h1>Modelo espacial · Día 1: malla común de secciones</h1>
+{% if not r %}
+<div class="aviso">No hay resumen de la malla (elecciones/data/espacial/resumen.json). Ejecuta <code>python tools/espacial/pipeline.py</code>.</div>
+{% else %}
+<p class="mut">Malla: seccionado del INE de {{ r.malla }} ({{ r.secciones_malla|es_num }} secciones), en ETRS89-LAEA (EPSG:3035). Generado el {{ r.generado }}.
+Cada sección de cada año desde {{ r.anios.0.anio }} se reparte entre las secciones de la malla en proporción a la superficie que comparten.</p>
+
+{% if fallos %}<div class="aviso">{{ fallos|length }} comprobaciones obligatorias fallan: {% for c in fallos %}{{ c.nombre }}{% if not forloop.last %}; {% endif %}{% endfor %}.</div>{% endif %}
+
+<h2>Comprobaciones</h2>
+<p>{{ correctas }} de {{ r.comprobaciones|length }} correctas{% if avisos %}; {{ avisos|length }} avisos no obligatorios{% endif %}.</p>
+<table>
+{% for c in r.comprobaciones %}{% if not c.ok %}<tr><td>{% if c.obligatoria %}<span class="bad">✗</span>{% else %}<span class="mut">!</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle|truncatechars:140 }}</td></tr>{% endif %}{% endfor %}
+<tr><td colspan="3" class="mut">Las correctas no se listan (todas las del cuadro de abajo pasan salvo las de arriba).</td></tr>
+</table>
+
+<h2>Cambios de cada año frente a la malla (% de secciones de origen)</h2>
+<div style="overflow-x:auto"><table>
+<tr><th>Año</th><th class="n">Secciones</th>{% for c in clases %}<th class="n">{{ c }}</th>{% endfor %}<th class="n">Dudosas</th><th class="n">Reparadas</th><th class="n">Cód. no válidos</th></tr>
+{% for y in r.anios %}<tr><td>{{ y.anio }}</td><td class="n">{{ y.secciones|es_num }}</td>
+{% for c in clases %}<td class="n">{% for k, v in y.pct_clases.items %}{% if k == c %}{{ v|es_num:1 }}{% endif %}{% endfor %}</td>{% endfor %}
+<td class="n">{{ y.dudosas|es_num }}</td><td class="n">{{ y.reparadas|es_num }}</td><td class="n">{{ y.codigos_no_validos|es_num }}</td></tr>{% endfor %}
+</table></div>
+<p class="mut">Idéntica: mismo código y casi la misma superficie (Jaccard ≥ 0,97). Retocada: mismo código y ≥ 90 % de superficie común en ambos sentidos (retoques de línea, sobre todo en la cartografía antigua). Recodificada: mismos límites y otro código. Fusionada / dividida: una sección pasa entera a otra mayor o se reparte entre varias. Redibujada: el resto, incluidos los retoques de línea de la cartografía antigua. Dudosa: sin pieza con superficie suficiente; se asigna a la sección más cercana.</p>
+
+<div class="grid">
+<div>
+<h2>Secciones estables por provincia</h2>
+<p class="mut">% de secciones de la malla con el mismo código y los mismos límites desde {{ r.estabilidad.corte }}.</p>
+<svg id="mapa" viewBox="0 0 600 470" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:8px"></svg>
+<p class="mut" id="ley"></p>
+</div>
+<div>
+<h2>Estabilidad de la malla</h2>
+<table><tr><th>Sin cambios desde</th><th class="n">Secciones</th></tr>
+{% for k, v in r.estabilidad.hist.items %}<tr><td>{{ k }}</td><td class="n">{{ v|es_num }}</td></tr>{% endfor %}</table>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<h2>Censo de julio de 2023 llevado a la malla</h2>
+<table>
+<tr><td>Cartografía usada para 2023</td><td class="n">{{ r.censo_2023.cartografia }}</td></tr>
+<tr><td>Secciones con mesas en 2023</td><td class="n">{{ r.censo_2023.secciones_2023|es_num }}</td></tr>
+<tr><td>Sin contorno en esa cartografía</td><td class="n">{{ r.censo_2023.sin_contorno|es_num }} ({{ r.censo_2023.censo_sin_contorno|es_num }} electores)</td></tr>
+<tr><td>Censo de 2023</td><td class="n">{{ r.censo_2023.censo_2023|es_num }}</td></tr>
+<tr><td>Censo proyectado en la malla</td><td class="n">{{ r.censo_2023.censo_proyectado|es_num:1 }}</td></tr>
+<tr><td>Municipios comprobados</td><td class="n">{{ r.censo_2023.municipios|es_num }}</td></tr>
+<tr><td>Máxima diferencia municipal</td><td class="n">{{ r.censo_2023.max_diferencia_municipal|es_num:4 }}</td></tr>
+</table>
+</div>
+<div>
+<h2>Secciones del 29N y comparables de la web</h2>
+<table>
+<tr><td>Secciones con mesas el 29N</td><td class="n">{{ r.eleccion_29n.secciones|es_num }}</td></tr>
+<tr><td>Con contorno en la malla</td><td class="n">{{ r.eleccion_29n.con_contorno|es_num }}</td></tr>
+<tr><td>Sin contorno (creadas después del seccionado {{ r.malla }})</td><td class="n">{{ r.eleccion_29n.sin_contorno|es_num }} ({{ r.eleccion_29n.censo_sin_contorno|es_num }} electores)</td></tr>
+<tr><td>Secciones de la malla sin mesas</td><td class="n">{{ r.eleccion_29n.n_malla_sin_mesas|es_num }}</td></tr>
+<tr><td>Comparables con 2023 en la web</td><td class="n">{{ r.contraste_web.comparables_web|es_num }}</td></tr>
+<tr><td>… con los mismos límites</td><td class="n">{{ r.contraste_web.comparables_mismos_limites|es_num }} ({{ r.contraste_web.pct|es_num:2 }} %)</td></tr>
+<tr><td>… de ellas, idénticas</td><td class="n">{{ r.contraste_web.comparables_identicas|es_num }} ({{ r.contraste_web.pct_identicas|es_num:2 }} %)</td></tr>
+<tr><td colspan="2" class="mut">Comparables de la web con otros límites, por clase:</td></tr>
+{% for k, v in r.contraste_web.por_clase.items %}<tr><td class="mut">… {{ k }}</td><td class="n">{{ v|es_num }}</td></tr>{% endfor %}
+</table>
+<p class="mut">{{ r.contraste_web.nota }}</p>
+</div>
+</div>
+
+<h2>Provincias de control</h2>
+<div class="grid">
+{% for p, c in r.control.items %}<div><h2 style="margin-top:0">{{ c.nombre }} ({{ p }})</h2>
+<table><tr><th>Año</th><th class="n">Secciones</th><th class="n">Idénticas</th><th class="n">km²</th></tr>
+{% for y in c.anios %}<tr><td>{{ y.anio }}</td><td class="n">{{ y.secciones|es_num }}</td><td class="n">{{ y.clases.identica|default:0|es_num }}</td><td class="n">{{ y.area_km2|es_num:0 }}</td></tr>{% endfor %}
+</table>
+<p class="mut">Censo 2023: {{ c.censo_2023|es_num }} → {{ c.censo_2023_proyectado|es_num:1 }} en la malla; máx. diferencia municipal {{ c.max_diferencia_censo_municipal|es_num:4 }}.</p></div>{% endfor %}
+</div>
+
+<h2>Municipios que aparecen o desaparecen</h2>
+<table><tr><th>Entre</th><th>Desaparecen (→ municipio en la malla)</th><th>Aparecen</th></tr>
+{% for e in r.municipios %}<tr><td>{{ e.de }}–{{ e.a }}</td><td>{% for m in e.desaparecen %}{{ m }}{% for k, v in e.destino_en_malla.items %}{% if k == m %} → {{ v }}{% endif %}{% endfor %}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ e.aparecen|join:", " }}</td></tr>
+{% empty %}<tr><td colspan="3" class="mut">Ninguno</td></tr>{% endfor %}
+</table>
+{{ mapa|json_script:"datos-mapa" }}
+<script>
+(function () {
+  var v = JSON.parse(document.getElementById("datos-mapa").textContent), svg = document.getElementById("mapa");
+  function col(x) { var t = Math.max(0, Math.min(1, (x - 40) / 60)); return "rgb(" + Math.round(222 - 189 * t) + "," + Math.round(232 - 143 * t) + "," + Math.round(245 - 87 * t) + ")"; }
+  function xy(c, can) {
+    var lon = c[0], lat = c[1];
+    if (can) { lon += 6.5; lat += 7.2; }
+    return [(lon + 9.6) * 41 * Math.cos(40 * Math.PI / 180) * 1.0 + 10, (44.1 - lat) * 41 + 10];
+  }
+  fetch("{% static 'elecciones/data/provinces.geojson' %}").then(function (r) { return r.json(); }).then(function (g) {
+    var out = [];
+    g.features.forEach(function (f) {
+      var p = f.properties.code, can = p === "35" || p === "38";
+      var polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates, d = "";
+      polys.forEach(function (poly) { poly.forEach(function (ring) {
+        d += ring.map(function (c, i) { var q = xy(c, can); return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("") + "Z";
+      }); });
+      var x = v[p];
+      out.push('<path d="' + d + '" fill="' + (x == null ? "#eee" : col(x)) + '" stroke="#fff" stroke-width=".6"><title>' +
+        f.properties.name + ": " + (x == null ? "—" : x.toLocaleString("es-ES") + " %") + "</title></path>");
+    });
+    out.push('<path d="M10 380 L250 380 L250 460" fill="none" stroke="#aaa" stroke-dasharray="3 3"/>');
+    svg.innerHTML = out.join("");
+    document.getElementById("ley").textContent = "Escala: claro 40 % o menos, oscuro 100 %. Canarias, desplazada.";
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

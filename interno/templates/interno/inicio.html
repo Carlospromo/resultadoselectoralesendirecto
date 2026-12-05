@@ -24,6 +24,9 @@
   </div>
 </div>
 
+<h2>Modelo espacial</h2>
+<p><a href="{% url 'interno:espacial' %}">Malla común de secciones y equivalencias entre años (día 1)</a></p>
+
 <h2>Comprobaciones de la exportación</h2>
 <table>{% for c in publico.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle|truncatechars:120 }}</td></tr>{% endfor %}</table>
 {% endblock %}

@@ -8,5 +8,6 @@ urlpatterns = [
     path("", views.inicio, name="inicio"),
     path("entrar/", views.entrar, name="entrar"),
     path("salir/", views.salir, name="salir"),
+    path("espacial/", views.espacial, name="espacial"),
     path("api/<str:nombre>", views.api_datos, name="api-datos"),
 ]

@@ -1,4 +1,8 @@
+import json
 import logging
+import os
+
+from django.conf import settings
 
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -95,6 +99,30 @@ def api_datos(request, nombre):
     if data is None:
         return JsonResponse({"error": "Datos internos no disponibles en este servidor"}, status=503)
     return JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+
+
+def _espacial():
+    path = os.path.join(settings.BASE_DIR, "elecciones", "data", "espacial", "resumen.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+@require_GET
+@auth.requiere_sesion
+def espacial(request):
+    """Malla común de secciones (día 1 del modelo espacial): equivalencias entre años y su validación."""
+    r = _espacial()
+    ctx = {"usuario": request.interno_usuario, "r": r}
+    if r:
+        ctx["fallos"] = [c for c in r["comprobaciones"] if not c["ok"] and c["obligatoria"]]
+        ctx["avisos"] = [c for c in r["comprobaciones"] if not c["ok"] and not c["obligatoria"]]
+        ctx["correctas"] = sum(c["ok"] for c in r["comprobaciones"])
+        ctx["clases"] = ["identica", "retocada", "recodificada", "fusionada", "dividida", "redibujada"]
+        ctx["mapa"] = {p: q["pct_desde_corte"] for p, q in r["estabilidad"]["provincias"].items()}
+    return render(request, "interno/espacial.html", ctx)
 
 
 NOMBRES = {

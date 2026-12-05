@@ -38,3 +38,6 @@ elecciones/static/elecciones/data/municipalities/54.geojson
 # Datos internos del análisis (estrategia, prioritarias, mesas a revisar): nunca al repositorio
 .interno/
 .exp-*/
+
+# Datos del modelo espacial (descargas y geometrías intermedias): se regeneran con tools/espacial
+.espacial/

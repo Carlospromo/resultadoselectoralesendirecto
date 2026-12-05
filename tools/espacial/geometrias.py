@@ -111,27 +111,78 @@ def leer(shp):
     return {"fields": fields, "crs": src, "codes": codes, "geoms": np.array(geoms, dtype=object), "empty": empty, "n": n}
 
 
-def reproyectar(geoms, src):
+def reproyectar(geoms, src, referencia=None):
+    """Reproyecta a EPSG:3035 con la transformación más precisa cuyo ámbito cubre los datos.
+
+    pyproj no ordena por ámbito (la primera puede ser la de Francia) y una rejilla solo vale dentro de
+    su zona: se elige la transformación por el centro del fichero. Si alguna geometría queda fuera de su
+    ámbito (Melilla en los ficheros ED50 de la península: la rejilla del IGN dice cubrirla, pero no la
+    incluye), se prueban todas las transformaciones posibles y se queda la que mejor coincide con
+    ``referencia`` (la malla ya normalizada, o una función que la devuelve), o la más precisa si no hay referencia."""
     from pyproj.transformer import TransformerGroup
     tg = TransformerGroup(src, DESTINO, always_xy=True)
-    # la más precisa cuyo ámbito cubre los datos (pyproj no ordena por ámbito: la primera puede ser la de Francia)
-    b = shapely.total_bounds(geoms)
     lonlat = Transformer.from_crs(src, CRS.from_epsg(4326), always_xy=True)
+
+    def elegir(lon, lat):
+        def cubre(t):
+            a = t.area_of_use
+            return a is not None and a.west <= lon <= a.east and a.south <= lat <= a.north
+        cand = [t for t in tg.transformers if cubre(t)] or list(tg.transformers)
+        return min(cand, key=lambda t: t.accuracy if t.accuracy >= 0 else 99)
+
+    def aplicar(t, gs):
+        return shapely.transform(gs, lambda xy: np.column_stack(t.transform(xy[:, 0], xy[:, 1])))
+
+    def describir(t):
+        return f"{t.description} · {t.area_of_use.name if t.area_of_use else ''} (precisión: {t.accuracy if t.accuracy >= 0 else 'n/d'} m)"
+
+    b = shapely.total_bounds(geoms)
     lo0, la0 = lonlat.transform(b[0], b[1])
     lo1, la1 = lonlat.transform(b[2], b[3])
-    cx, cy = (lo0 + lo1) / 2, (la0 + la1) / 2
-
-    def cubre(t):
-        a = t.area_of_use
-        return a is not None and a.west <= cx <= a.east and a.south <= cy <= a.north
-
-    cand = [t for t in tg.transformers if cubre(t)] or list(tg.transformers)
-    t = min(cand, key=lambda t: t.accuracy if t.accuracy >= 0 else 99)
-    out = shapely.transform(geoms, lambda xy: np.column_stack(t.transform(xy[:, 0], xy[:, 1])))
-    desc = f"{t.description} · {t.area_of_use.name if t.area_of_use else ''} (precisión: {t.accuracy if t.accuracy >= 0 else 'n/d'} m)"
+    t = elegir((lo0 + lo1) / 2, (la0 + la1) / 2)
+    out = aplicar(t, geoms)
+    descs = [describir(t)]
+    malas = np.where(~shapely.is_valid_input(out) | shapely.is_empty(out) | ~np.isfinite(shapely.area(out)))[0]
+    malas = [i for i in malas if not shapely.is_empty(geoms[i])]
+    if malas:
+        pend = np.array(malas)
+        mejor = None
+        if callable(referencia):
+            referencia = referencia()
+        for t2 in tg.transformers:
+            r = aplicar(t2, geoms[pend])
+            if not (shapely.is_valid_input(r) & ~shapely.is_empty(r) & np.isfinite(shapely.area(r))).all():
+                continue
+            if referencia is not None:
+                u = shapely.union_all(shapely.make_valid(r))
+                ref = referencia.intersection(u.envelope.buffer(2000))
+                nota = u.intersection(ref).area / u.union(ref).area if ref.area else 0.0
+            else:
+                nota = -(t2.accuracy if t2.accuracy >= 0 else 99)
+            if mejor is None or nota > mejor[0]:
+                mejor = (nota, t2, r)
+        if mejor:
+            out[pend] = mejor[2]
+            extra = f", coincidencia con la malla {mejor[0]:.3f}" if referencia is not None else ""
+            descs.append(describir(mejor[1]) + f" · {len(pend)} geometrías fuera del ámbito de la principal{extra}")
     if not tg.best_available:
-        desc += " · AVISO: falta la rejilla oficial; se usa la mejor alternativa"
-    return out, desc
+        descs[0] += " · AVISO: falta la rejilla oficial; se usa la mejor alternativa"
+    return out, descs
+
+
+_REF = {}
+
+
+def referencia(d, anio):
+    """Contorno de España en el año normalizado más reciente (para elegir transformación en los bordes)."""
+    ys = sorted(int(f[:4]) for f in os.listdir(os.path.join(d, "geom")) if f.endswith(".parquet") and int(f[:4]) != anio) \
+        if os.path.isdir(os.path.join(d, "geom")) else []
+    if not ys:
+        return None
+    if ys[-1] not in _REF:
+        _REF.clear()
+        _REF[ys[-1]] = shapely.union_all(cargar(ys[-1], d)[2], grid_size=1)
+    return _REF[ys[-1]]
 
 
 def procesar(anio, d):
@@ -144,11 +195,12 @@ def procesar(anio, d):
         x = leer(shp)
         if x["crs"] is None:
             raise RuntimeError(f"{shp}: sin .prj, no se puede saber la proyección")
-        g, desc = reproyectar(x["geoms"], x["crs"])
+        g, descs = reproyectar(x["geoms"], x["crs"], lambda: referencia(d, anio))
         rep["ficheros"].append({"fichero": os.path.basename(shp), "registros": x["n"], "vacios": x["empty"],
                                 "crs": x["crs"].name, "campos": x["fields"]})
-        if desc not in rep["transformaciones"]:
-            rep["transformaciones"].append(desc)
+        for desc in descs:
+            if desc not in rep["transformaciones"]:
+                rep["transformaciones"].append(desc)
         allc += x["codes"]
         allg.append(g)
     geoms = np.concatenate(allg)

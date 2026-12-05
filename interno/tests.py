@@ -49,7 +49,7 @@ class AccesoTests(SimpleTestCase):
         self.assertIn("no-store", resp["Cache-Control"])
         self.assertIn("private", resp["Cache-Control"])
         self.assertIn("noindex", resp["X-Robots-Tag"])
-        self.assertEqual(resp["Referrer-Policy"], "no-referrer")
+        self.assertEqual(resp["Referrer-Policy"], "same-origin")
 
     def test_anonimo_no_entra(self):
         for url in (reverse("interno:inicio"), reverse("interno:api-datos", args=["pp_estrategia"])):

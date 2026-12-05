@@ -95,7 +95,7 @@ def privado(view):
         resp["Cache-Control"] = "private, no-store, max-age=0"
         resp["Pragma"] = "no-cache"
         resp["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-        resp["Referrer-Policy"] = "no-referrer"
+        resp["Referrer-Policy"] = "same-origin"   # con no-referrer, Chrome envía Origin: null y el CSRF rechaza la entrada
         resp["X-Frame-Options"] = "DENY"
         return resp
     return wrapper

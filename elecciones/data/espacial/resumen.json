@@ -1,0 +1,3854 @@
+{
+ "formato": 1,
+ "generado": "2026-12-05T21:44:44+00:00",
+ "malla": 2026,
+ "secciones_malla": 36669,
+ "anios": [
+  {
+   "anio": 2001,
+   "secciones": 34251,
+   "registros": 35107,
+   "provincias": 52,
+   "reparadas": 13,
+   "codigos_repetidos": 591,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 35 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 504411.6,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 18709,
+    "retocada": 3491,
+    "recodificada": 673,
+    "fusionada": 3236,
+    "dividida": 1614,
+    "redibujada": 6528
+   },
+   "pct_clases": {
+    "identica": 54.62,
+    "retocada": 10.19,
+    "recodificada": 1.96,
+    "fusionada": 9.45,
+    "dividida": 4.71,
+    "redibujada": 19.06
+   },
+   "dudosas": 185,
+   "sin_pieza": 0,
+   "municipio_cambiado": 14,
+   "filas": 46737
+  },
+  {
+   "anio": 2003,
+   "secciones": 34524,
+   "registros": 35761,
+   "provincias": 52,
+   "reparadas": 11,
+   "codigos_repetidos": 680,
+   "codigos_no_validos": 15,
+   "provincia_deducida": {
+    "referencia": 2004,
+    "por_provincia": {
+     "31": 620
+    },
+    "n": 620
+   },
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 35 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 505762.9,
+   "area_fuera_tolerancia": {
+    "05": 2.42,
+    "09": 1.11,
+    "10": 1.72,
+    "31": 6.02,
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 19152,
+    "retocada": 3412,
+    "recodificada": 743,
+    "fusionada": 3276,
+    "dividida": 1581,
+    "redibujada": 6360
+   },
+   "pct_clases": {
+    "identica": 55.47,
+    "retocada": 9.88,
+    "recodificada": 2.15,
+    "fusionada": 9.49,
+    "dividida": 4.58,
+    "redibujada": 18.42
+   },
+   "dudosas": 214,
+   "sin_pieza": 0,
+   "municipio_cambiado": 85,
+   "filas": 46783
+  },
+  {
+   "anio": 2004,
+   "secciones": 34706,
+   "registros": 35956,
+   "provincias": 52,
+   "reparadas": 10,
+   "codigos_repetidos": 692,
+   "codigos_no_validos": 1,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 35 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 506387.1,
+   "area_fuera_tolerancia": {
+    "05": 2.42,
+    "06": 1.91,
+    "09": 1.11,
+    "10": 1.72,
+    "31": 8.09,
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 20293,
+    "retocada": 2867,
+    "recodificada": 749,
+    "fusionada": 3131,
+    "dividida": 1543,
+    "redibujada": 6123
+   },
+   "pct_clases": {
+    "identica": 58.47,
+    "retocada": 8.26,
+    "recodificada": 2.16,
+    "fusionada": 9.02,
+    "dividida": 4.45,
+    "redibujada": 17.64
+   },
+   "dudosas": 214,
+   "sin_pieza": 1,
+   "municipio_cambiado": 85,
+   "filas": 46208
+  },
+  {
+   "anio": 2005,
+   "secciones": 34866,
+   "registros": 36112,
+   "provincias": 52,
+   "reparadas": 12,
+   "codigos_repetidos": 687,
+   "codigos_no_validos": 5,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 35 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 506401.8,
+   "area_fuera_tolerancia": {
+    "05": 2.42,
+    "06": 1.97,
+    "09": 1.11,
+    "10": 1.72,
+    "31": 8.09,
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 20451,
+    "retocada": 2899,
+    "recodificada": 759,
+    "fusionada": 3091,
+    "dividida": 1489,
+    "redibujada": 6177
+   },
+   "pct_clases": {
+    "identica": 58.66,
+    "retocada": 8.31,
+    "recodificada": 2.18,
+    "fusionada": 8.87,
+    "dividida": 4.27,
+    "redibujada": 17.72
+   },
+   "dudosas": 214,
+   "sin_pieza": 1,
+   "municipio_cambiado": 85,
+   "filas": 46269
+  },
+  {
+   "anio": 2006,
+   "secciones": 35081,
+   "registros": 36592,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 942,
+   "codigos_no_validos": 4,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 47 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942",
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)"
+   ],
+   "area_km2": 505199.8,
+   "area_fuera_tolerancia": {
+    "31": 8.09,
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 21452,
+    "retocada": 2898,
+    "recodificada": 439,
+    "fusionada": 3018,
+    "dividida": 1417,
+    "redibujada": 5857
+   },
+   "pct_clases": {
+    "identica": 61.15,
+    "retocada": 8.26,
+    "recodificada": 1.25,
+    "fusionada": 8.6,
+    "dividida": 4.04,
+    "redibujada": 16.7
+   },
+   "dudosas": 204,
+   "sin_pieza": 1,
+   "municipio_cambiado": 85,
+   "filas": 45483
+  },
+  {
+   "anio": 2007,
+   "secciones": 35387,
+   "registros": 36657,
+   "provincias": 52,
+   "reparadas": 25,
+   "codigos_repetidos": 691,
+   "codigos_no_validos": 3,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 35 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 505184.8,
+   "area_fuera_tolerancia": {
+    "31": 8.09,
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 22247,
+    "retocada": 2873,
+    "recodificada": 314,
+    "fusionada": 2899,
+    "dividida": 1300,
+    "redibujada": 5754
+   },
+   "pct_clases": {
+    "identica": 62.87,
+    "retocada": 8.12,
+    "recodificada": 0.89,
+    "fusionada": 8.19,
+    "dividida": 3.67,
+    "redibujada": 16.26
+   },
+   "dudosas": 175,
+   "sin_pieza": 1,
+   "municipio_cambiado": 85,
+   "filas": 45338
+  },
+  {
+   "anio": 2008,
+   "secciones": 35657,
+   "registros": 36650,
+   "provincias": 52,
+   "reparadas": 23,
+   "codigos_repetidos": 663,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 35 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 505220.6,
+   "area_fuera_tolerancia": {
+    "31": 8.2,
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 22732,
+    "retocada": 2903,
+    "recodificada": 318,
+    "fusionada": 2795,
+    "dividida": 1227,
+    "redibujada": 5682
+   },
+   "pct_clases": {
+    "identica": 63.75,
+    "retocada": 8.14,
+    "recodificada": 0.89,
+    "fusionada": 7.84,
+    "dividida": 3.44,
+    "redibujada": 15.94
+   },
+   "dudosas": 172,
+   "sin_pieza": 1,
+   "municipio_cambiado": 84,
+   "filas": 45185
+  },
+  {
+   "anio": 2009,
+   "secciones": 35846,
+   "registros": 36840,
+   "provincias": 52,
+   "reparadas": 23,
+   "codigos_repetidos": 663,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 36 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 504433.0,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 23232,
+    "retocada": 2910,
+    "recodificada": 331,
+    "fusionada": 2644,
+    "dividida": 1119,
+    "redibujada": 5610
+   },
+   "pct_clases": {
+    "identica": 64.81,
+    "retocada": 8.12,
+    "recodificada": 0.92,
+    "fusionada": 7.38,
+    "dividida": 3.12,
+    "redibujada": 15.65
+   },
+   "dudosas": 100,
+   "sin_pieza": 0,
+   "municipio_cambiado": 12,
+   "filas": 44961
+  },
+  {
+   "anio": 2010,
+   "secciones": 35631,
+   "registros": 36629,
+   "provincias": 52,
+   "reparadas": 24,
+   "codigos_repetidos": 667,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 28N + Ballpark geographic offset from WGS 84 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m)",
+    "Inverse of UTM zone 30N + ED50 to ETRS89 (12) + Europe Equal Area 2001 (with axis order normalized for visualization) · Spain - mainland, Balearic Islands, Ceuta and Melila - onshore. (precisión: 0.2 m)",
+    "Inverse of UTM zone 30N + Ballpark geographic offset from ED50 to ETRS89 + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: n/d m) · 38 geometrías fuera del ámbito de la principal, coincidencia con la malla 0.942"
+   ],
+   "area_km2": 504436.2,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 24803,
+    "retocada": 2906,
+    "recodificada": 193,
+    "fusionada": 2154,
+    "dividida": 1061,
+    "redibujada": 4514
+   },
+   "pct_clases": {
+    "identica": 69.61,
+    "retocada": 8.16,
+    "recodificada": 0.54,
+    "fusionada": 6.05,
+    "dividida": 2.98,
+    "redibujada": 12.67
+   },
+   "dudosas": 90,
+   "sin_pieza": 0,
+   "municipio_cambiado": 12,
+   "filas": 43435
+  },
+  {
+   "anio": 2011,
+   "secciones": 35961,
+   "registros": 35961,
+   "provincias": 52,
+   "reparadas": 24,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504472.5,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 25611,
+    "retocada": 2876,
+    "recodificada": 174,
+    "fusionada": 2049,
+    "dividida": 944,
+    "redibujada": 4307
+   },
+   "pct_clases": {
+    "identica": 71.22,
+    "retocada": 8.0,
+    "recodificada": 0.48,
+    "fusionada": 5.7,
+    "dividida": 2.63,
+    "redibujada": 11.98
+   },
+   "dudosas": 92,
+   "sin_pieza": 0,
+   "municipio_cambiado": 12,
+   "filas": 43040
+  },
+  {
+   "anio": 2012,
+   "secciones": 35978,
+   "registros": 35978,
+   "provincias": 52,
+   "reparadas": 25,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504442.6,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 26690,
+    "retocada": 2578,
+    "recodificada": 162,
+    "fusionada": 1941,
+    "dividida": 951,
+    "redibujada": 3656
+   },
+   "pct_clases": {
+    "identica": 74.18,
+    "retocada": 7.17,
+    "recodificada": 0.45,
+    "fusionada": 5.39,
+    "dividida": 2.64,
+    "redibujada": 10.16
+   },
+   "dudosas": 80,
+   "sin_pieza": 0,
+   "municipio_cambiado": 12,
+   "filas": 42172
+  },
+  {
+   "anio": 2013,
+   "secciones": 36071,
+   "registros": 36071,
+   "provincias": 52,
+   "reparadas": 26,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504442.6,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 27217,
+    "retocada": 2490,
+    "recodificada": 161,
+    "fusionada": 1852,
+    "dividida": 917,
+    "redibujada": 3434
+   },
+   "pct_clases": {
+    "identica": 75.45,
+    "retocada": 6.9,
+    "recodificada": 0.45,
+    "fusionada": 5.13,
+    "dividida": 2.54,
+    "redibujada": 9.52
+   },
+   "dudosas": 79,
+   "sin_pieza": 0,
+   "municipio_cambiado": 12,
+   "filas": 41853
+  },
+  {
+   "anio": 2014,
+   "secciones": 36127,
+   "registros": 36127,
+   "provincias": 52,
+   "reparadas": 12,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504477.1,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 29901,
+    "retocada": 1806,
+    "recodificada": 74,
+    "fusionada": 1403,
+    "dividida": 842,
+    "redibujada": 2101
+   },
+   "pct_clases": {
+    "identica": 82.77,
+    "retocada": 5.0,
+    "recodificada": 0.2,
+    "fusionada": 3.88,
+    "dividida": 2.33,
+    "redibujada": 5.82
+   },
+   "dudosas": 61,
+   "sin_pieza": 0,
+   "municipio_cambiado": 7,
+   "filas": 40005
+  },
+  {
+   "anio": 2015,
+   "secciones": 36229,
+   "registros": 36229,
+   "provincias": 52,
+   "reparadas": 13,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504477.1,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 31063,
+    "retocada": 1411,
+    "recodificada": 73,
+    "fusionada": 1280,
+    "dividida": 745,
+    "redibujada": 1657
+   },
+   "pct_clases": {
+    "identica": 85.74,
+    "retocada": 3.89,
+    "recodificada": 0.2,
+    "fusionada": 3.53,
+    "dividida": 2.06,
+    "redibujada": 4.57
+   },
+   "dudosas": 59,
+   "sin_pieza": 0,
+   "municipio_cambiado": 7,
+   "filas": 39214
+  },
+  {
+   "anio": 2016,
+   "secciones": 36215,
+   "registros": 36215,
+   "provincias": 52,
+   "reparadas": 13,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504477.1,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 31543,
+    "retocada": 1206,
+    "recodificada": 64,
+    "fusionada": 1204,
+    "dividida": 739,
+    "redibujada": 1459
+   },
+   "pct_clases": {
+    "identica": 87.1,
+    "retocada": 3.33,
+    "recodificada": 0.18,
+    "fusionada": 3.32,
+    "dividida": 2.04,
+    "redibujada": 4.03
+   },
+   "dudosas": 45,
+   "sin_pieza": 0,
+   "municipio_cambiado": 7,
+   "filas": 38900
+  },
+  {
+   "anio": 2017,
+   "secciones": 36208,
+   "registros": 36208,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504475.8,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 31969,
+    "retocada": 1000,
+    "recodificada": 63,
+    "fusionada": 1112,
+    "dividida": 707,
+    "redibujada": 1357
+   },
+   "pct_clases": {
+    "identica": 88.29,
+    "retocada": 2.76,
+    "recodificada": 0.17,
+    "fusionada": 3.07,
+    "dividida": 1.95,
+    "redibujada": 3.75
+   },
+   "dudosas": 28,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 38785
+  },
+  {
+   "anio": 2018,
+   "secciones": 36288,
+   "registros": 36288,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504475.8,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 32991,
+    "retocada": 632,
+    "recodificada": 50,
+    "fusionada": 987,
+    "dividida": 616,
+    "redibujada": 1012
+   },
+   "pct_clases": {
+    "identica": 90.91,
+    "retocada": 1.74,
+    "recodificada": 0.14,
+    "fusionada": 2.72,
+    "dividida": 1.7,
+    "redibujada": 2.79
+   },
+   "dudosas": 20,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 38258
+  },
+  {
+   "anio": 2019,
+   "secciones": 36317,
+   "registros": 36317,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504475.8,
+   "area_fuera_tolerancia": {
+    "51": -2.05
+   },
+   "clases": {
+    "identica": 33816,
+    "retocada": 388,
+    "recodificada": 36,
+    "fusionada": 807,
+    "dividida": 550,
+    "redibujada": 720
+   },
+   "pct_clases": {
+    "identica": 93.11,
+    "retocada": 1.07,
+    "recodificada": 0.1,
+    "fusionada": 2.22,
+    "dividida": 1.51,
+    "redibujada": 1.98
+   },
+   "dudosas": 11,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 37816
+  },
+  {
+   "anio": 2020,
+   "secciones": 36309,
+   "registros": 36309,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 34001,
+    "retocada": 353,
+    "recodificada": 40,
+    "fusionada": 735,
+    "dividida": 537,
+    "redibujada": 643
+   },
+   "pct_clases": {
+    "identica": 93.64,
+    "retocada": 0.97,
+    "recodificada": 0.11,
+    "fusionada": 2.02,
+    "dividida": 1.48,
+    "redibujada": 1.77
+   },
+   "dudosas": 7,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 37697
+  },
+  {
+   "anio": 2021,
+   "secciones": 36333,
+   "registros": 36333,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 34299,
+    "retocada": 243,
+    "recodificada": 35,
+    "fusionada": 679,
+    "dividida": 509,
+    "redibujada": 568
+   },
+   "pct_clases": {
+    "identica": 94.4,
+    "retocada": 0.67,
+    "recodificada": 0.1,
+    "fusionada": 1.87,
+    "dividida": 1.4,
+    "redibujada": 1.56
+   },
+   "dudosas": 7,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 37547
+  },
+  {
+   "anio": 2022,
+   "secciones": 36382,
+   "registros": 36382,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 34627,
+    "retocada": 214,
+    "recodificada": 20,
+    "fusionada": 573,
+    "dividida": 434,
+    "redibujada": 514
+   },
+   "pct_clases": {
+    "identica": 95.18,
+    "retocada": 0.59,
+    "recodificada": 0.05,
+    "fusionada": 1.57,
+    "dividida": 1.19,
+    "redibujada": 1.41
+   },
+   "dudosas": 5,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 37446
+  },
+  {
+   "anio": 2023,
+   "secciones": 36462,
+   "registros": 36462,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 35314,
+    "retocada": 156,
+    "recodificada": 13,
+    "fusionada": 341,
+    "dividida": 276,
+    "redibujada": 362
+   },
+   "pct_clases": {
+    "identica": 96.85,
+    "retocada": 0.43,
+    "recodificada": 0.04,
+    "fusionada": 0.94,
+    "dividida": 0.76,
+    "redibujada": 0.99
+   },
+   "dudosas": 4,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 37179
+  },
+  {
+   "anio": 2024,
+   "secciones": 36477,
+   "registros": 36477,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 35669,
+    "retocada": 105,
+    "recodificada": 10,
+    "fusionada": 221,
+    "dividida": 231,
+    "redibujada": 241
+   },
+   "pct_clases": {
+    "identica": 97.78,
+    "retocada": 0.29,
+    "recodificada": 0.03,
+    "fusionada": 0.61,
+    "dividida": 0.63,
+    "redibujada": 0.66
+   },
+   "dudosas": 1,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 37008
+  },
+  {
+   "anio": 2025,
+   "secciones": 36554,
+   "registros": 36554,
+   "provincias": 52,
+   "reparadas": 0,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 36239,
+    "retocada": 46,
+    "recodificada": 4,
+    "fusionada": 65,
+    "dividida": 115,
+    "redibujada": 85
+   },
+   "pct_clases": {
+    "identica": 99.14,
+    "retocada": 0.13,
+    "recodificada": 0.01,
+    "fusionada": 0.18,
+    "dividida": 0.31,
+    "redibujada": 0.23
+   },
+   "dudosas": 0,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 36777
+  },
+  {
+   "anio": 2026,
+   "secciones": 36669,
+   "registros": 36669,
+   "provincias": 52,
+   "reparadas": 14,
+   "codigos_repetidos": 0,
+   "codigos_no_validos": 0,
+   "provincia_deducida": {},
+   "transformaciones": [
+    "Inverse of UTM zone 30N + Europe Equal Area 2001 (with axis order normalized for visualization) · World (precisión: 0.0 m)"
+   ],
+   "area_km2": 504476.2,
+   "area_fuera_tolerancia": {},
+   "clases": {
+    "identica": 36669,
+    "retocada": 0,
+    "recodificada": 0,
+    "fusionada": 0,
+    "dividida": 0,
+    "redibujada": 0
+   },
+   "pct_clases": {
+    "identica": 100.0,
+    "retocada": 0.0,
+    "recodificada": 0.0,
+    "fusionada": 0.0,
+    "dividida": 0.0,
+    "redibujada": 0.0
+   },
+   "dudosas": 0,
+   "sin_pieza": 0,
+   "municipio_cambiado": 0,
+   "filas": 36669
+  }
+ ],
+ "censo_2023": {
+  "cartografia": 2024,
+  "cobertura_por_anio": {
+   "2023": 36413,
+   "2024": 36434,
+   "2022": 36207
+  },
+  "secciones_2023": 36460,
+  "censo_2023": 35141198,
+  "sin_contorno": 26,
+  "censo_sin_contorno": 17270,
+  "ejemplos_sin_contorno": [
+   "0301903004",
+   "0303101015",
+   "0504703003",
+   "0505702001",
+   "1505501006",
+   "1505601002",
+   "2006402002",
+   "2006901007",
+   "2006907021",
+   "2006907025",
+   "2420202002",
+   "2700301002",
+   "3001610043",
+   "3115202001",
+   "3300401020",
+   "3302406008",
+   "3302408014",
+   "3303402002",
+   "3307201003",
+   "4602902002"
+  ],
+  "municipios": 8131,
+  "max_diferencia_municipal": 0.00023445859551429749,
+  "censo_proyectado": 35123927.999,
+  "municipios_cambiados": []
+ },
+ "eleccion_29n": {
+  "secciones": 36760,
+  "con_contorno": 36636,
+  "sin_contorno": 124,
+  "censo_sin_contorno": 127102,
+  "ejemplos_sin_contorno": [
+   "0305001010",
+   "0309002009",
+   "0309905005",
+   "0312302003",
+   "0313801003",
+   "0401306044",
+   "0401308011",
+   "0490201052",
+   "0701104005",
+   "0702604026",
+   "0703103004",
+   "0706202002",
+   "0812601005",
+   "0812601006",
+   "0812601007",
+   "0816101010",
+   "0823101019",
+   "0905903012",
+   "1100402021",
+   "1207702003",
+   "1208902005",
+   "1502101004",
+   "1503009008",
+   "1503010007",
+   "1505802014",
+   "1703301005",
+   "1709503005",
+   "1709503006",
+   "1710301005",
+   "1710301006"
+  ],
+  "malla_sin_mesas": [
+   "0313901002",
+   "1303201002",
+   "1501402002",
+   "1501901012",
+   "1504101005",
+   "1504701002",
+   "1506201002",
+   "1506801002",
+   "1508601005",
+   "2102502002",
+   "2307001002",
+   "2590901001",
+   "2608904026",
+   "2702001003",
+   "2702001004",
+   "2704001004",
+   "2704302001",
+   "2800601011",
+   "2806503023",
+   "2806504008",
+   "3001603025",
+   "3103202001",
+   "3303501004",
+   "4618401007",
+   "4625002044",
+   "4625011024",
+   "4625011037",
+   "4625013011",
+   "4801309006",
+   "4801502009",
+   "4802001008",
+   "4802002002",
+   "4802008009"
+  ],
+  "n_malla_sin_mesas": 33,
+  "mesas_sin_escrutar": [
+   {
+    "prov": "25",
+    "muni": "909",
+    "distrito": "01",
+    "seccion": "001",
+    "mesa": "U",
+    "censo": 139,
+    "censo_escrutado": 0,
+    "votantes": 0
+   },
+   {
+    "prov": "41",
+    "muni": "091",
+    "distrito": "10",
+    "seccion": "009",
+    "mesa": "B",
+    "censo": 1030,
+    "censo_escrutado": 0,
+    "votantes": 0
+   }
+  ]
+ },
+ "contraste_web": {
+  "comparables_web": 34786,
+  "comparables_mismos_limites": 34658,
+  "pct": 99.63,
+  "comparables_identicas": 34607,
+  "pct_identicas": 99.49,
+  "comparables_con_cambio_de_limites": 128,
+  "por_clase": {
+   "dividida": 9,
+   "fusionada": 9,
+   "recodificada": 2,
+   "redibujada": 108
+  },
+  "ejemplos": [
+   "0405301001",
+   "0405302001",
+   "0405302002",
+   "0405302003",
+   "0405303002",
+   "0405303003",
+   "0405304001",
+   "0608501001",
+   "0608501002",
+   "0608502001",
+   "0608502002",
+   "0615901001",
+   "0701504002",
+   "0814101003",
+   "0819406002",
+   "0830101002",
+   "0830101018",
+   "0830102028",
+   "0830702007",
+   "0905908006",
+   "0905909016",
+   "0905909023",
+   "1102401001",
+   "1102403001",
+   "1200501001",
+   "1200501002",
+   "1300701001",
+   "1300701002",
+   "1402101031",
+   "1809401001",
+   "1809401002",
+   "1809401003",
+   "1902401004",
+   "2006701028",
+   "2006904014",
+   "2006905014",
+   "2006907003",
+   "2006907027",
+   "2104105001",
+   "2104105014"
+  ],
+  "identicas_no_comparables": 1083,
+  "nota": "La web compara una sección con 2023 si conserva código y su censo cambia entre −15 % y +20 %. Aquí se compara la geometría: mismos límites = idéntica (mismo código, Jaccard ≥ 0,97) o retocada (mismo código, ≥ 90 % de superficie común en ambos sentidos)."
+ },
+ "control": {
+  "28": {
+   "nombre": "Madrid",
+   "anios": [
+    {
+     "anio": 2001,
+     "secciones": 3906,
+     "area_km2": 8056.153,
+     "clases": {
+      "identica": 2391,
+      "dividida": 243,
+      "redibujada": 441,
+      "fusionada": 324,
+      "recodificada": 54,
+      "retocada": 453
+     }
+    },
+    {
+     "anio": 2003,
+     "secciones": 3906,
+     "area_km2": 8031.07,
+     "clases": {
+      "identica": 2391,
+      "dividida": 243,
+      "redibujada": 439,
+      "fusionada": 324,
+      "recodificada": 54,
+      "retocada": 455
+     }
+    },
+    {
+     "anio": 2004,
+     "secciones": 3951,
+     "area_km2": 8031.062,
+     "clases": {
+      "identica": 2996,
+      "dividida": 263,
+      "redibujada": 225,
+      "fusionada": 335,
+      "recodificada": 61,
+      "retocada": 71
+     }
+    },
+    {
+     "anio": 2005,
+     "secciones": 3989,
+     "area_km2": 8031.062,
+     "clases": {
+      "identica": 3033,
+      "dividida": 252,
+      "redibujada": 230,
+      "fusionada": 332,
+      "recodificada": 68,
+      "retocada": 74
+     }
+    },
+    {
+     "anio": 2006,
+     "secciones": 4078,
+     "area_km2": 8030.489,
+     "clases": {
+      "identica": 3177,
+      "dividida": 221,
+      "redibujada": 230,
+      "fusionada": 287,
+      "recodificada": 79,
+      "retocada": 84
+     }
+    },
+    {
+     "anio": 2007,
+     "secciones": 4121,
+     "area_km2": 8030.107,
+     "clases": {
+      "identica": 3259,
+      "dividida": 211,
+      "redibujada": 231,
+      "fusionada": 256,
+      "recodificada": 79,
+      "retocada": 85
+     }
+    },
+    {
+     "anio": 2008,
+     "secciones": 4165,
+     "area_km2": 8030.289,
+     "clases": {
+      "identica": 3293,
+      "dividida": 216,
+      "redibujada": 230,
+      "fusionada": 259,
+      "recodificada": 79,
+      "retocada": 88
+     }
+    },
+    {
+     "anio": 2009,
+     "secciones": 4194,
+     "area_km2": 8030.289,
+     "clases": {
+      "identica": 3359,
+      "dividida": 215,
+      "redibujada": 227,
+      "fusionada": 224,
+      "recodificada": 81,
+      "retocada": 88
+     }
+    },
+    {
+     "anio": 2010,
+     "secciones": 4224,
+     "area_km2": 8030.289,
+     "clases": {
+      "identica": 3473,
+      "dividida": 217,
+      "redibujada": 217,
+      "fusionada": 220,
+      "retocada": 89,
+      "recodificada": 8
+     }
+    },
+    {
+     "anio": 2011,
+     "secciones": 4271,
+     "area_km2": 8030.301,
+     "clases": {
+      "identica": 3546,
+      "dividida": 201,
+      "redibujada": 226,
+      "fusionada": 198,
+      "retocada": 91,
+      "recodificada": 9
+     }
+    },
+    {
+     "anio": 2012,
+     "secciones": 4275,
+     "area_km2": 8030.29,
+     "clases": {
+      "identica": 3581,
+      "dividida": 206,
+      "redibujada": 208,
+      "fusionada": 194,
+      "retocada": 82,
+      "recodificada": 4
+     }
+    },
+    {
+     "anio": 2013,
+     "secciones": 4307,
+     "area_km2": 8030.29,
+     "clases": {
+      "identica": 3666,
+      "dividida": 202,
+      "redibujada": 185,
+      "fusionada": 169,
+      "retocada": 81,
+      "recodificada": 4
+     }
+    },
+    {
+     "anio": 2014,
+     "secciones": 4322,
+     "area_km2": 8030.29,
+     "clases": {
+      "identica": 3886,
+      "dividida": 205,
+      "redibujada": 59,
+      "fusionada": 137,
+      "retocada": 34,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2015,
+     "secciones": 4341,
+     "area_km2": 8030.29,
+     "clases": {
+      "identica": 3938,
+      "dividida": 195,
+      "fusionada": 129,
+      "redibujada": 48,
+      "retocada": 30,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2016,
+     "secciones": 4341,
+     "area_km2": 8030.29,
+     "clases": {
+      "identica": 3940,
+      "dividida": 195,
+      "fusionada": 129,
+      "redibujada": 46,
+      "retocada": 30,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2017,
+     "secciones": 4344,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 3946,
+      "dividida": 192,
+      "fusionada": 129,
+      "redibujada": 46,
+      "retocada": 30,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2018,
+     "secciones": 4414,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4129,
+      "dividida": 137,
+      "fusionada": 101,
+      "redibujada": 26,
+      "retocada": 20,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2019,
+     "secciones": 4417,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4137,
+      "dividida": 134,
+      "redibujada": 27,
+      "fusionada": 98,
+      "retocada": 20,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2020,
+     "secciones": 4417,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4137,
+      "dividida": 134,
+      "redibujada": 27,
+      "fusionada": 98,
+      "retocada": 20,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2021,
+     "secciones": 4417,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4137,
+      "dividida": 134,
+      "redibujada": 26,
+      "fusionada": 98,
+      "retocada": 21,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2022,
+     "secciones": 4432,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4177,
+      "dividida": 126,
+      "redibujada": 26,
+      "fusionada": 82,
+      "retocada": 20,
+      "recodificada": 1
+     }
+    },
+    {
+     "anio": 2023,
+     "secciones": 4479,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4377,
+      "dividida": 68,
+      "fusionada": 20,
+      "retocada": 10,
+      "redibujada": 4
+     }
+    },
+    {
+     "anio": 2024,
+     "secciones": 4480,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4381,
+      "dividida": 67,
+      "fusionada": 20,
+      "retocada": 9,
+      "redibujada": 3
+     }
+    },
+    {
+     "anio": 2025,
+     "secciones": 4518,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4481,
+      "dividida": 27,
+      "fusionada": 6,
+      "redibujada": 2,
+      "retocada": 2
+     }
+    },
+    {
+     "anio": 2026,
+     "secciones": 4545,
+     "area_km2": 8030.308,
+     "clases": {
+      "identica": 4545
+     }
+    }
+   ],
+   "municipios": 179,
+   "max_diferencia_censo_municipal": 0.00014153122901916504,
+   "censo_2023": 4848057,
+   "censo_2023_proyectado": 4848057.0
+  },
+  "42": {
+   "nombre": "Soria",
+   "anios": [
+    {
+     "anio": 2001,
+     "secciones": 213,
+     "area_km2": 10302.467,
+     "clases": {
+      "identica": 198,
+      "retocada": 3,
+      "redibujada": 10,
+      "dividida": 2
+     }
+    },
+    {
+     "anio": 2003,
+     "secciones": 213,
+     "area_km2": 10302.52,
+     "clases": {
+      "identica": 199,
+      "retocada": 2,
+      "redibujada": 9,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2004,
+     "secciones": 213,
+     "area_km2": 10302.52,
+     "clases": {
+      "identica": 199,
+      "retocada": 2,
+      "redibujada": 9,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2005,
+     "secciones": 213,
+     "area_km2": 10302.52,
+     "clases": {
+      "identica": 199,
+      "retocada": 2,
+      "redibujada": 9,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2006,
+     "secciones": 213,
+     "area_km2": 10302.52,
+     "clases": {
+      "identica": 199,
+      "retocada": 2,
+      "redibujada": 9,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2007,
+     "secciones": 215,
+     "area_km2": 10302.52,
+     "clases": {
+      "identica": 206,
+      "retocada": 2,
+      "redibujada": 4,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2008,
+     "secciones": 215,
+     "area_km2": 10302.595,
+     "clases": {
+      "identica": 206,
+      "retocada": 2,
+      "redibujada": 4,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2009,
+     "secciones": 215,
+     "area_km2": 10302.595,
+     "clases": {
+      "identica": 206,
+      "retocada": 2,
+      "redibujada": 4,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2010,
+     "secciones": 215,
+     "area_km2": 10302.595,
+     "clases": {
+      "identica": 206,
+      "retocada": 2,
+      "redibujada": 4,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2011,
+     "secciones": 215,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 204,
+      "retocada": 3,
+      "redibujada": 5,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2012,
+     "secciones": 215,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 210,
+      "redibujada": 2,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2013,
+     "secciones": 215,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 210,
+      "redibujada": 2,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2014,
+     "secciones": 215,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 210,
+      "redibujada": 2,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2015,
+     "secciones": 215,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 210,
+      "redibujada": 2,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2016,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 211,
+      "redibujada": 1,
+      "dividida": 4
+     }
+    },
+    {
+     "anio": 2017,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 211,
+      "redibujada": 1,
+      "dividida": 4
+     }
+    },
+    {
+     "anio": 2018,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 211,
+      "redibujada": 1,
+      "dividida": 4
+     }
+    },
+    {
+     "anio": 2019,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 211,
+      "redibujada": 1,
+      "dividida": 4
+     }
+    },
+    {
+     "anio": 2020,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 211,
+      "redibujada": 1,
+      "dividida": 4
+     }
+    },
+    {
+     "anio": 2021,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 211,
+      "redibujada": 1,
+      "dividida": 4
+     }
+    },
+    {
+     "anio": 2022,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 213,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2023,
+     "secciones": 216,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 213,
+      "dividida": 3
+     }
+    },
+    {
+     "anio": 2024,
+     "secciones": 217,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 215,
+      "dividida": 2
+     }
+    },
+    {
+     "anio": 2025,
+     "secciones": 218,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 217,
+      "dividida": 1
+     }
+    },
+    {
+     "anio": 2026,
+     "secciones": 219,
+     "area_km2": 10302.637,
+     "clases": {
+      "identica": 219
+     }
+    }
+   ],
+   "municipios": 183,
+   "max_diferencia_censo_municipal": 2.174917608499527e-05,
+   "censo_2023": 68463,
+   "censo_2023_proyectado": 68463.0
+  },
+  "30": {
+   "nombre": "Murcia",
+   "anios": [
+    {
+     "anio": 2001,
+     "secciones": 861,
+     "area_km2": 11307.032,
+     "clases": {
+      "redibujada": 261,
+      "identica": 313,
+      "retocada": 111,
+      "dividida": 142,
+      "fusionada": 34
+     }
+    },
+    {
+     "anio": 2003,
+     "secciones": 879,
+     "area_km2": 11335.758,
+     "clases": {
+      "redibujada": 249,
+      "identica": 344,
+      "retocada": 105,
+      "dividida": 146,
+      "fusionada": 35
+     }
+    },
+    {
+     "anio": 2004,
+     "secciones": 882,
+     "area_km2": 11335.758,
+     "clases": {
+      "redibujada": 251,
+      "identica": 359,
+      "retocada": 105,
+      "dividida": 143,
+      "fusionada": 24
+     }
+    },
+    {
+     "anio": 2005,
+     "secciones": 892,
+     "area_km2": 11335.832,
+     "clases": {
+      "redibujada": 254,
+      "identica": 362,
+      "retocada": 107,
+      "dividida": 146,
+      "fusionada": 23
+     }
+    },
+    {
+     "anio": 2006,
+     "secciones": 892,
+     "area_km2": 11306.33,
+     "clases": {
+      "redibujada": 254,
+      "identica": 363,
+      "retocada": 107,
+      "dividida": 145,
+      "fusionada": 23
+     }
+    },
+    {
+     "anio": 2007,
+     "secciones": 894,
+     "area_km2": 11306.3,
+     "clases": {
+      "redibujada": 248,
+      "identica": 371,
+      "retocada": 107,
+      "dividida": 145,
+      "fusionada": 23
+     }
+    },
+    {
+     "anio": 2008,
+     "secciones": 897,
+     "area_km2": 11306.3,
+     "clases": {
+      "redibujada": 249,
+      "identica": 374,
+      "retocada": 109,
+      "dividida": 144,
+      "fusionada": 21
+     }
+    },
+    {
+     "anio": 2009,
+     "secciones": 991,
+     "area_km2": 11306.3,
+     "clases": {
+      "redibujada": 222,
+      "identica": 519,
+      "retocada": 106,
+      "dividida": 106,
+      "fusionada": 33,
+      "recodificada": 5
+     }
+    },
+    {
+     "anio": 2010,
+     "secciones": 1076,
+     "area_km2": 11306.3,
+     "clases": {
+      "redibujada": 205,
+      "identica": 651,
+      "retocada": 103,
+      "dividida": 74,
+      "fusionada": 36,
+      "recodificada": 7
+     }
+    },
+    {
+     "anio": 2011,
+     "secciones": 1220,
+     "area_km2": 11313.012,
+     "clases": {
+      "redibujada": 150,
+      "identica": 903,
+      "retocada": 90,
+      "dividida": 15,
+      "fusionada": 48,
+      "recodificada": 14
+     }
+    },
+    {
+     "anio": 2012,
+     "secciones": 1220,
+     "area_km2": 11313.012,
+     "clases": {
+      "redibujada": 150,
+      "identica": 903,
+      "retocada": 90,
+      "dividida": 15,
+      "fusionada": 48,
+      "recodificada": 14
+     }
+    },
+    {
+     "anio": 2013,
+     "secciones": 1222,
+     "area_km2": 11313.012,
+     "clases": {
+      "redibujada": 148,
+      "identica": 910,
+      "retocada": 88,
+      "dividida": 14,
+      "fusionada": 48,
+      "recodificada": 14
+     }
+    },
+    {
+     "anio": 2014,
+     "secciones": 1222,
+     "area_km2": 11313.012,
+     "clases": {
+      "redibujada": 74,
+      "identica": 1055,
+      "retocada": 42,
+      "dividida": 15,
+      "fusionada": 36
+     }
+    },
+    {
+     "anio": 2015,
+     "secciones": 1232,
+     "area_km2": 11313.012,
+     "clases": {
+      "redibujada": 57,
+      "identica": 1102,
+      "retocada": 31,
+      "dividida": 10,
+      "fusionada": 32
+     }
+    },
+    {
+     "anio": 2016,
+     "secciones": 1232,
+     "area_km2": 11312.811,
+     "clases": {
+      "identica": 1120,
+      "redibujada": 44,
+      "dividida": 10,
+      "retocada": 26,
+      "fusionada": 32
+     }
+    },
+    {
+     "anio": 2017,
+     "secciones": 1230,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1130,
+      "redibujada": 42,
+      "dividida": 10,
+      "fusionada": 28,
+      "retocada": 20
+     }
+    },
+    {
+     "anio": 2018,
+     "secciones": 1226,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1136,
+      "redibujada": 42,
+      "dividida": 10,
+      "fusionada": 20,
+      "retocada": 18
+     }
+    },
+    {
+     "anio": 2019,
+     "secciones": 1225,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1157,
+      "redibujada": 30,
+      "dividida": 10,
+      "fusionada": 16,
+      "retocada": 12
+     }
+    },
+    {
+     "anio": 2020,
+     "secciones": 1224,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1158,
+      "redibujada": 30,
+      "dividida": 10,
+      "fusionada": 14,
+      "retocada": 12
+     }
+    },
+    {
+     "anio": 2021,
+     "secciones": 1222,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1168,
+      "redibujada": 22,
+      "dividida": 11,
+      "fusionada": 9,
+      "retocada": 12
+     }
+    },
+    {
+     "anio": 2022,
+     "secciones": 1223,
+     "area_km2": 11312.854,
+     "clases": {
+      "identica": 1172,
+      "redibujada": 20,
+      "dividida": 10,
+      "fusionada": 9,
+      "retocada": 12
+     }
+    },
+    {
+     "anio": 2023,
+     "secciones": 1223,
+     "area_km2": 11312.854,
+     "clases": {
+      "identica": 1174,
+      "redibujada": 19,
+      "dividida": 10,
+      "fusionada": 8,
+      "retocada": 12
+     }
+    },
+    {
+     "anio": 2024,
+     "secciones": 1222,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1188,
+      "redibujada": 11,
+      "dividida": 10,
+      "fusionada": 6,
+      "retocada": 7
+     }
+    },
+    {
+     "anio": 2025,
+     "secciones": 1224,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1209,
+      "dividida": 8,
+      "fusionada": 4,
+      "retocada": 1,
+      "redibujada": 2
+     }
+    },
+    {
+     "anio": 2026,
+     "secciones": 1231,
+     "area_km2": 11312.853,
+     "clases": {
+      "identica": 1231
+     }
+    }
+   ],
+   "municipios": 45,
+   "max_diferencia_censo_municipal": 5.182623863220215e-05,
+   "censo_2023": 1061943,
+   "censo_2023_proyectado": 1061312.0
+  }
+ },
+ "municipios": [
+  {
+   "de": 2001,
+   "a": 2003,
+   "desaparecen": [
+    "31144",
+    "31158"
+   ],
+   "aparecen": [
+    "23905",
+    "31502",
+    "31505",
+    "31508",
+    "31509",
+    "31510",
+    "31511",
+    "31514",
+    "31515",
+    "31516",
+    "31517",
+    "31518",
+    "31521",
+    "31522",
+    "31523",
+    "31524",
+    "31526",
+    "31527",
+    "31528",
+    "31529",
+    "31530",
+    "31531",
+    "31532",
+    "31535",
+    "31536",
+    "31537",
+    "31538",
+    "31539",
+    "31540",
+    "31541",
+    "31542",
+    "31543",
+    "31544",
+    "31545",
+    "31546",
+    "31549",
+    "31550",
+    "31552",
+    "31553",
+    "31555",
+    "31556",
+    "31562",
+    "31563",
+    "31565",
+    "31567",
+    "31570",
+    "31571",
+    "31574",
+    "31575",
+    "31576",
+    "31579",
+    "31581",
+    "31582",
+    "31583",
+    "31584",
+    "31585",
+    "31586",
+    "31587",
+    "31588",
+    "31591",
+    "31592",
+    "31603",
+    "31604",
+    "31605",
+    "31606",
+    "31607",
+    "31608",
+    "31690",
+    "31691",
+    "31692",
+    "31693",
+    "31694",
+    "46904"
+   ],
+   "destino_en_malla": {
+    "31144": "31144",
+    "31158": "31158"
+   }
+  },
+  {
+   "de": 2003,
+   "a": 2004,
+   "desaparecen": [
+    "01052",
+    "01060"
+   ],
+   "aparecen": [
+    "31144",
+    "31158"
+   ],
+   "destino_en_malla": {
+    "01052": "01052",
+    "01060": "01060"
+   }
+  },
+  {
+   "de": 2004,
+   "a": 2005,
+   "desaparecen": [],
+   "aparecen": [
+    "01052",
+    "01060"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2005,
+   "a": 2006,
+   "desaparecen": [],
+   "aparecen": [
+    "48915"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2006,
+   "a": 2007,
+   "desaparecen": [
+    "16091"
+   ],
+   "aparecen": [
+    "50903"
+   ],
+   "destino_en_malla": {
+    "16091": "16091"
+   }
+  },
+  {
+   "de": 2007,
+   "a": 2008,
+   "desaparecen": [],
+   "aparecen": [
+    "16091",
+    "38901"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2008,
+   "a": 2009,
+   "desaparecen": [
+    "31502",
+    "31505",
+    "31508",
+    "31509",
+    "31510",
+    "31511",
+    "31514",
+    "31515",
+    "31516",
+    "31517",
+    "31518",
+    "31521",
+    "31522",
+    "31523",
+    "31524",
+    "31526",
+    "31527",
+    "31528",
+    "31529",
+    "31530",
+    "31531",
+    "31532",
+    "31535",
+    "31536",
+    "31537",
+    "31538",
+    "31539",
+    "31540",
+    "31541",
+    "31542",
+    "31543",
+    "31544",
+    "31545",
+    "31546",
+    "31549",
+    "31550",
+    "31552",
+    "31553",
+    "31555",
+    "31556",
+    "31562",
+    "31563",
+    "31565",
+    "31567",
+    "31570",
+    "31571",
+    "31574",
+    "31575",
+    "31576",
+    "31579",
+    "31581",
+    "31582",
+    "31583",
+    "31584",
+    "31585",
+    "31586",
+    "31587",
+    "31588",
+    "31591",
+    "31592",
+    "31603",
+    "31604",
+    "31605",
+    "31606",
+    "31607",
+    "31608",
+    "31690",
+    "31691",
+    "31692",
+    "31693",
+    "31694"
+   ],
+   "aparecen": [],
+   "destino_en_malla": {
+    "31502": "31004",
+    "31505": "31069",
+    "31508": "31103",
+    "31509": "31093",
+    "31510": "31134",
+    "31511": "31159",
+    "31514": "31159",
+    "31515": "31159",
+    "31516": "31196",
+    "31517": "31241",
+    "31518": "31095",
+    "31521": "31011",
+    "31522": "31260",
+    "31523": "31013",
+    "31524": "31002",
+    "31526": "31139",
+    "31527": "31100",
+    "31528": "31021",
+    "31529": "31030",
+    "31530": "31046",
+    "31531": "31046",
+    "31532": "31080",
+    "31535": "31118",
+    "31536": "31139",
+    "31537": "31139",
+    "31538": "31139",
+    "31539": "01056",
+    "31540": "01056",
+    "31541": "01056",
+    "31542": "31143",
+    "31543": "31120",
+    "31544": "31260",
+    "31545": "01056",
+    "31546": "31040",
+    "31549": "31131",
+    "31550": "31131",
+    "31552": "31136",
+    "31553": "31127",
+    "31555": "31075",
+    "31556": "31075",
+    "31562": "31136",
+    "31563": "31025",
+    "31565": "31116",
+    "31567": "31125",
+    "31570": "01016",
+    "31571": "31148",
+    "31574": "31204",
+    "31575": "31255",
+    "31576": "31014",
+    "31579": "31265",
+    "31581": "31230",
+    "31582": "31182",
+    "31583": "31014",
+    "31584": "31170",
+    "31585": "31139",
+    "31586": "31129",
+    "31587": "31226",
+    "31588": "31187",
+    "31591": "31259",
+    "31592": "31151",
+    "31603": "01017",
+    "31604": "31013",
+    "31605": "31902",
+    "31606": "31192",
+    "31607": "31192",
+    "31608": "31178",
+    "31690": "50095",
+    "31691": "31091",
+    "31692": "31020",
+    "31693": "31168",
+    "31694": "31091"
+   }
+  },
+  {
+   "de": 2009,
+   "a": 2010,
+   "desaparecen": [],
+   "aparecen": [
+    "10903"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2010,
+   "a": 2011,
+   "desaparecen": [],
+   "aparecen": [
+    "10902",
+    "29902",
+    "43907"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2012,
+   "a": 2013,
+   "desaparecen": [],
+   "aparecen": [
+    "06903"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2013,
+   "a": 2014,
+   "desaparecen": [
+    "15026",
+    "15063"
+   ],
+   "aparecen": [
+    "10904",
+    "15902"
+   ],
+   "destino_en_malla": {
+    "15026": "15902",
+    "15063": "15902"
+   }
+  },
+  {
+   "de": 2014,
+   "a": 2015,
+   "desaparecen": [],
+   "aparecen": [
+    "18065",
+    "18914"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2015,
+   "a": 2016,
+   "desaparecen": [],
+   "aparecen": [
+    "04904",
+    "10905",
+    "18106",
+    "18915",
+    "29903",
+    "29904"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2016,
+   "a": 2017,
+   "desaparecen": [
+    "36011",
+    "36012"
+   ],
+   "aparecen": [
+    "36902"
+   ],
+   "destino_en_malla": {
+    "36011": "36902",
+    "36012": "36902"
+   }
+  },
+  {
+   "de": 2018,
+   "a": 2019,
+   "desaparecen": [],
+   "aparecen": [
+    "11903",
+    "14901",
+    "14902",
+    "18077",
+    "18916",
+    "21902",
+    "41904"
+   ],
+   "destino_en_malla": {}
+  },
+  {
+   "de": 2023,
+   "a": 2024,
+   "desaparecen": [],
+   "aparecen": [
+    "48916"
+   ],
+   "destino_en_malla": {}
+  }
+ ],
+ "estabilidad": {
+  "hist": {
+   "2001": 18296,
+   "2003": 682,
+   "2004": 1153,
+   "2005": 161,
+   "2006": 999,
+   "2007": 796,
+   "2008": 486,
+   "2009": 498,
+   "2010": 1571,
+   "2011": 827,
+   "2012": 1204,
+   "2013": 528,
+   "2014": 2692,
+   "2015": 1162,
+   "2016": 480,
+   "2017": 426,
+   "2018": 1022,
+   "2019": 830,
+   "2020": 185,
+   "2021": 298,
+   "2022": 329,
+   "2023": 689,
+   "2024": 355,
+   "2025": 570,
+   "2026": 430
+  },
+  "corte": 2011,
+  "inicio": 2001,
+  "desde_corte": 25469,
+  "desde_inicio": 18296,
+  "provincias": {
+   "01": {
+    "secciones": 244,
+    "desde_corte": 145,
+    "desde_inicio": 115,
+    "nombre": "Araba/Álava",
+    "pct_desde_corte": 59.4,
+    "pct_desde_inicio": 47.1
+   },
+   "02": {
+    "secciones": 296,
+    "desde_corte": 219,
+    "desde_inicio": 190,
+    "nombre": "Albacete",
+    "pct_desde_corte": 74.0,
+    "pct_desde_inicio": 64.2
+   },
+   "03": {
+    "secciones": 1239,
+    "desde_corte": 656,
+    "desde_inicio": 535,
+    "nombre": "Alacant/Alicante",
+    "pct_desde_corte": 52.9,
+    "pct_desde_inicio": 43.2
+   },
+   "04": {
+    "secciones": 469,
+    "desde_corte": 274,
+    "desde_inicio": 202,
+    "nombre": "Almería",
+    "pct_desde_corte": 58.4,
+    "pct_desde_inicio": 43.1
+   },
+   "05": {
+    "secciones": 308,
+    "desde_corte": 266,
+    "desde_inicio": 252,
+    "nombre": "Ávila",
+    "pct_desde_corte": 86.4,
+    "pct_desde_inicio": 81.8
+   },
+   "06": {
+    "secciones": 553,
+    "desde_corte": 224,
+    "desde_inicio": 182,
+    "nombre": "Badajoz",
+    "pct_desde_corte": 40.5,
+    "pct_desde_inicio": 32.9
+   },
+   "07": {
+    "secciones": 682,
+    "desde_corte": 501,
+    "desde_inicio": 199,
+    "nombre": "Illes Balears",
+    "pct_desde_corte": 73.5,
+    "pct_desde_inicio": 29.2
+   },
+   "08": {
+    "secciones": 3656,
+    "desde_corte": 2746,
+    "desde_inicio": 1340,
+    "nombre": "Barcelona",
+    "pct_desde_corte": 75.1,
+    "pct_desde_inicio": 36.7
+   },
+   "09": {
+    "secciones": 577,
+    "desde_corte": 419,
+    "desde_inicio": 404,
+    "nombre": "Burgos",
+    "pct_desde_corte": 72.6,
+    "pct_desde_inicio": 70.0
+   },
+   "10": {
+    "secciones": 413,
+    "desde_corte": 363,
+    "desde_inicio": 311,
+    "nombre": "Cáceres",
+    "pct_desde_corte": 87.9,
+    "pct_desde_inicio": 75.3
+   },
+   "11": {
+    "secciones": 923,
+    "desde_corte": 528,
+    "desde_inicio": 306,
+    "nombre": "Cádiz",
+    "pct_desde_corte": 57.2,
+    "pct_desde_inicio": 33.2
+   },
+   "12": {
+    "secciones": 447,
+    "desde_corte": 278,
+    "desde_inicio": 182,
+    "nombre": "Castelló/Castellón",
+    "pct_desde_corte": 62.2,
+    "pct_desde_inicio": 40.7
+   },
+   "13": {
+    "secciones": 418,
+    "desde_corte": 364,
+    "desde_inicio": 263,
+    "nombre": "Ciudad Real",
+    "pct_desde_corte": 87.1,
+    "pct_desde_inicio": 62.9
+   },
+   "14": {
+    "secciones": 624,
+    "desde_corte": 345,
+    "desde_inicio": 200,
+    "nombre": "Córdoba",
+    "pct_desde_corte": 55.3,
+    "pct_desde_inicio": 32.1
+   },
+   "15": {
+    "secciones": 875,
+    "desde_corte": 615,
+    "desde_inicio": 447,
+    "nombre": "A Coruña",
+    "pct_desde_corte": 70.3,
+    "pct_desde_inicio": 51.1
+   },
+   "16": {
+    "secciones": 310,
+    "desde_corte": 296,
+    "desde_inicio": 282,
+    "nombre": "Cuenca",
+    "pct_desde_corte": 95.5,
+    "pct_desde_inicio": 91.0
+   },
+   "17": {
+    "secciones": 539,
+    "desde_corte": 322,
+    "desde_inicio": 249,
+    "nombre": "Girona",
+    "pct_desde_corte": 59.7,
+    "pct_desde_inicio": 46.2
+   },
+   "18": {
+    "secciones": 676,
+    "desde_corte": 387,
+    "desde_inicio": 287,
+    "nombre": "Granada",
+    "pct_desde_corte": 57.2,
+    "pct_desde_inicio": 42.5
+   },
+   "19": {
+    "secciones": 410,
+    "desde_corte": 323,
+    "desde_inicio": 300,
+    "nombre": "Guadalajara",
+    "pct_desde_corte": 78.8,
+    "pct_desde_inicio": 73.2
+   },
+   "20": {
+    "secciones": 545,
+    "desde_corte": 356,
+    "desde_inicio": 337,
+    "nombre": "Gipuzkoa",
+    "pct_desde_corte": 65.3,
+    "pct_desde_inicio": 61.8
+   },
+   "21": {
+    "secciones": 375,
+    "desde_corte": 164,
+    "desde_inicio": 144,
+    "nombre": "Huelva",
+    "pct_desde_corte": 43.7,
+    "pct_desde_inicio": 38.4
+   },
+   "22": {
+    "secciones": 286,
+    "desde_corte": 248,
+    "desde_inicio": 230,
+    "nombre": "Huesca",
+    "pct_desde_corte": 86.7,
+    "pct_desde_inicio": 80.4
+   },
+   "23": {
+    "secciones": 496,
+    "desde_corte": 326,
+    "desde_inicio": 278,
+    "nombre": "Jaén",
+    "pct_desde_corte": 65.7,
+    "pct_desde_inicio": 56.0
+   },
+   "24": {
+    "secciones": 446,
+    "desde_corte": 325,
+    "desde_inicio": 283,
+    "nombre": "León",
+    "pct_desde_corte": 72.9,
+    "pct_desde_inicio": 63.5
+   },
+   "25": {
+    "secciones": 387,
+    "desde_corte": 309,
+    "desde_inicio": 282,
+    "nombre": "Lleida",
+    "pct_desde_corte": 79.8,
+    "pct_desde_inicio": 72.9
+   },
+   "26": {
+    "secciones": 345,
+    "desde_corte": 296,
+    "desde_inicio": 262,
+    "nombre": "La Rioja",
+    "pct_desde_corte": 85.8,
+    "pct_desde_inicio": 75.9
+   },
+   "27": {
+    "secciones": 273,
+    "desde_corte": 169,
+    "desde_inicio": 130,
+    "nombre": "Lugo",
+    "pct_desde_corte": 61.9,
+    "pct_desde_inicio": 47.6
+   },
+   "28": {
+    "secciones": 4545,
+    "desde_corte": 3542,
+    "desde_inicio": 2381,
+    "nombre": "Madrid",
+    "pct_desde_corte": 77.9,
+    "pct_desde_inicio": 52.4
+   },
+   "29": {
+    "secciones": 1100,
+    "desde_corte": 428,
+    "desde_inicio": 261,
+    "nombre": "Málaga",
+    "pct_desde_corte": 38.9,
+    "pct_desde_inicio": 23.7
+   },
+   "30": {
+    "secciones": 1231,
+    "desde_corte": 902,
+    "desde_inicio": 305,
+    "nombre": "Murcia",
+    "pct_desde_corte": 73.3,
+    "pct_desde_inicio": 24.8
+   },
+   "31": {
+    "secciones": 587,
+    "desde_corte": 520,
+    "desde_inicio": 364,
+    "nombre": "Navarra",
+    "pct_desde_corte": 88.6,
+    "pct_desde_inicio": 62.0
+   },
+   "32": {
+    "secciones": 255,
+    "desde_corte": 165,
+    "desde_inicio": 133,
+    "nombre": "Ourense",
+    "pct_desde_corte": 64.7,
+    "pct_desde_inicio": 52.2
+   },
+   "33": {
+    "secciones": 826,
+    "desde_corte": 592,
+    "desde_inicio": 502,
+    "nombre": "Asturias",
+    "pct_desde_corte": 71.7,
+    "pct_desde_inicio": 60.8
+   },
+   "34": {
+    "secciones": 272,
+    "desde_corte": 199,
+    "desde_inicio": 192,
+    "nombre": "Palencia",
+    "pct_desde_corte": 73.2,
+    "pct_desde_inicio": 70.6
+   },
+   "35": {
+    "secciones": 731,
+    "desde_corte": 558,
+    "desde_inicio": 297,
+    "nombre": "Las Palmas",
+    "pct_desde_corte": 76.3,
+    "pct_desde_inicio": 40.6
+   },
+   "36": {
+    "secciones": 724,
+    "desde_corte": 299,
+    "desde_inicio": 252,
+    "nombre": "Pontevedra",
+    "pct_desde_corte": 41.3,
+    "pct_desde_inicio": 34.8
+   },
+   "37": {
+    "secciones": 530,
+    "desde_corte": 473,
+    "desde_inicio": 449,
+    "nombre": "Salamanca",
+    "pct_desde_corte": 89.2,
+    "pct_desde_inicio": 84.7
+   },
+   "38": {
+    "secciones": 689,
+    "desde_corte": 480,
+    "desde_inicio": 350,
+    "nombre": "Santa Cruz de Tenerife",
+    "pct_desde_corte": 69.7,
+    "pct_desde_inicio": 50.8
+   },
+   "39": {
+    "secciones": 458,
+    "desde_corte": 257,
+    "desde_inicio": 203,
+    "nombre": "Cantabria",
+    "pct_desde_corte": 56.1,
+    "pct_desde_inicio": 44.3
+   },
+   "40": {
+    "secciones": 276,
+    "desde_corte": 235,
+    "desde_inicio": 228,
+    "nombre": "Segovia",
+    "pct_desde_corte": 85.1,
+    "pct_desde_inicio": 82.6
+   },
+   "41": {
+    "secciones": 1382,
+    "desde_corte": 604,
+    "desde_inicio": 334,
+    "nombre": "Sevilla",
+    "pct_desde_corte": 43.7,
+    "pct_desde_inicio": 24.2
+   },
+   "42": {
+    "secciones": 219,
+    "desde_corte": 204,
+    "desde_inicio": 196,
+    "nombre": "Soria",
+    "pct_desde_corte": 93.2,
+    "pct_desde_inicio": 89.5
+   },
+   "43": {
+    "secciones": 570,
+    "desde_corte": 366,
+    "desde_inicio": 303,
+    "nombre": "Tarragona",
+    "pct_desde_corte": 64.2,
+    "pct_desde_inicio": 53.2
+   },
+   "44": {
+    "secciones": 284,
+    "desde_corte": 241,
+    "desde_inicio": 234,
+    "nombre": "Teruel",
+    "pct_desde_corte": 84.9,
+    "pct_desde_inicio": 82.4
+   },
+   "45": {
+    "secciones": 537,
+    "desde_corte": 334,
+    "desde_inicio": 263,
+    "nombre": "Toledo",
+    "pct_desde_corte": 62.2,
+    "pct_desde_inicio": 49.0
+   },
+   "46": {
+    "secciones": 1841,
+    "desde_corte": 1437,
+    "desde_inicio": 973,
+    "nombre": "València/Valencia",
+    "pct_desde_corte": 78.1,
+    "pct_desde_inicio": 52.9
+   },
+   "47": {
+    "secciones": 566,
+    "desde_corte": 417,
+    "desde_inicio": 368,
+    "nombre": "Valladolid",
+    "pct_desde_corte": 73.7,
+    "pct_desde_inicio": 65.0
+   },
+   "48": {
+    "secciones": 928,
+    "desde_corte": 698,
+    "desde_inicio": 610,
+    "nombre": "Bizkaia",
+    "pct_desde_corte": 75.2,
+    "pct_desde_inicio": 65.7
+   },
+   "49": {
+    "secciones": 315,
+    "desde_corte": 300,
+    "desde_inicio": 287,
+    "nombre": "Zamora",
+    "pct_desde_corte": 95.2,
+    "pct_desde_inicio": 91.1
+   },
+   "50": {
+    "secciones": 893,
+    "desde_corte": 711,
+    "desde_inicio": 599,
+    "nombre": "Zaragoza",
+    "pct_desde_corte": 79.6,
+    "pct_desde_inicio": 67.1
+   },
+   "51": {
+    "secciones": 54,
+    "desde_corte": 19,
+    "desde_inicio": 1,
+    "nombre": "Ceuta",
+    "pct_desde_corte": 35.2,
+    "pct_desde_inicio": 1.9
+   },
+   "52": {
+    "secciones": 44,
+    "desde_corte": 24,
+    "desde_inicio": 19,
+    "nombre": "Melilla",
+    "pct_desde_corte": 54.5,
+    "pct_desde_inicio": 43.2
+   }
+  }
+ },
+ "comprobaciones": [
+  {
+   "nombre": "2001: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2001: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2001: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 35107",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2001: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2003: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2003: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2003: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "15 de 35761",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2003: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"05\": 2.42, \"09\": 1.11, \"10\": 1.72, \"31\": 6.02, \"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2004: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2004: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2004: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "1 de 35956",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2004: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"05\": 2.42, \"06\": 1.91, \"09\": 1.11, \"10\": 1.72, \"31\": 8.09, \"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2005: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2005: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2005: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "5 de 36112",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2005: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"05\": 2.42, \"06\": 1.97, \"09\": 1.11, \"10\": 1.72, \"31\": 8.09, \"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2006: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2006: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2006: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "4 de 36592",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2006: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"31\": 8.09, \"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2007: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2007: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2007: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "3 de 36657",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2007: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"31\": 8.09, \"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2008: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2008: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2008: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36650",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2008: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"31\": 8.2, \"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2009: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2009: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2009: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36840",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2009: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2010: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2010: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2010: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36629",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2010: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2011: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2011: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2011: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 35961",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2011: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2012: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2012: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2012: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 35978",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2012: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2013: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2013: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2013: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36071",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2013: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2014: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2014: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2014: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36127",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2014: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2015: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2015: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2015: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36229",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2015: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2016: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2016: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2016: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36215",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2016: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2017: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2017: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2017: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36208",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2017: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2018: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2018: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2018: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36288",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2018: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2019: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2019: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2019: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36317",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2019: superficie provincial estable (±0.5 %)",
+   "ok": false,
+   "detalle": "{\"51\": -2.05}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2020: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2020: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2020: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36309",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2020: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2021: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2021: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2021: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36333",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2021: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2022: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2022: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2022: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36382",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2022: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2023: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2023: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2023: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36462",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2023: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2024: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2024: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2024: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36477",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2024: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2025: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2025: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2025: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36554",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2025: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2026: 52 provincias",
+   "ok": true,
+   "detalle": "",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2026: geometrías válidas tras reparar",
+   "ok": true,
+   "detalle": "0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2026: códigos no válidos descartados < 0,1 %",
+   "ok": true,
+   "detalle": "0 de 36669",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2026: superficie provincial estable (±0.5 %)",
+   "ok": true,
+   "detalle": "{}",
+   "obligatoria": false
+  },
+  {
+   "nombre": "2001: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2001: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "34251 / 34251",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2003: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2003: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "34524 / 34524",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2004: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2004: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "34706 / 34706",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2005: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2005: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "34866 / 34866",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2006: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2006: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35081 / 35081",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2007: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2007: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35387 / 35387",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2008: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2008: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35657 / 35657",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2009: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2009: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35846 / 35846",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2010: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2010: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35631 / 35631",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2011: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2011: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35961 / 35961",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2012: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2012: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "35978 / 35978",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2013: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2013: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36071 / 36071",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2014: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2014: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36127 / 36127",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2015: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2015: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36229 / 36229",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2016: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2016: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36215 / 36215",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2017: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2017: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36208 / 36208",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2018: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2018: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36288 / 36288",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2019: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2019: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36317 / 36317",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2020: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2020: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36309 / 36309",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2021: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2021: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36333 / 36333",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2022: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2022: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36382 / 36382",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2023: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2023: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36462 / 36462",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2024: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2024: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36477 / 36477",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2025: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2025: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36554 / 36554",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2026: pesos suman 1 en cada sección de origen",
+   "ok": true,
+   "detalle": "0 secciones",
+   "obligatoria": true
+  },
+  {
+   "nombre": "2026: todas las secciones de origen tienen destino",
+   "ok": true,
+   "detalle": "36669 / 36669",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Censo de 2023 conservado en cada municipio al llevarlo a la malla",
+   "ok": true,
+   "detalle": "máx. 0.000234 electores",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Secciones de 2023 con contorno en su cartografía ≥ 99 %",
+   "ok": true,
+   "detalle": "26 sin contorno",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Secciones del 29N con contorno en la malla ≥ 99 %",
+   "ok": true,
+   "detalle": "36636 de 36760",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Comparables de la web con los mismos límites ≥ 99 %",
+   "ok": true,
+   "detalle": "99.63 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Control Madrid: censo de 2023 conservado",
+   "ok": true,
+   "detalle": "4848057 → 4848057.0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Control Soria: censo de 2023 conservado",
+   "ok": true,
+   "detalle": "68463 → 68463.0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "Control Murcia: censo de 2023 conservado",
+   "ok": true,
+   "detalle": "1061943 → 1061312.0",
+   "obligatoria": true
+  }
+ ]
+}

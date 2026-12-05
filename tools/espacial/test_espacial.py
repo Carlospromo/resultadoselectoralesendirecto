@@ -119,6 +119,21 @@ class MallaTests(unittest.TestCase):
         w = {d: round(p, 3) for o, d, p, _ in self.filas if o == "2800101003"}
         self.assertEqual(w, {"2800101003": 0.5, "2800101004": 0.5})
 
+    def test_provincia_desplazada_en_bloque(self):
+        # la misma malla desplazada 60 m (como Melilla en 2001-2013): se traslada y queda idéntica
+        mover = lambda r: [[(x + 40, y + 45) for x, y in r[0]]]  # noqa: E731
+        seccionado(self.d, 2019, [
+            ("2800101001", mover(caja(0, 0, 1000, 1000))), ("2800101002", mover(caja(1000, 0, 2000, 1000))),
+            ("2800101003", mover(caja(0, 1000, 1000, 2000))), ("2800101004", mover(caja(1000, 1000, 2000, 2000))),
+            ("2800101005", mover(caja(0, 2000, 2000, 2500))), ("2800201001", mover(caja(2000, 0, 3000, 2500))),
+        ])
+        rep = geometrias.procesar(2019, self.d)
+        self.assertIn("28", rep["provincias_trasladadas"])
+        self.assertGreater(rep["provincias_trasladadas"]["28"]["jaccard_despues"], 0.999)
+        _, res = equivalencias.calcular(2019, 2026, self.d, workers=1)
+        self.assertEqual(res["pct_clases"]["identica"], 100.0)
+        os.remove(os.path.join(self.d, "geom", "2019.parquet"))
+
     def test_identica_consigo_misma(self):
         _, res = equivalencias.calcular(2026, 2026, self.d, workers=1)
         self.assertEqual(res["pct_clases"]["identica"], 100.0)

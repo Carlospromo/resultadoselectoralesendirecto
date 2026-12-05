@@ -185,6 +185,40 @@ def referencia(d, anio):
     return _REF[ys[-1]]
 
 
+def alinear(codes, geoms, d, anio):
+    """Provincias desplazadas en bloque respecto a la malla (Melilla en 2001-2013 está ~63 m al sur-oeste
+    aunque el fichero diga ETRS89). Si trasladar la provincia entera hace que coincida con la malla
+    (Jaccard > 0,99 cuando antes era < 0,98, traslación entre 5 y 500 m), se traslada. Cambia ``geoms``."""
+    ys = sorted(int(f[:4]) for f in os.listdir(os.path.join(d, "geom")) if f.endswith(".parquet") and int(f[:4]) != anio) \
+        if os.path.isdir(os.path.join(d, "geom")) else []
+    if not ys:
+        return {}
+    rc, _, rg, _ = cargar(ys[-1], d)
+    out = {}
+    provs = np.array([c[:2] if c else "" for c in codes])
+    rprov = np.array([c[:2] for c in rc])
+    for p in sorted(set(provs) - {""}):
+        m = provs == p
+        if not (rprov == p).any() or m.sum() > 2000:      # basta con las provincias pequeñas (Ceuta, Melilla…)
+            continue
+        u = shapely.union_all(shapely.make_valid(geoms[m]), grid_size=0.1)
+        ref = shapely.union_all(rg[rprov == p], grid_size=0.1)
+        jac = u.intersection(ref).area / u.union(ref).area
+        if jac >= 0.98:
+            continue
+        dx, dy = ref.centroid.x - u.centroid.x, ref.centroid.y - u.centroid.y
+        if not 5 <= (dx * dx + dy * dy) ** 0.5 <= 500:
+            continue
+        v = shapely.transform(u, lambda xy: xy + [dx, dy])
+        jac2 = v.intersection(ref).area / v.union(ref).area
+        if jac2 > 0.99:
+            idx = np.where(m)[0]
+            geoms[idx] = shapely.transform(geoms[idx], lambda xy: xy + [dx, dy])
+            out[p] = {"dx_m": round(dx, 1), "dy_m": round(dy, 1), "jaccard_antes": round(jac, 4),
+                      "jaccard_despues": round(jac2, 4), "referencia": ys[-1]}
+    return out
+
+
 def procesar(anio, d):
     z = os.path.join(d, "bruto", f"seccionado_{anio}.zip")
     tmp = os.path.join(d, "tmp", f"s{anio}")
@@ -206,6 +240,7 @@ def procesar(anio, d):
     geoms = np.concatenate(allg)
     codes = np.array(allc, dtype=object)
     rep["provincia_deducida"] = deducir_provincia(codes, geoms, d, anio)
+    rep["provincias_trasladadas"] = alinear(codes, geoms, d, anio)
     malos = sorted({str(c) for c in codes if not c or not CODE_RE.match(c)})
     ok = np.array([bool(c) and bool(CODE_RE.match(c)) for c in codes])
     invalid = ~shapely.is_valid(geoms)

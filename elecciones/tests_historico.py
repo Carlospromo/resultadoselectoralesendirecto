@@ -1,0 +1,54 @@
+"""Serie histórica del Congreso por sección (elecciones/data/historico): coherencia y agrupación de partidos."""
+
+import json
+import os
+
+from django.test import SimpleTestCase
+
+from elecciones.parties import HIST_GROUPS, hist_group_of
+
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "historico")
+# Votos nacionales de cada grupo (mesas + CERA) en los ficheros oficiales de Infoelectoral.
+OFICIAL = {
+    "201606": {"PP": 7941236, "PSOE": 5443846, "UP": 5087538, "CS": 3141570},
+    "201904": {"PSOE": 7513142, "PP": 4373653, "CS": 4155665, "UP": 3751145, "VOX": 2688092},
+    "201911": {"PSOE": 6792199, "PP": 5047040, "VOX": 3656979, "UP": 3119364, "CS": 1650318},
+}
+
+
+class HistoricoTests(SimpleTestCase):
+    def cargar(self, clave):
+        with open(os.path.join(DIR, f"congreso_{clave}.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_agrupacion(self):
+        casos = {("PODEMOS-COM", None): "UP", ("ECP-GUANYEM", None): "UP", ("C's", None): "CS",
+                 ("MÉS COMPROM", None): "MASPAIS", ("NA+", None): "NAVARRA_SUMA", ("PP-FORO", None): "PP",
+                 ("PSC", "PSOE"): "PSOE", ("CDC", None): "JUNTS", ("CUP-PR", None): "CUP",
+                 ("FRONT REPUB", None): "OTROS", ("PODEMOS-IU-EQUO-CLIAS", "PODEMOS-IU-EQUO"): "UP"}
+        for (s, cab), g in casos.items():
+            self.assertEqual(hist_group_of(s, cab), g, s)
+        self.assertIn("OTROS", [k for k, _ in HIST_GROUPS])
+
+    def test_totales_oficiales_y_coherencia(self):
+        for clave, ref in OFICIAL.items():
+            d = self.cargar(clave)
+            ci = {c: i for i, c in enumerate(d["columnas"])}
+            tot = {g["id"]: 0 for g in d["grupos"]}
+            for r in d["filas"]:
+                self.assertEqual(r[ci["v"]], r[ci["b"]] + r[ci["n"]] + sum(r[ci["p"]].values()), r[0])
+                for g in tot:
+                    tot[g] += r[ci[g]]
+            for c in d["cera"].values():
+                for cod, v in c.get("p", {}).items():
+                    tot[d["candidaturas"][cod]["grupo"]] += v
+            for g, v in ref.items():
+                self.assertEqual(tot[g], v, f"{clave} {g}")
+            self.assertEqual(sum(d["nacional"]["escanos"].values()), 350)
+
+    def test_revision_sin_fallos_graves(self):
+        with open(os.path.join(DIR, "revision.json"), encoding="utf-8") as f:
+            rev = json.load(f)
+        for clave in OFICIAL:
+            graves = [c["nombre"] for c in rev["elecciones"][clave]["comprobaciones"] if not c["ok"] and c["grave"]]
+            self.assertEqual(graves, [], clave)

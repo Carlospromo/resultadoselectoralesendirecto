@@ -133,6 +133,26 @@ class AccesoTests(SimpleTestCase):
         self.assertContains(r, '"28": 87.5')
         self.assertContains(self.client.get(reverse("interno:inicio")), url)
 
+    def test_pagina_mesas_historicas(self):
+        url = reverse("interno:mesas")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.entrar()
+        with mock.patch("interno.views._revision_mesas", return_value=None):
+            self.assertContains(self.client.get(url), "No hay elecciones cargadas")
+        e = {"fichero": "02201911_MESA.zip", "fecha": "2019-11-10", "mesas": 2, "secciones": 1, "municipios": 1,
+             "nacional": {"censo_escrutinio_con_cera": 10, "votantes": 7, "participacion_pct": 70.0, "escanos": {"PSOE": 120},
+                          "votos_candidaturas": 6, "blancos": 1, "nulos": 0},
+             "cera": {"censo": 1, "votantes": 0}, "sin_cera": {"participacion_pct": 77.78}, "geografia": None,
+             "anomalias": {"mesas_sin_votantes": []},
+             "comprobaciones": [{"nombre": "Escaños: 350 en total", "ok": True, "detalle": "", "grave": True},
+                                {"nombre": "Avances", "ok": False, "detalle": "3 mesas", "grave": False}]}
+        with mock.patch("interno.views._revision_mesas", return_value={"elecciones": {"201911": e}}):
+            r = self.client.get(url)
+        self.assertContains(r, "2019-11-10")
+        self.assertContains(r, "correcta")
+        self.assertContains(r, "1 avisos")
+        self.assertPrivado(r)
+
     def test_limite_de_intentos(self):
         for _ in range(5):
             self.assertEqual(self.entrar(clave="mal").status_code, 401)

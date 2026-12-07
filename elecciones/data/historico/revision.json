@@ -1,0 +1,1591 @@
+{
+ "formato": 1,
+ "elecciones": {
+  "201606": {
+   "fichero": "02201606_MESA.zip",
+   "fecha": "2016-06-26",
+   "mesas": 57531,
+   "secciones": 36193,
+   "municipios": 8125,
+   "nacional": {
+    "censo_escrutinio_con_cera": 36520913,
+    "censo_ine": 36518960,
+    "votantes": 24279259,
+    "participacion_pct": 66.48,
+    "blancos": 179081,
+    "nulos": 225504,
+    "votos_candidaturas": 23874674,
+    "mesas_07": 57531,
+    "datos_oficiales": "S",
+    "escanos": {
+     "PP": 137,
+     "PSOE": 85,
+     "PODEMOS-IU-EQUO": 45,
+     "C's": 32,
+     "ECP": 12,
+     "ERC-CATSÍ": 9,
+     "PODEMOS-COM": 9,
+     "CDC": 8,
+     "PODEMOS-EN MAREA-ANOVA-EU": 5,
+     "EAJ-PNV": 5,
+     "EH Bildu": 2,
+     "CCa-PNC": 1
+    },
+    "votos": {
+     "PP": 7941236,
+     "PSOE": 5443846,
+     "PODEMOS-IU-EQUO": 3227123,
+     "C's": 3141570,
+     "ECP": 853102,
+     "PODEMOS-COM": 659771,
+     "ERC-CATSÍ": 632234,
+     "CDC": 483488,
+     "PODEMOS-EN MAREA-ANOVA-EU": 347542,
+     "EAJ-PNV": 287014,
+     "PACMA": 286702,
+     "EH Bildu": 184713
+    }
+   },
+   "cera": {
+    "censo": 1924021,
+    "votantes": 121277
+   },
+   "sin_cera": {
+    "censo": 34595051,
+    "votantes": 24157982,
+    "participacion_pct": 69.83
+   },
+   "geografia": {
+    "seccionado": 2016,
+    "secciones_con_contorno": 36190,
+    "sin_contorno": 3,
+    "ejemplos": [
+     "2705701007",
+     "4802005045",
+     "4802005046"
+    ],
+    "contorno_sin_mesas": 25
+   },
+   "anomalias": {
+    "votantes_mayor_que_censo": [],
+    "mesas_sin_votantes": [
+     "41-004-04-001 -B",
+     "41-021-01-005 -B",
+     "41-011-04-002 -B",
+     "41-038-03-006 -A",
+     "41-024-06-001 -A",
+     "41-091-05-035 -U",
+     "13-034-04-002 -B"
+    ],
+    "avances_no_crecientes": 107
+   },
+   "comprobaciones": [
+    {
+     "nombre": "Todos los ficheros son del mismo proceso",
+     "ok": true,
+     "detalle": "021606",
+     "grave": true
+    },
+    {
+     "nombre": "Proceso de Congreso (tipo 02)",
+     "ok": true,
+     "detalle": "021606",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros presentes según el fichero de control (01)",
+     "ok": true,
+     "detalle": "faltan []",
+     "grave": true
+    },
+    {
+     "nombre": "Fecha del proceso coherente con el nombre de los ficheros",
+     "ok": true,
+     "detalle": "2016-06-26",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 81 más cortos de 232",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 8209 más cortos de 233",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 86898 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 72 más cortos de 172",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 827 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 57603 más cortos de 101",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 634585 más cortos de 36",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: sin mesas duplicadas",
+     "ok": true,
+     "detalle": "0 claves repetidas",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: todas las mesas tienen datos comunes en el 09",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros 06/08/10: códigos de candidatura definidos en el 03",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: suma de candidaturas (10) = votos a candidaturas (09)",
+     "ok": true,
+     "detalle": "0 mesas, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: votantes ≤ censo de escrutinio",
+     "ok": true,
+     "detalle": "0 mesas, p. ej. []",
+     "grave": false
+    },
+    {
+     "nombre": "Cada mesa: avances crecientes (avance 1 ≤ avance 2 ≤ votantes)",
+     "ok": false,
+     "detalle": "107 mesas (0.19 %), p. ej. ['11-032-04-002 -B', '11-020-07-006 -A', '11-020-06-031 -B', '29-054-03-003 -B', '23-050-04-008 -A']",
+     "grave": false
+    },
+    {
+     "nombre": "Mesas sin votantes",
+     "ok": false,
+     "detalle": "7: ['41-004-04-001 -B', '41-021-01-005 -B', '41-011-04-002 -B', '41-038-03-006 -A', '41-024-06-001 -A', '41-091-05-035 -U', '13-034-04-002 -B']",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: mesas del 09 = municipios del 05",
+     "ok": true,
+     "detalle": "solo en mesas [], solo en 05 []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «mesas»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo_ine»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo»",
+     "ok": false,
+     "detalle": "245 municipios, diferencia total -1,841, p. ej. [('04002', 1040, 1039), ('04013', 141383, 141380), ('04052', 12277, 12275), ('04902', 45438, 45437), ('11030', 22775, 22774)]",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «blancos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «nulos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «cand»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: votos de cada candidatura (suma de mesas = 06)",
+     "ok": true,
+     "detalle": "0 municipios, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "52 circunscripciones en el 07",
+     "ok": true,
+     "detalle": "52",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «censo»",
+     "ok": false,
+     "detalle": "40 provincias, diferencia total -1,841: [('22', 173547, 173546), ('31', 502532, 502530), ('11', 993690, 993689), ('06', 558252, 558228), ('50', 734079, 734064), ('15', 1087512, 1087472)]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «blancos»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «nulos»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «cand»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: número de mesas = 07",
+     "ok": true,
+     "detalle": "[]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: votos de cada candidatura (mesas + CERA = 08)",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «censo»",
+     "ok": true,
+     "detalle": "36520913 / 36520913",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «blancos»",
+     "ok": true,
+     "detalle": "179081 / 179081",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «nulos»",
+     "ok": true,
+     "detalle": "225504 / 225504",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «cand»",
+     "ok": true,
+     "detalle": "23874674 / 23874674",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: votos de cada partido (por cabecera) = suma de provincias (08)",
+     "ok": true,
+     "detalle": "0 partidos: []",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: D'Hondt con barrera del 3 % reproduce los del 08 en las 52 provincias",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: 350 en total",
+     "ok": true,
+     "detalle": "350",
+     "grave": true
+    },
+    {
+     "nombre": "Geografía: secciones con contorno en el seccionado 2016 ≥ 99 %",
+     "ok": true,
+     "detalle": "3 sin contorno",
+     "grave": false
+    }
+   ],
+   "revisado": "2026-12-07T18:34:10+00:00"
+  },
+  "201904": {
+   "fichero": "02201904_MESA.zip",
+   "fecha": "2019-04-28",
+   "mesas": 60038,
+   "secciones": 36317,
+   "municipios": 8131,
+   "nacional": {
+    "censo_escrutinio_con_cera": 36898883,
+    "censo_ine": 36898570,
+    "votantes": 26478140,
+    "participacion_pct": 71.76,
+    "blancos": 199836,
+    "nulos": 276769,
+    "votos_candidaturas": 26001535,
+    "mesas_07": 60038,
+    "datos_oficiales": "S",
+    "escanos": {
+     "PSOE": 123,
+     "PP": 66,
+     "Cs": 57,
+     "PODEMOS-IU-": 33,
+     "VOX": 24,
+     "ERC-SOBIRAN": 15,
+     "JxCAT-JUNTS": 7,
+     "ECP-GUANYEM": 7,
+     "EAJ-PNV": 6,
+     "EH Bildu": 4,
+     "CCa-PNC": 2,
+     "PODEMOS-EU-": 2,
+     "NA+": 2,
+     "PRC": 1,
+     "COMPROMÍS 2": 1
+    },
+    "votos": {
+     "PSOE": 7513142,
+     "PP": 4373653,
+     "Cs": 4155665,
+     "PODEMOS-IU-": 2897419,
+     "VOX": 2688092,
+     "ERC-SOBIRAN": 1020392,
+     "ECP-GUANYEM": 615665,
+     "JxCAT-JUNTS": 500787,
+     "EAJ-PNV": 395884,
+     "PACMA": 328299,
+     "EH Bildu": 259647,
+     "PODEMOS-EU-": 238061
+    }
+   },
+   "cera": {
+    "censo": 2099463,
+    "votantes": 118357
+   },
+   "sin_cera": {
+    "censo": 34801169,
+    "votantes": 26359783,
+    "participacion_pct": 75.74
+   },
+   "geografia": {
+    "seccionado": 2019,
+    "secciones_con_contorno": 36317,
+    "sin_contorno": 0,
+    "ejemplos": [],
+    "contorno_sin_mesas": 0
+   },
+   "anomalias": {
+    "votantes_mayor_que_censo": [
+     {
+      "mesa": "28-079-07-092 -A",
+      "votantes": 514,
+      "censo": 466
+     }
+    ],
+    "mesas_sin_votantes": [
+     "41-004-04-005 -B",
+     "41-091-05-056 -B",
+     "41-095-05-007 -B",
+     "39-075-02-007 -U",
+     "37-354-01-003 -C",
+     "37-014-01-001 -B",
+     "37-357-01-001 -U",
+     "37-156-01-002 -B"
+    ],
+    "avances_no_crecientes": 252
+   },
+   "comprobaciones": [
+    {
+     "nombre": "Todos los ficheros son del mismo proceso",
+     "ok": true,
+     "detalle": "021904",
+     "grave": true
+    },
+    {
+     "nombre": "Proceso de Congreso (tipo 02)",
+     "ok": true,
+     "detalle": "021904",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros presentes según el fichero de control (01)",
+     "ok": true,
+     "detalle": "faltan []",
+     "grave": true
+    },
+    {
+     "nombre": "Fecha del proceso coherente con el nombre de los ficheros",
+     "ok": true,
+     "detalle": "2019-04-28",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 95 más cortos de 232",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 8215 más cortos de 233",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 91989 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 72 más cortos de 172",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 890 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 60110 más cortos de 101",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 712171 más cortos de 36",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: sin mesas duplicadas",
+     "ok": true,
+     "detalle": "0 claves repetidas",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: todas las mesas tienen datos comunes en el 09",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros 06/08/10: códigos de candidatura definidos en el 03",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: suma de candidaturas (10) = votos a candidaturas (09)",
+     "ok": true,
+     "detalle": "0 mesas, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: votantes ≤ censo de escrutinio",
+     "ok": false,
+     "detalle": "1 mesas, p. ej. [('28-079-07-092 -A', 514, 466)]",
+     "grave": false
+    },
+    {
+     "nombre": "Cada mesa: avances crecientes (avance 1 ≤ avance 2 ≤ votantes)",
+     "ok": false,
+     "detalle": "252 mesas (0.42 %), p. ej. ['41-091-07-046 -C', '39-001-01-002 -U', '08-015-09-025 -U', '08-019-04-007 -U', '08-019-10-091 -A']",
+     "grave": false
+    },
+    {
+     "nombre": "Mesas sin votantes",
+     "ok": false,
+     "detalle": "8: ['41-004-04-005 -B', '41-091-05-056 -B', '41-095-05-007 -B', '39-075-02-007 -U', '37-354-01-003 -C', '37-014-01-001 -B', '37-357-01-001 -U', '37-156-01-002 -B']",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: mesas del 09 = municipios del 05",
+     "ok": true,
+     "detalle": "solo en mesas [], solo en 05 []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «mesas»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo_ine»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo»",
+     "ok": false,
+     "detalle": "490 municipios, diferencia total +1,749, p. ej. [('04013', 143327, 143323), ('04029', 8821, 8819), ('04032', 5698, 5699), ('04049', 5607, 5603), ('04052', 12771, 12769)]",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «blancos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «nulos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «cand»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: votos de cada candidatura (suma de mesas = 06)",
+     "ok": true,
+     "detalle": "0 municipios, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "52 circunscripciones en el 07",
+     "ok": true,
+     "detalle": "52",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «censo»",
+     "ok": false,
+     "detalle": "47 provincias, diferencia total +1,749: [('36', 905093, 905041), ('12', 419726, 419714), ('04', 500579, 500563), ('38', 851931, 851896), ('10', 345165, 345155), ('35', 868195, 868186)]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «blancos»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «nulos»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «cand»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: número de mesas = 07",
+     "ok": true,
+     "detalle": "[]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: votos de cada candidatura (mesas + CERA = 08)",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «censo»",
+     "ok": true,
+     "detalle": "36898883 / 36898883",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «blancos»",
+     "ok": true,
+     "detalle": "199836 / 199836",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «nulos»",
+     "ok": true,
+     "detalle": "276769 / 276769",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «cand»",
+     "ok": true,
+     "detalle": "26001535 / 26001535",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: votos de cada partido (por cabecera) = suma de provincias (08)",
+     "ok": true,
+     "detalle": "0 partidos: []",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: D'Hondt con barrera del 3 % reproduce los del 08 en las 52 provincias",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: 350 en total",
+     "ok": true,
+     "detalle": "350",
+     "grave": true
+    },
+    {
+     "nombre": "Geografía: secciones con contorno en el seccionado 2019 ≥ 99 %",
+     "ok": true,
+     "detalle": "0 sin contorno",
+     "grave": false
+    }
+   ],
+   "revisado": "2026-12-07T18:34:15+00:00"
+  },
+  "201911": {
+   "fichero": "02201911_MESA.zip",
+   "fecha": "2019-11-10",
+   "mesas": 59555,
+   "secciones": 36302,
+   "municipios": 8131,
+   "nacional": {
+    "censo_escrutinio_con_cera": 37001379,
+    "censo_ine": 37001235,
+    "votantes": 24507715,
+    "participacion_pct": 66.23,
+    "blancos": 217227,
+    "nulos": 249487,
+    "votos_candidaturas": 24041001,
+    "mesas_07": 59555,
+    "datos_oficiales": "S",
+    "escanos": {
+     "PSOE": 120,
+     "PP": 89,
+     "VOX": 52,
+     "PODEMOS-IU": 26,
+     "ERC-SOBIRANISTES": 13,
+     "Cs": 10,
+     "JxCAT-JUNTS": 8,
+     "ECP-GUANYEM": 7,
+     "EAJ-PNV": 6,
+     "EH Bildu": 5,
+     "CUP-PR": 2,
+     "PODEMOS-EU": 2,
+     "CCa-PNC-NC": 2,
+     "NA+": 2,
+     "MÁS PAÍS-EQ": 2,
+     "MÉS COMPROM": 1,
+     "¡TERUEL EXI": 1,
+     "PRC": 1,
+     "BNG": 1
+    },
+    "votos": {
+     "PSOE": 6792199,
+     "PP": 5047040,
+     "VOX": 3656979,
+     "PODEMOS-IU": 2381960,
+     "Cs": 1650318,
+     "ERC-SOBIRANISTES": 874859,
+     "ECP-GUANYEM": 549173,
+     "JxCAT-JUNTS": 530225,
+     "EAJ-PNV": 379002,
+     "MÁS PAÍS-EQ": 330345,
+     "EH Bildu": 277621,
+     "CUP-PR": 246971
+    }
+   },
+   "cera": {
+    "censo": 2130754,
+    "votantes": 145908
+   },
+   "sin_cera": {
+    "censo": 34871714,
+    "votantes": 24361807,
+    "participacion_pct": 69.86
+   },
+   "geografia": {
+    "seccionado": 2019,
+    "secciones_con_contorno": 36287,
+    "sin_contorno": 15,
+    "ejemplos": [
+     "0105901040",
+     "0105905039",
+     "0803001003",
+     "0820801005",
+     "1402102045",
+     "1402106051",
+     "1402110047",
+     "1501101010",
+     "1503007044",
+     "1503009007",
+     "1504101012",
+     "1890501013",
+     "3501605035",
+     "5029704073",
+     "5029709029"
+    ],
+    "contorno_sin_mesas": 30
+   },
+   "anomalias": {
+    "votantes_mayor_que_censo": [],
+    "mesas_sin_votantes": [
+     "41-007-01-002 -U",
+     "41-091-04-067 -B",
+     "03-014-06-007 -U",
+     "03-014-08-029 -B",
+     "41-091-02-023 -A",
+     "41-091-04-064 -A",
+     "03-014-03-031 -U"
+    ],
+    "avances_no_crecientes": 213
+   },
+   "comprobaciones": [
+    {
+     "nombre": "Todos los ficheros son del mismo proceso",
+     "ok": true,
+     "detalle": "021911",
+     "grave": true
+    },
+    {
+     "nombre": "Proceso de Congreso (tipo 02)",
+     "ok": true,
+     "detalle": "021911",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros presentes según el fichero de control (01)",
+     "ok": true,
+     "detalle": "faltan []",
+     "grave": true
+    },
+    {
+     "nombre": "Fecha del proceso coherente con el nombre de los ficheros",
+     "ok": true,
+     "detalle": "2019-11-10",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 106 más cortos de 232",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 8215 más cortos de 233",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 100300 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 72 más cortos de 172",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 957 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 59627 más cortos de 101",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 770595 más cortos de 36",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: sin mesas duplicadas",
+     "ok": true,
+     "detalle": "0 claves repetidas",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: todas las mesas tienen datos comunes en el 09",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros 06/08/10: códigos de candidatura definidos en el 03",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: suma de candidaturas (10) = votos a candidaturas (09)",
+     "ok": true,
+     "detalle": "0 mesas, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: votantes ≤ censo de escrutinio",
+     "ok": true,
+     "detalle": "0 mesas, p. ej. []",
+     "grave": false
+    },
+    {
+     "nombre": "Cada mesa: avances crecientes (avance 1 ≤ avance 2 ≤ votantes)",
+     "ok": false,
+     "detalle": "213 mesas (0.36 %), p. ej. ['04-079-02-026 -B', '11-004-02-004 -B', '11-015-01-006 -A', '11-012-10-003 -A', '18-023-02-002 -U']",
+     "grave": false
+    },
+    {
+     "nombre": "Mesas sin votantes",
+     "ok": false,
+     "detalle": "7: ['41-007-01-002 -U', '41-091-04-067 -B', '03-014-06-007 -U', '03-014-08-029 -B', '41-091-02-023 -A', '41-091-04-064 -A', '03-014-03-031 -U']",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: mesas del 09 = municipios del 05",
+     "ok": true,
+     "detalle": "solo en mesas [], solo en 05 []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «mesas»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo_ine»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo»",
+     "ok": false,
+     "detalle": "285 municipios, diferencia total +1,089, p. ej. [('04013', 143824, 143819), ('04083', 1727, 1728), ('04093', 1916, 1917), ('11001', 4362, 4360), ('11003', 1235, 1230)]",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «blancos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «nulos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «cand»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: votos de cada candidatura (suma de mesas = 06)",
+     "ok": true,
+     "detalle": "0 municipios, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "52 circunscripciones en el 07",
+     "ok": true,
+     "detalle": "52",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «censo»",
+     "ok": false,
+     "detalle": "46 provincias, diferencia total +1,089: [('08', 4201147, 4201151), ('06', 554849, 554994), ('31', 513396, 512826), ('46', 1970257, 1970196), ('21', 399020, 399019), ('39', 501715, 501676)]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «blancos»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «nulos»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «cand»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: número de mesas = 07",
+     "ok": true,
+     "detalle": "[]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: votos de cada candidatura (mesas + CERA = 08)",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «censo»",
+     "ok": true,
+     "detalle": "37001379 / 37001379",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «blancos»",
+     "ok": true,
+     "detalle": "217227 / 217227",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «nulos»",
+     "ok": true,
+     "detalle": "249487 / 249487",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «cand»",
+     "ok": true,
+     "detalle": "24041001 / 24041001",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: votos de cada partido (por cabecera) = suma de provincias (08)",
+     "ok": true,
+     "detalle": "0 partidos: []",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: D'Hondt con barrera del 3 % reproduce los del 08 en las 52 provincias",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: 350 en total",
+     "ok": true,
+     "detalle": "350",
+     "grave": true
+    },
+    {
+     "nombre": "Geografía: secciones con contorno en el seccionado 2019 ≥ 99 %",
+     "ok": true,
+     "detalle": "15 sin contorno",
+     "grave": false
+    }
+   ],
+   "revisado": "2026-12-07T18:34:20+00:00"
+  },
+  "202307": {
+   "fichero": "02202307_MESA.zip",
+   "fecha": "2023-07-23",
+   "mesas": 60314,
+   "secciones": 36460,
+   "municipios": 8131,
+   "nacional": {
+    "censo_escrutinio_con_cera": 37469458,
+    "censo_ine": 37469141,
+    "votantes": 24952447,
+    "participacion_pct": 66.59,
+    "blancos": 200673,
+    "nulos": 264360,
+    "votos_candidaturas": 24487414,
+    "mesas_07": 60314,
+    "datos_oficiales": "S",
+    "escanos": {
+     "PP": 137,
+     "PSOE": 121,
+     "VOX": 33,
+     "SUMAR": 31,
+     "ERC": 7,
+     "JxCAT - JUNTS": 7,
+     "EH Bildu": 6,
+     "EAJ-PNV": 5,
+     "CCa": 1,
+     "B.N.G.": 1,
+     "U.P.N.": 1
+    },
+    "votos": {
+     "PP": 8160837,
+     "PSOE": 7821718,
+     "VOX": 3057000,
+     "SUMAR": 3044996,
+     "ERC": 466020,
+     "JxCAT - JUNTS": 395429,
+     "EH Bildu": 335129,
+     "EAJ-PNV": 277289,
+     "PACMA": 169237,
+     "B.N.G.": 153995,
+     "CCa": 116363,
+     "CUP-PR": 99644
+    }
+   },
+   "cera": {
+    "censo": 2328260,
+    "votantes": 208431
+   },
+   "sin_cera": {
+    "censo": 35141198,
+    "votantes": 24744222,
+    "participacion_pct": 70.41
+   },
+   "geografia": {
+    "seccionado": 2023,
+    "secciones_con_contorno": 36413,
+    "sin_contorno": 47,
+    "ejemplos": [
+     "0200302025",
+     "0200307018",
+     "0301408031",
+     "0303104006",
+     "0306507027",
+     "0402401003",
+     "0410004002",
+     "0490201051",
+     "0608303011",
+     "0608304014",
+     "0608306010",
+     "0615302006",
+     "0801504017",
+     "0801508014",
+     "0811901003",
+     "0811901004",
+     "0811901005",
+     "0811901006",
+     "0830101017",
+     "0830101018"
+    ],
+    "contorno_sin_mesas": 49
+   },
+   "anomalias": {
+    "votantes_mayor_que_censo": [
+     {
+      "mesa": "24-206-01-001 -B",
+      "votantes": 468,
+      "censo": 251
+     },
+     {
+      "mesa": "24-206-01-001 -C",
+      "votantes": 349,
+      "censo": 207
+     },
+     {
+      "mesa": "24-222-02-001 -B",
+      "votantes": 503,
+      "censo": 143
+     },
+     {
+      "mesa": "24-222-02-001 -C",
+      "votantes": 436,
+      "censo": 89
+     }
+    ],
+    "mesas_sin_votantes": [
+     "11-022-01-003 -U",
+     "41-051-01-001 -A",
+     "07-040-02-032 -B"
+    ],
+    "avances_no_crecientes": 169
+   },
+   "comprobaciones": [
+    {
+     "nombre": "Todos los ficheros son del mismo proceso",
+     "ok": true,
+     "detalle": "022307",
+     "grave": true
+    },
+    {
+     "nombre": "Proceso de Congreso (tipo 02)",
+     "ok": true,
+     "detalle": "022307",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros presentes según el fichero de control (01)",
+     "ok": true,
+     "detalle": "faltan []",
+     "grave": true
+    },
+    {
+     "nombre": "Fecha del proceso coherente con el nombre de los ficheros",
+     "ok": true,
+     "detalle": "2023-07-23",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 84 más cortos de 232",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 03: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 8223 más cortos de 233",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 05: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 91425 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 06: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 72 más cortos de 172",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 07: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 837 más cortos de 33",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 08: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 60386 más cortos de 101",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: registros con la longitud del formato",
+     "ok": true,
+     "detalle": "0 de 647309 más cortos de 36",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: tipo de elección y fecha en cada registro",
+     "ok": true,
+     "detalle": "0 distintos",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 09: sin mesas duplicadas",
+     "ok": true,
+     "detalle": "0 claves repetidas",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: campos numéricos válidos",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Fichero 10: todas las mesas tienen datos comunes en el 09",
+     "ok": true,
+     "detalle": "0 registros",
+     "grave": true
+    },
+    {
+     "nombre": "Ficheros 06/08/10: códigos de candidatura definidos en el 03",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: suma de candidaturas (10) = votos a candidaturas (09)",
+     "ok": true,
+     "detalle": "0 mesas, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Cada mesa: votantes ≤ censo de escrutinio",
+     "ok": false,
+     "detalle": "4 mesas, p. ej. [('24-206-01-001 -B', 468, 251), ('24-206-01-001 -C', 349, 207), ('24-222-02-001 -B', 503, 143), ('24-222-02-001 -C', 436, 89)]",
+     "grave": false
+    },
+    {
+     "nombre": "Cada mesa: avances crecientes (avance 1 ≤ avance 2 ≤ votantes)",
+     "ok": false,
+     "detalle": "169 mesas (0.28 %), p. ej. ['04-013-07-040 -B', '04-902-01-020 -B', '04-902-01-027 -U', '11-020-06-006 -U', '11-022-01-003 -U']",
+     "grave": false
+    },
+    {
+     "nombre": "Mesas sin votantes",
+     "ok": false,
+     "detalle": "3: ['11-022-01-003 -U', '41-051-01-001 -A', '07-040-02-032 -B']",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: mesas del 09 = municipios del 05",
+     "ok": true,
+     "detalle": "solo en mesas [], solo en 05 []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «mesas»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo_ine»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «censo»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": false
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «blancos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «nulos»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: suma de mesas = 05 en «cand»",
+     "ok": true,
+     "detalle": "0 municipios, diferencia total +0, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "Municipios: votos de cada candidatura (suma de mesas = 06)",
+     "ok": true,
+     "detalle": "0 municipios, p. ej. []",
+     "grave": true
+    },
+    {
+     "nombre": "52 circunscripciones en el 07",
+     "ok": true,
+     "detalle": "52",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «censo»",
+     "ok": true,
+     "detalle": "0 provincias, diferencia total +0: []",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «blancos»",
+     "ok": false,
+     "detalle": "2 provincias, diferencia total +9: [('39', 3266, 3262), ('45', 2616, 2611)]",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «nulos»",
+     "ok": false,
+     "detalle": "2 provincias, diferencia total +22: [('39', 5007, 4995), ('45', 5798, 5788)]",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: mesas + CERA = 07 en «cand»",
+     "ok": false,
+     "detalle": "1 provincias, diferencia total +175: [('45', 384764, 384589)]",
+     "grave": true
+    },
+    {
+     "nombre": "Provincias: número de mesas = 07",
+     "ok": true,
+     "detalle": "[]",
+     "grave": false
+    },
+    {
+     "nombre": "Provincias: votos de cada candidatura (mesas + CERA = 08)",
+     "ok": false,
+     "detalle": "['45']",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «censo»",
+     "ok": true,
+     "detalle": "37469458 / 37469458",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «blancos»",
+     "ok": true,
+     "detalle": "200673 / 200673",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «nulos»",
+     "ok": true,
+     "detalle": "264360 / 264360",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: suma de provincias = 07 en «cand»",
+     "ok": true,
+     "detalle": "24487414 / 24487414",
+     "grave": true
+    },
+    {
+     "nombre": "Total nacional: votos de cada partido (por cabecera) = suma de provincias (08)",
+     "ok": true,
+     "detalle": "0 partidos: []",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: D'Hondt con barrera del 3 % reproduce los del 08 en las 52 provincias",
+     "ok": true,
+     "detalle": "[]",
+     "grave": true
+    },
+    {
+     "nombre": "Escaños: 350 en total",
+     "ok": true,
+     "detalle": "350",
+     "grave": true
+    },
+    {
+     "nombre": "Geografía: secciones con contorno en el seccionado 2023 ≥ 99 %",
+     "ok": true,
+     "detalle": "47 sin contorno",
+     "grave": false
+    }
+   ],
+   "revisado": "2026-12-07T18:34:24+00:00"
+  }
+ }
+}

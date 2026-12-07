@@ -104,6 +104,7 @@ todas las sesiones.
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
 | `/healthz` | Estado del servicio y del cortacircuitos |
 | `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
+| `/interno/mesas/` | Resultados por mesa del Congreso 2016-2023 y su revisión técnica |
 | `/interno/espacial/` | Malla común de secciones y equivalencias entre años (ver «Modelo espacial») |
 
 ### Avances de 2023
@@ -277,6 +278,24 @@ python tools/espacial/pipeline.py                # descarga, normaliza, equivale
 El reparto por superficie supone población uniforme dentro de cada sección: es una primera
 aproximación hasta añadir los edificios del Catastro. Las secciones creadas después del seccionado de
 2026 no tienen contorno hasta que el INE publique el de 2027.
+
+### Serie histórica del Congreso por mesa (2016-2023)
+
+Los ZIP oficiales de resultados por mesa de Infoelectoral (`02201606_MESA.zip`, `02201904_MESA.zip`,
+`02201911_MESA.zip` y `02202307_MESA.zip`, en `elecciones/data/raw/`) se revisan y se cargan con:
+
+```bash
+python tools/mesas/importar_historico.py elecciones/data/raw/02201911_MESA.zip [...]
+```
+
+`tools/mesas/validar_infoelectoral.py` comprueba la estructura de los ficheros (control, fecha, longitudes,
+claves duplicadas, códigos de candidatura), la aritmética de cada mesa, el cuadre mesas → municipio →
+provincia (con el CERA) → total nacional, voto a voto por candidatura, y que D'Hondt con la barrera del 3 %
+reproduce los 350 escaños. Si falla algo grave, no se carga (salvo `--forzar`). La salida,
+`elecciones/data/historico/congreso_AAAAMM.json`, tiene una fila por sección con censo, votantes, nulos,
+blancos, mesas, mesas sin escrutar, votos por grupo (`parties.HIST_GROUPS`, por cabecera nacional: Unidas
+Podemos con sus confluencias, Más País con Compromís, Navarra Suma…) y votos por candidatura; el CERA va
+aparte. `/interno/mesas/` muestra la revisión de cada elección.
 
 ### Distritos y barrios
 

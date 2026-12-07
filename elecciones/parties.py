@@ -165,3 +165,51 @@ def group_of(siglas):
     if s == "SALF":
         return "SALF"
     return "OTROS"
+
+
+# Grupos para la serie histórica del Congreso (2016-2023): cada candidatura se clasifica por su
+# cabecera de acumulación nacional (fichero 03 de Infoelectoral), que agrupa federaciones y
+# confluencias. No sustituye a GROUPS, que sigue sirviendo para comparar 2023 con 2026.
+HIST_GROUPS = [
+    ("PP", "PP"), ("PSOE", "PSOE"), ("VOX", "VOX"), ("CS", "Ciudadanos"),
+    ("UP", "Podemos, IU y confluencias / Sumar"), ("MASPAIS", "Más País / Compromís"),
+    ("ERC", "ERC"), ("JUNTS", "CDC / Junts"), ("CUP", "CUP"), ("BILDU", "EH Bildu"), ("PNV", "PNV"),
+    ("BNG", "BNG"), ("CC", "CC"), ("NAVARRA_SUMA", "Navarra Suma"), ("OTROS", "Otros"),
+]
+
+
+def hist_group_of(siglas, cabecera=None):
+    """Grupo histórico de una candidatura; ``cabecera`` son las siglas de su cabecera nacional."""
+    for s in (normalize(cabecera), normalize(siglas)):
+        if not s:
+            continue
+        if s in ("PP", "UPN", "UPN-PP") or s.startswith("PP-") or s.endswith("-PP"):
+            return "PP"
+        if "PSOE" in s or s in ("PSC", "PSC-PSOE"):
+            return "PSOE"
+        if s == "VOX":
+            return "VOX"
+        if s in ("CS", "C'S", "CIUDADANOS"):
+            return "CS"
+        if s == "NA+":
+            return "NAVARRA_SUMA"
+        if s.startswith("MAS PAIS") or s.startswith("MES COMPROM") or s.startswith("COMPROMIS 2"):
+            return "MASPAIS"
+        if (s.startswith("PODEMOS") or s.startswith("ECP") or s.startswith("EN COMU") or "SUMAR" in s
+                or s.startswith("COMUNS") or s in ("IU", "IU-UPEC", "EUPV")):
+            return "UP"
+        if s.startswith("ERC"):
+            return "ERC"
+        if s in ("CDC", "DL") or s.startswith("JXCAT") or "JUNTS" in s:
+            return "JUNTS"
+        if s.startswith("CUP"):
+            return "CUP"
+        if "BILDU" in s:
+            return "BILDU"
+        if "PNV" in s:
+            return "PNV"
+        if s == "BNG":
+            return "BNG"
+        if s.startswith("CCA") or "-CCA" in s:
+            return "CC"
+    return "OTROS"

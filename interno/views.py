@@ -125,6 +125,29 @@ def espacial(request):
     return render(request, "interno/espacial.html", ctx)
 
 
+def _revision_mesas():
+    path = os.path.join(settings.BASE_DIR, "elecciones", "data", "historico", "revision.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+@require_GET
+@auth.requiere_sesion
+def mesas_historicas(request):
+    """Resultados por mesa del Congreso cargados (2016-2023) y su revisión técnica."""
+    rev = _revision_mesas()
+    elecciones = []
+    for clave, e in ((rev or {}).get("elecciones") or {}).items():
+        fallos = [c for c in e["comprobaciones"] if not c["ok"]]
+        elecciones.append({**e, "clave": clave, "graves": [c for c in fallos if c["grave"]],
+                           "avisos": [c for c in fallos if not c["grave"]],
+                           "correctas": len(e["comprobaciones"]) - len(fallos)})
+    return render(request, "interno/mesas.html", {"usuario": request.interno_usuario, "elecciones": elecciones})
+
+
 NOMBRES = {
     "pp_estrategia": "Estrategia del PP: bisagra, frágiles, competencia con VOX y bastiones",
     "prioritarias": "Secciones prioritarias A/B y votos potenciales",

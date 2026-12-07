@@ -304,7 +304,8 @@ python tools/espacial/ine.py proyectar
 Se usan las tablas provinciales; la tabla nacional, que la API rechaza por volumen, repite sus datos y se omite. Cada año usa la
 cartografía con la que mejor casan sus códigos; población y hogares se reparten como los votos, las medias
 por persona (renta, edad media, % menores de 18, % de 65 y más, % española) se ponderan por población y las
-de hogar (renta por hogar, % unipersonales) por hogares. La mediana por unidad de consumo no se puede
+de hogar (renta por hogar, % unipersonales) por hogares. Hasta 2019 el INE solo publica el dato municipal de los municipios de una sola sección,
+que se asigna a esa sección. La mediana por unidad de consumo no se puede
 agregar: se da la media ponderada de medianas, marcada como aproximada. Salida:
 `elecciones/data/espacial/ine_malla.parquet` (una fila por sección y año, con `cobertura_renta`, la parte de
 la población de destino que aporta dato de renta) e `ine_malla.json` con las comprobaciones: población

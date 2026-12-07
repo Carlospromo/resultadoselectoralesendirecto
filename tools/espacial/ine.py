@@ -88,7 +88,7 @@ def descargar(d):
                     for s in series:
                         meta = s.get("MetaData") or []
                         code, key = B.unit_code(meta), B.indicator(meta, names)
-                        if not code or len(code) != 10 or not key or not B.is_base(meta):
+                        if not code or not key or not B.is_base(meta):        # secciones y municipios
                             continue
                         for o in s.get("Data") or []:
                             if o.get("Valor") is not None and o.get("Anyo"):
@@ -133,7 +133,9 @@ def proyectar(d, malla=2026):
 
     T = {}
     for y in anios:
-        val = {k: {c: ys[str(y)] for c, ys in I[k].items() if str(y) in ys} for k in INDICADORES if k in I}
+        todo = {k: {c: ys[str(y)] for c, ys in I[k].items() if str(y) in ys} for k in INDICADORES if k in I}
+        val = {k: {c: v for c, v in cs.items() if len(c) == 10} for k, cs in todo.items()}
+        mun = {k: {c: v for c, v in cs.items() if len(c) == 5} for k, cs in todo.items()}
         codes = set(val.get("poblacion", {}))
         cand = [x for x in (y + 1, y, y + 2) if x in disp]
         for x in cand:
@@ -146,6 +148,20 @@ def proyectar(d, malla=2026):
         cob = {x: len(codes & set(T[x])) for x in cand}
         x = max(cand, key=lambda x: (cob[x], -abs(x - y - 1)))
         P = T[x]
+        # Hasta 2019 el INE solo publica el dato municipal de los municipios de una sola sección: se le da a esa sección.
+        secs_mun = collections.defaultdict(list)
+        for c in P:
+            secs_mun[c[:5]].append(c)
+        con = {c[:5] for c in codes}
+        rell = 0
+        for m, pm in mun.get("poblacion", {}).items():
+            if m not in con and len(secs_mun.get(m, ())) == 1:
+                c = secs_mun[m][0]
+                for k in val:
+                    if m in mun.get(k, {}):
+                        val[k][c] = mun[k][m]
+                rell += 1
+        codes = set(val.get("poblacion", {}))
         pob = val["poblacion"]
         hog = {c: pob[c] / val["tam_hogar"][c] for c in pob if val.get("tam_hogar", {}).get(c)}
         acc = collections.defaultdict(collections.Counter)
@@ -204,10 +220,10 @@ def proyectar(d, malla=2026):
                 cols[k].append(round(a[k + "·num"] / a[k + "·den"], 2) if a[k + "·den"] else None)
             cols["cobertura_renta"].append(round(a["renta_persona·den"] / a["poblacion"], 4) if a["poblacion"] else None)
         sin_renta = sum(1 for a in acc.values() if not a["renta_persona·den"])
-        resumen.append({"anio": y, "cartografia": x, "cobertura_codigos": cob, "secciones_origen": len(codes),
+        resumen.append({"anio": y, "cartografia": x, "cobertura_codigos": cob, "secciones_origen": len(codes), "rellenadas_con_municipio": rell,
                         "secciones_malla": len(acc), "malla_sin_datos": len(mset - set(acc)), "malla_sin_renta": sin_renta,
                         "poblacion": round(tot_o), "fuera": dict(fuera), "medias": nac})
-        print(y, "cartografía", x, "· secciones", len(codes), "→", len(acc), "· fuera", dict(fuera), "· sin renta", sin_renta, flush=True)
+        print(y, "cartografía", x, "· secciones", len(codes), "→", len(acc), "· fuera", dict(fuera), "· sin renta", sin_renta, "· rellenadas", rell, flush=True)
     tab = pa.table({"cusec": pa.array(cols["cusec"], pa.string()), "anio": pa.array(cols["anio"], pa.int16()),
                     "cartografia": pa.array(cols["cartografia"], pa.int16()),
                     **{k: pa.array(cols[k], pa.float32()) for k in INDICADORES + ["hogares", "cobertura_renta"]}})

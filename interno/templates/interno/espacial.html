@@ -111,10 +111,10 @@ se reparten como los votos; las medias por persona se ponderan por población y 
 elecciones/data/espacial/ine_malla.parquet (una fila por sección de la malla y año). Descargado el {{ ine.descargado|slice:":10" }}.</p>
 {% if ine_fallos %}<div class="aviso">{{ ine_fallos|length }} comprobaciones fallan.</div>{% endif %}
 <div style="overflow-x:auto"><table>
-<tr><th>Año</th><th class="n">Cartografía</th><th class="n">Secciones INE</th><th class="n">Secciones malla</th><th class="n">Malla sin datos</th>
+<tr><th>Año</th><th class="n">Cartografía</th><th class="n">Secciones INE</th><th class="n">De dato municipal</th><th class="n">Secciones malla</th><th class="n">Malla sin datos</th>
 <th class="n">Sin renta</th><th class="n">Población</th><th class="n">Fuera</th><th class="n">Renta/persona</th><th class="n">Renta/hogar</th>
 <th class="n">Edad media</th><th class="n">% 65 y más</th><th class="n">% española</th></tr>
-{% for a in ine.anios %}<tr><td>{{ a.anio }}</td><td class="n">{{ a.cartografia }}</td><td class="n">{{ a.secciones_origen|es_num }}</td>
+{% for a in ine.anios %}<tr><td>{{ a.anio }}</td><td class="n">{{ a.cartografia }}</td><td class="n">{{ a.secciones_origen|es_num }}</td><td class="n">{{ a.rellenadas_con_municipio|default:0|es_num }}</td>
 <td class="n">{{ a.secciones_malla|es_num }}</td><td class="n">{{ a.malla_sin_datos|es_num }}</td><td class="n">{{ a.malla_sin_renta|es_num }}</td>
 <td class="n">{{ a.poblacion|es_num }}</td><td class="n">{{ a.fuera.poblacion|default:0|es_num }}</td>
 <td class="n">{{ a.medias.renta_persona|es_num }}</td><td class="n">{{ a.medias.renta_hogar|es_num }}</td>
@@ -122,7 +122,8 @@ elecciones/data/espacial/ine_malla.parquet (una fila por sección de la malla y 
 </table></div>
 <p class="mut">Medias nacionales ponderadas de las secciones con dato (euros, años, %). El INE no publica la renta de las secciones con
 pocos casos: «sin renta» cuenta las secciones de la malla a las que no llega ninguna. La mediana por unidad de consumo no se puede
-agregar y se da como media ponderada de medianas (aproximada).</p>
+agregar y se da como media ponderada de medianas (aproximada). Hasta 2019 el INE solo publica el dato municipal de los municipios de una
+sola sección; «de dato municipal» cuenta las secciones que lo reciben.</p>
 <details><summary>{{ ine_correctas }} de {{ ine.comprobaciones|length }} comprobaciones correctas</summary>
 <table>{% for c in ine.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle }}</td></tr>{% endfor %}</table>
 </details>

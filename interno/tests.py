@@ -126,7 +126,7 @@ class AccesoTests(SimpleTestCase):
             "estabilidad": {"hist": {"2026": 3}, "corte": 2011, "provincias": {"28": {"pct_desde_corte": 87.5}}},
             "censo_2023": {}, "eleccion_29n": {}, "contraste_web": {"por_clase": {}}, "control": {}, "municipios": [],
         }
-        with mock.patch("interno.views._espacial", return_value=resumen):
+        with mock.patch("interno.views._espacial", side_effect=lambda n="resumen": resumen if n == "resumen" else None):
             r = self.client.get(url)
         self.assertContains(r, "1 comprobaciones obligatorias fallan")
         self.assertContains(r, "Comparables &lt;b&gt;")

@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 import descargar  # noqa: E402
 import equivalencias  # noqa: E402
 import geometrias  # noqa: E402
+import serie  # noqa: E402
 import validar  # noqa: E402
 
 
@@ -36,7 +37,8 @@ def main(argv=None):
     if a.malla not in anios:
         sys.exit(f"Falta la cartografía de la malla ({a.malla})")
     equivalencias.main(base + ["--malla", str(a.malla), "--workers", str(a.workers)])
-    return validar.main(base + ["--malla", str(a.malla)])
+    rc = validar.main(base + ["--malla", str(a.malla)])
+    return rc or serie.main(base + ["--malla", str(a.malla)])   # día 2: serie del Congreso en la malla
 
 
 if __name__ == "__main__":

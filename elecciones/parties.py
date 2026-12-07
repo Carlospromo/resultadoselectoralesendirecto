@@ -167,14 +167,15 @@ def group_of(siglas):
     return "OTROS"
 
 
-# Grupos para la serie histórica del Congreso (2016-2023): cada candidatura se clasifica por su
+# Grupos para la serie histórica del Congreso (2016-2026): cada candidatura se clasifica por su
 # cabecera de acumulación nacional (fichero 03 de Infoelectoral), que agrupa federaciones y
 # confluencias. No sustituye a GROUPS, que sigue sirviendo para comparar 2023 con 2026.
 HIST_GROUPS = [
     ("PP", "PP"), ("PSOE", "PSOE"), ("VOX", "VOX"), ("CS", "Ciudadanos"),
-    ("UP", "Podemos, IU y confluencias / Sumar"), ("MASPAIS", "Más País / Compromís"),
+    ("UP", "Podemos, IU y confluencias / Sumar / Frente Amplio"), ("MASPAIS", "Más País / Compromís"),
     ("ERC", "ERC"), ("JUNTS", "CDC / Junts"), ("CUP", "CUP"), ("BILDU", "EH Bildu"), ("PNV", "PNV"),
-    ("BNG", "BNG"), ("CC", "CC"), ("NAVARRA_SUMA", "Navarra Suma"), ("OTROS", "Otros"),
+    ("BNG", "BNG"), ("CC", "CC"), ("NAVARRA_SUMA", "Navarra Suma"), ("ADELANTE", "Adelante Andalucía"),
+    ("SALF", "SALF"), ("OTROS", "Otros"),
 ]
 
 
@@ -195,7 +196,13 @@ def hist_group_of(siglas, cabecera=None):
             return "NAVARRA_SUMA"
         if s.startswith("MAS PAIS") or s.startswith("MES COMPROM") or s.startswith("COMPROMIS 2"):
             return "MASPAIS"
+        if s.startswith("ADELANTE"):
+            return "ADELANTE"
+        if s == "SALF":
+            return "SALF"
         if (s.startswith("PODEMOS") or s.startswith("ECP") or s.startswith("EN COMU") or "SUMAR" in s
+                or "FRENTE AMPLIO" in s or "FRONT AMPLI" in s or "FRONTE AMPLA" in s or s == "FA"
+                or s.startswith("COMPROMIS-") or s.startswith("ARAMES") or "IU-MS" in s
                 or s.startswith("COMUNS") or s in ("IU", "IU-UPEC", "EUPV")):
             return "UP"
         if s.startswith("ERC"):

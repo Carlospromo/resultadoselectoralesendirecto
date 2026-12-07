@@ -52,3 +52,19 @@ class HistoricoTests(SimpleTestCase):
         for clave in OFICIAL:
             graves = [c["nombre"] for c in rev["elecciones"][clave]["comprobaciones"] if not c["ok"] and c["grave"]]
             self.assertEqual(graves, [], clave)
+
+
+class SerieMallaTests(SimpleTestCase):
+    """La serie proyectada a la malla (tools/espacial/serie.py) conserva los totales de cada elección."""
+
+    def test_totales_conservados(self):
+        with open(os.path.join(os.path.dirname(DIR), "espacial", "serie_congreso.json"), encoding="utf-8") as f:
+            serie = json.load(f)
+        self.assertTrue(all(c["ok"] for c in serie["comprobaciones"] if c["obligatoria"]))
+        for e in serie["elecciones"]:
+            with open(os.path.join(DIR, f"congreso_{e['eleccion']}.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            ci = {c: i for i, c in enumerate(d["columnas"])}
+            self.assertEqual(e["origen"]["v"], sum(r[ci["v"]] for r in d["filas"]), e["eleccion"])
+            self.assertEqual(e["origen"]["c"], sum(r[ci["c"]] for r in d["filas"]), e["eleccion"])
+            self.assertLess(e["fuera"]["pct_censo"], 0.5)

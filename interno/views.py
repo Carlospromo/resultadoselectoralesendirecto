@@ -101,8 +101,8 @@ def api_datos(request, nombre):
     return JsonResponse(data, json_dumps_params={"ensure_ascii": False})
 
 
-def _espacial():
-    path = os.path.join(settings.BASE_DIR, "elecciones", "data", "espacial", "resumen.json")
+def _espacial(nombre="resumen"):
+    path = os.path.join(settings.BASE_DIR, "elecciones", "data", "espacial", nombre + ".json")
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
@@ -115,7 +115,11 @@ def _espacial():
 def espacial(request):
     """Malla común de secciones (día 1 del modelo espacial): equivalencias entre años y su validación."""
     r = _espacial()
-    ctx = {"usuario": request.interno_usuario, "r": r}
+    serie = _espacial("serie_congreso")
+    ctx = {"usuario": request.interno_usuario, "r": r, "serie": serie}
+    if serie:
+        ctx["serie_fallos"] = [c for c in serie["comprobaciones"] if not c["ok"]]
+        ctx["bloques"] = list(serie["bloques"])
     if r:
         ctx["fallos"] = [c for c in r["comprobaciones"] if not c["ok"] and c["obligatoria"]]
         ctx["avisos"] = [c for c in r["comprobaciones"] if not c["ok"] and not c["obligatoria"]]

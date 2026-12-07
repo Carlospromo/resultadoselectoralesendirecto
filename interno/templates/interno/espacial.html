@@ -3,7 +3,8 @@
 {% block title %}Malla de secciones{% endblock %}
 {% block user %}<form method="post" action="{% url 'interno:salir' %}">{% csrf_token %}<a href="{% url 'interno:inicio' %}" style="color:#fff">Inicio</a> · <span>{{ usuario }}</span> <button type="submit">Salir</button></form>{% endblock %}
 {% block content %}
-<h1>Modelo espacial · Día 1: malla común de secciones</h1>
+<h1>Modelo espacial · malla común de secciones</h1>
+<p><a href="#serie">Día 2: serie del Congreso 2016-2026 en la malla</a></p>
 {% if not r %}
 <div class="aviso">No hay resumen de la malla (elecciones/data/espacial/resumen.json). Ejecuta <code>python tools/espacial/pipeline.py</code>.</div>
 {% else %}
@@ -86,6 +87,23 @@ Cada sección de cada año desde {{ r.anios.0.anio }} se reparte entre las secci
 {% for e in r.municipios %}<tr><td>{{ e.de }}–{{ e.a }}</td><td>{% for m in e.desaparecen %}{{ m }}{% for k, v in e.destino_en_malla.items %}{% if k == m %} → {{ v }}{% endif %}{% endfor %}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ e.aparecen|join:", " }}</td></tr>
 {% empty %}<tr><td colspan="3" class="mut">Ninguno</td></tr>{% endfor %}
 </table>
+{% if serie %}
+<h2 id="serie">Día 2 · Serie del Congreso en la malla de {{ serie.malla }}</h2>
+<p class="mut">Cada elección se reparte desde las secciones de su cartografía con las equivalencias del día 1. Fichero:
+elecciones/data/espacial/serie_congreso.parquet (una fila por sección y elección). Sin CERA. {{ serie.secciones_completas|es_num }}
+secciones de la malla tienen las {{ serie.elecciones|length }} elecciones; {{ serie.secciones_exactas_en_todas|es_num }} sin reparto por superficie en ninguna.</p>
+{% if serie_fallos %}<div class="aviso">{{ serie_fallos|length }} comprobaciones de la serie fallan.</div>{% endif %}
+<div style="overflow-x:auto"><table>
+<tr><th>Elección</th><th class="n">Cartografía</th><th class="n">Participación</th>{% for b in bloques %}<th class="n">{{ b }}</th>{% endfor %}<th class="n">Fuera de la malla</th><th class="n">Censo sin reparto</th></tr>
+{% for e in serie.elecciones %}<tr><td>{{ e.fecha }}</td><td class="n">{{ e.cartografia }}</td><td class="n">{{ e.participacion_pct|es_num:2 }} %</td>
+{% for b in bloques %}<td class="n">{% for k, v in e.pct_bloques.items %}{% if k == b %}{{ v|es_num:1 }}{% endif %}{% endfor %}</td>{% endfor %}
+<td class="n">{{ e.fuera.secciones|es_num }} secc. ({{ e.fuera.pct_censo|es_num:3 }} %)</td><td class="n">{{ e.exacta_media|es_num:3 }}</td></tr>{% endfor %}
+</table></div>
+<p class="mut">Bloques: % sobre votos válidos (sin CERA). PP incluye UPN y Navarra Suma; IZQ, Unidas Podemos, Sumar, Frente Amplio,
+Podemos, Más País y Compromís; NAC, ERC, Junts, CUP, EH Bildu, PNV, BNG, CC y Adelante Andalucía. 2026: escrutinio provisional.
+«Fuera de la malla»: secciones sin contorno en ninguna cartografía (en 2026, las creadas después del seccionado de 2026).</p>
+<table>{% for c in serie.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle }}</td></tr>{% endfor %}</table>
+{% endif %}
 {{ mapa|json_script:"datos-mapa" }}
 <script>
 (function () {

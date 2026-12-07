@@ -279,6 +279,18 @@ El reparto por superficie supone población uniforme dentro de cada sección: es
 aproximación hasta añadir los edificios del Catastro. Las secciones creadas después del seccionado de
 2026 no tienen contorno hasta que el INE publique el de 2027.
 
+### Modelo espacial · día 2: serie del Congreso en la malla
+
+`tools/espacial/serie.py` (último paso de `pipeline.py`) lleva las cinco elecciones de
+`elecciones/data/historico/` (2016, abril y noviembre de 2019, 2023 y 2026) a las 36.669 secciones de la
+malla de 2026: cada elección usa la cartografía del INE con la que mejor casan sus códigos y se reparte
+con las equivalencias del día 1. Escribe `elecciones/data/espacial/serie_congreso.parquet` (una fila por
+sección y elección: censo, votantes, nulos, blancos, bloques PP, PSOE, VOX, CS, IZQ, NAC, SALF y OTROS,
+y `exacta`, la parte del censo que llega sin reparto por superficie) y `serie_congreso.json` con las
+comprobaciones: cada total se conserva voto a voto y el censo que queda fuera de la malla es inferior al
+0,5 % (en 2026, las 124 secciones creadas después del seccionado). 2026 es el escrutinio provisional
+(`tools/mesas/importar_2026.py`); ninguna elección incluye el CERA.
+
 ### Serie histórica del Congreso por mesa (2016-2023)
 
 Los ZIP oficiales de resultados por mesa de Infoelectoral (`02201606_MESA.zip`, `02201904_MESA.zip`,

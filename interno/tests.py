@@ -132,6 +132,17 @@ class AccesoTests(SimpleTestCase):
         self.assertContains(r, "Comparables &lt;b&gt;")
         self.assertContains(r, '"28": 87.5')
         self.assertContains(self.client.get(reverse("interno:inicio")), url)
+        ine = {"malla": 2026, "fuente": "INE · ADRH", "descargado": "2026-12-07T00:00:00+00:00", "aproximados": [],
+               "anios": [{"anio": 2023, "cartografia": 2024, "secciones_origen": 3, "secciones_malla": 3, "malla_sin_datos": 0,
+                          "malla_sin_renta": 1, "poblacion": 1000, "fuera": {},
+                          "medias": {"renta_persona": 15000.5, "renta_hogar": 40000, "edad_media": 44.2}}],
+               "comprobaciones": [{"nombre": "ADRH 2023: población conservada", "ok": True, "detalle": "", "obligatoria": True}]}
+        datos = {"resumen": resumen, "ine_malla": ine}
+        with mock.patch("interno.views._espacial", side_effect=lambda n="resumen": datos.get(n)):
+            r = self.client.get(url)
+        self.assertContains(r, "Día 3")
+        self.assertContains(r, "15.000")
+        self.assertContains(r, "1 de 1 comprobaciones correctas")
 
     def test_pagina_mesas_historicas(self):
         url = reverse("interno:mesas")

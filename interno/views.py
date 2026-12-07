@@ -116,7 +116,11 @@ def espacial(request):
     """Malla común de secciones (día 1 del modelo espacial): equivalencias entre años y su validación."""
     r = _espacial()
     serie = _espacial("serie_congreso")
-    ctx = {"usuario": request.interno_usuario, "r": r, "serie": serie}
+    ine = _espacial("ine_malla")
+    ctx = {"usuario": request.interno_usuario, "r": r, "serie": serie, "ine": ine}
+    if ine:
+        ctx["ine_fallos"] = [c for c in ine["comprobaciones"] if not c["ok"]]
+        ctx["ine_correctas"] = sum(c["ok"] for c in ine["comprobaciones"])
     if serie:
         ctx["serie_fallos"] = [c for c in serie["comprobaciones"] if not c["ok"]]
         ctx["bloques"] = list(serie["bloques"])

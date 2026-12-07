@@ -68,3 +68,18 @@ class SerieMallaTests(SimpleTestCase):
             self.assertEqual(e["origen"]["v"], sum(r[ci["v"]] for r in d["filas"]), e["eleccion"])
             self.assertEqual(e["origen"]["c"], sum(r[ci["c"]] for r in d["filas"]), e["eleccion"])
             self.assertLess(e["fuera"]["pct_censo"], 0.5)
+
+
+class IneMallaTests(SimpleTestCase):
+    """Los indicadores del ADRH llevados a la malla (tools/espacial/ine.py) conservan población y medias."""
+
+    def test_comprobaciones(self):
+        path = os.path.join(os.path.dirname(DIR), "espacial", "ine_malla.json")
+        if not os.path.exists(path):
+            self.skipTest("sin ine_malla.json")
+        with open(path, encoding="utf-8") as f:
+            ine = json.load(f)
+        self.assertTrue(all(c["ok"] for c in ine["comprobaciones"] if c["obligatoria"]))
+        for a in ine["anios"]:
+            self.assertLess(a.get("fuera", {}).get("poblacion", 0), 0.005 * a["poblacion"], a["anio"])
+

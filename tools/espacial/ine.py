@@ -48,9 +48,69 @@ POR_HOGAR = ["renta_hogar", "pct_unipersonales"]
 INDICADORES = ["poblacion", "tam_hogar"] + POR_PERSONA + POR_HOGAR
 
 
+_SECCIONES = {}
+
+
+def _secciones(client, B, tabla, grupo):
+    """Secciones (variable 847) de la provincia de una tabla, por si hay que pedirlas por lotes."""
+    if "todas" not in _SECCIONES:
+        vs = B.get(client, f"VALORES_GRUPOSTABLA/{tabla}/{grupo}")
+        porprov = collections.defaultdict(list)
+        for v in vs:
+            if v.get("FK_Variable") == 847 and len(v.get("Codigo") or "") == 10:
+                porprov[v["Codigo"][:2]].append(v)
+        _SECCIONES["todas"] = porprov
+    if tabla in _SECCIONES:
+        return _SECCIONES[tabla]
+    porprov = _SECCIONES["todas"]
+    _SECCIONES[tabla] = []
+    for prov, vs in sorted(porprov.items()):          # ¿de qué provincia es la tabla? una sección basta
+        r = B.get(client, f"DATOS_TABLA/{tabla}", tip="AM", nult=1, tv=f"847:{vs[len(vs) // 2]['Id']}")
+        if isinstance(r, list) and r:
+            _SECCIONES[tabla] = vs
+            break
+    return _SECCIONES[tabla]
+
+
+def _series(client, B, tabla, v, grupo_terr):
+    """Series de un indicador; si el INE se niega por volumen, se piden por lotes de secciones."""
+    r = B.get(client, f"DATOS_TABLA/{tabla}", tip="AM", tv=f"{v['FK_Variable']}:{v['Id']}", nult=20)
+    time.sleep(0.2)
+    if isinstance(r, list):
+        return r
+    if grupo_terr is None:
+        print("  aviso:", tabla, v["Nombre"], r, flush=True)
+        return []
+    secs = _secciones(client, B, tabla, grupo_terr)
+    print(f"  {tabla} {v['Nombre']}: por lotes ({len(secs)} secciones)", flush=True)
+    res = []
+    for i in range(0, len(secs), 250):
+        params = [("tip", "AM"), ("nult", "20"), ("tv", f"{v['FK_Variable']}:{v['Id']}")]
+        params += [("tv", f"847:{x['Id']}") for x in secs[i:i + 250]]
+        for intento in range(4):
+            try:
+                rr = client.get(f"{B.BASE}/DATOS_TABLA/{tabla}", params=params)
+                rr.raise_for_status()
+                j = rr.json()
+                break
+            except Exception:
+                if intento == 3:
+                    raise
+                time.sleep(2 * (intento + 1))
+        if isinstance(j, list):
+            res += j
+        else:
+            print("  aviso:", tabla, v["Nombre"], "lote", i, j, flush=True)
+        time.sleep(0.2)
+    return res
+
+
 def descargar(d):
+    """Descarga reanudable: cada tabla se guarda en DIR/ine/tablas/<id>.json y no se repite."""
     import httpx
     import build_ine_data as B
+    cache = os.path.join(d, "ine", "tablas")
+    os.makedirs(cache, exist_ok=True)
     out = collections.defaultdict(lambda: collections.defaultdict(dict))   # indicador → código → {año: valor}
     tablas = []
     with httpx.Client(timeout=300, headers={"User-Agent": "resultadoselectoralesendirecto/1.0"}) as client:
@@ -58,28 +118,35 @@ def descargar(d):
             names = B.TABLES.get(t["Nombre"])
             if not names:
                 continue
-            groups = B.get(client, f"GRUPOS_TABLA/{t['Id']}")
-            values = [v for g in groups for v in B.get(client, f"VALORES_GRUPOSTABLA/{t['Id']}/{g['Id']}")
-                      if v.get("Nombre") in names]
-            n = 0
-            for v in values:
-                series = B.get(client, f"DATOS_TABLA/{t['Id']}", tip="AM", tv=f"{v['FK_Variable']}:{v['Id']}", nult=20)
-                if not isinstance(series, list):
-                    print("  aviso:", t["Id"], v["Nombre"], series, flush=True)
-                    continue
-                for s in series:
-                    meta = s.get("MetaData") or []
-                    code, key = B.unit_code(meta), B.indicator(meta, names)
-                    if not code or len(code) != 10 or not key or not B.is_base(meta):
-                        continue
-                    for o in s.get("Data") or []:
-                        if o.get("Valor") is not None and o.get("Anyo"):
-                            out[key][code][int(o["Anyo"])] = o["Valor"]
-                            n += 1
-                time.sleep(0.2)
+            fp = os.path.join(cache, f"{t['Id']}.json")
+            if os.path.exists(fp):
+                with open(fp, encoding="utf-8") as f:
+                    part = json.load(f)
+            else:
+                groups = B.get(client, f"GRUPOS_TABLA/{t['Id']}")
+                terr = next((g["Id"] for g in groups if g["Nombre"] == "Unidades territoriales"), None)
+                values = [v for g in groups for v in B.get(client, f"VALORES_GRUPOSTABLA/{t['Id']}/{g['Id']}")
+                          if v.get("Nombre") in names]
+                part = {}
+                for v in values:
+                    for s in _series(client, B, t["Id"], v, terr):
+                        meta = s.get("MetaData") or []
+                        code, key = B.unit_code(meta), B.indicator(meta, names)
+                        if not code or len(code) != 10 or not key or not B.is_base(meta):
+                            continue
+                        for o in s.get("Data") or []:
+                            if o.get("Valor") is not None and o.get("Anyo"):
+                                part.setdefault(key, {}).setdefault(code, {})[str(o["Anyo"])] = o["Valor"]
+                with open(fp + ".tmp", "w", encoding="utf-8") as f:
+                    json.dump(part, f, separators=(",", ":"))
+                os.replace(fp + ".tmp", fp)
+                n = sum(len(ys) for cs in part.values() for ys in cs.values())
+                print(f"tabla {t['Id']:>6} {t['Nombre'][:40]:40} {n:>7} valores", flush=True)
+            for key, cs in part.items():
+                for code, ys in cs.items():
+                    for y, val in ys.items():
+                        out[key][code][int(y)] = val
             tablas.append(t["Id"])
-            print(f"tabla {t['Id']:>6} {t['Nombre'][:40]:40} {n:>7} valores", flush=True)
-    os.makedirs(os.path.join(d, "ine"), exist_ok=True)
     res = {"fuente": "INE · Atlas de Distribución de Renta de los Hogares (ADRH), operación 353",
            "descargado": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(), "tablas": sorted(tablas),
            "indicadores": {k: {c: {str(y): v for y, v in sorted(ys.items())} for c, ys in cs.items()} for k, cs in out.items()}}

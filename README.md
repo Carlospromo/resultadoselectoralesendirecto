@@ -291,6 +291,25 @@ comprobaciones: cada total se conserva voto a voto y el censo que queda fuera de
 0,5 % (en 2026, las 124 secciones creadas después del seccionado). 2026 es el escrutinio provisional
 (`tools/mesas/importar_2026.py`); ninguna elección incluye el CERA.
 
+### Modelo espacial · día 3: indicadores del INE en la malla
+
+`tools/espacial/ine.py` lleva el Atlas de Distribución de Renta de los Hogares (ADRH, operación 353 del
+INE, todos los años publicados desde 2015) a la malla de 2026:
+
+```bash
+python tools/espacial/ine.py descargar   # API JSON del INE; reanudable (una caché por tabla en .espacial/ine/tablas/)
+python tools/espacial/ine.py proyectar
+```
+
+Las provincias que la API rechaza por volumen se piden por lotes de 250 secciones. Cada año usa la
+cartografía con la que mejor casan sus códigos; población y hogares se reparten como los votos, las medias
+por persona (renta, edad media, % menores de 18, % de 65 y más, % española) se ponderan por población y las
+de hogar (renta por hogar, % unipersonales) por hogares. La mediana por unidad de consumo no se puede
+agregar: se da la media ponderada de medianas, marcada como aproximada. Salida:
+`elecciones/data/espacial/ine_malla.parquet` (una fila por sección y año, con `cobertura_renta`, la parte de
+la población de destino que aporta dato de renta) e `ine_malla.json` con las comprobaciones: población
+conservada, menos del 0,5 % fuera de la malla y medias nacionales iguales antes y después del reparto.
+
 ### Serie histórica del Congreso por mesa (2016-2023)
 
 Los ZIP oficiales de resultados por mesa de Infoelectoral (`02201606_MESA.zip`, `02201904_MESA.zip`,

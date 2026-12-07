@@ -48,61 +48,14 @@ POR_HOGAR = ["renta_hogar", "pct_unipersonales"]
 INDICADORES = ["poblacion", "tam_hogar"] + POR_PERSONA + POR_HOGAR
 
 
-_SECCIONES = {}
-
-
-def _secciones(client, B, tabla, grupo):
-    """Secciones (variable 847) de la provincia de una tabla, por si hay que pedirlas por lotes."""
-    if "todas" not in _SECCIONES:
-        vs = B.get(client, f"VALORES_GRUPOSTABLA/{tabla}/{grupo}")
-        porprov = collections.defaultdict(list)
-        for v in vs:
-            if v.get("FK_Variable") == 847 and len(v.get("Codigo") or "") == 10:
-                porprov[v["Codigo"][:2]].append(v)
-        _SECCIONES["todas"] = porprov
-    if tabla in _SECCIONES:
-        return _SECCIONES[tabla]
-    porprov = _SECCIONES["todas"]
-    _SECCIONES[tabla] = []
-    for prov, vs in sorted(porprov.items()):          # ¿de qué provincia es la tabla? una sección basta
-        r = B.get(client, f"DATOS_TABLA/{tabla}", tip="AM", nult=1, tv=f"847:{vs[len(vs) // 2]['Id']}")
-        if isinstance(r, list) and r:
-            _SECCIONES[tabla] = vs
-            break
-    return _SECCIONES[tabla]
-
-
-def _series(client, B, tabla, v, grupo_terr):
-    """Series de un indicador; si el INE se niega por volumen, se piden por lotes de secciones."""
+def _series(client, B, tabla, v):
+    """Series de un indicador con todos los años, o None si el INE se niega por volumen."""
     r = B.get(client, f"DATOS_TABLA/{tabla}", tip="AM", tv=f"{v['FK_Variable']}:{v['Id']}", nult=20)
     time.sleep(0.2)
     if isinstance(r, list):
         return r
-    if grupo_terr is None:
-        print("  aviso:", tabla, v["Nombre"], r, flush=True)
-        return []
-    secs = _secciones(client, B, tabla, grupo_terr)
-    print(f"  {tabla} {v['Nombre']}: por lotes ({len(secs)} secciones)", flush=True)
-    res = []
-    for i in range(0, len(secs), 250):
-        params = [("tip", "AM"), ("nult", "20"), ("tv", f"{v['FK_Variable']}:{v['Id']}")]
-        params += [("tv", f"847:{x['Id']}") for x in secs[i:i + 250]]
-        for intento in range(4):
-            try:
-                rr = client.get(f"{B.BASE}/DATOS_TABLA/{tabla}", params=params)
-                rr.raise_for_status()
-                j = rr.json()
-                break
-            except Exception:
-                if intento == 3:
-                    raise
-                time.sleep(2 * (intento + 1))
-        if isinstance(j, list):
-            res += j
-        else:
-            print("  aviso:", tabla, v["Nombre"], "lote", i, j, flush=True)
-        time.sleep(0.2)
-    return res
+    print("  aviso:", tabla, v["Nombre"], r, flush=True)
+    return None
 
 
 def descargar(d):
@@ -112,7 +65,7 @@ def descargar(d):
     cache = os.path.join(d, "ine", "tablas")
     os.makedirs(cache, exist_ok=True)
     out = collections.defaultdict(lambda: collections.defaultdict(dict))   # indicador → código → {año: valor}
-    tablas = []
+    tablas, omitidas = [], []
     with httpx.Client(timeout=300, headers={"User-Agent": "resultadoselectoralesendirecto/1.0"}) as client:
         for t in B.get(client, f"TABLAS_OPERACION/{B.OPERATION}"):
             names = B.TABLES.get(t["Nombre"])
@@ -124,12 +77,15 @@ def descargar(d):
                     part = json.load(f)
             else:
                 groups = B.get(client, f"GRUPOS_TABLA/{t['Id']}")
-                terr = next((g["Id"] for g in groups if g["Nombre"] == "Unidades territoriales"), None)
                 values = [v for g in groups for v in B.get(client, f"VALORES_GRUPOSTABLA/{t['Id']}/{g['Id']}")
                           if v.get("Nombre") in names]
                 part = {}
                 for v in values:
-                    for s in _series(client, B, t["Id"], v, terr):
+                    series = _series(client, B, t["Id"], v)
+                    if series is None:      # la tabla nacional (todas las provincias) supera el límite de la API;
+                        part = {"_omitida": "volumen"}     # sus datos son los mismos que los de las provinciales
+                        break
+                    for s in series:
                         meta = s.get("MetaData") or []
                         code, key = B.unit_code(meta), B.indicator(meta, names)
                         if not code or len(code) != 10 or not key or not B.is_base(meta):
@@ -140,8 +96,11 @@ def descargar(d):
                 with open(fp + ".tmp", "w", encoding="utf-8") as f:
                     json.dump(part, f, separators=(",", ":"))
                 os.replace(fp + ".tmp", fp)
-                n = sum(len(ys) for cs in part.values() for ys in cs.values())
+                n = 0 if "_omitida" in part else sum(len(ys) for cs in part.values() for ys in cs.values())
                 print(f"tabla {t['Id']:>6} {t['Nombre'][:40]:40} {n:>7} valores", flush=True)
+            if "_omitida" in part:
+                omitidas.append(t["Id"])
+                continue
             for key, cs in part.items():
                 for code, ys in cs.items():
                     for y, val in ys.items():
@@ -149,10 +108,11 @@ def descargar(d):
             tablas.append(t["Id"])
     res = {"fuente": "INE · Atlas de Distribución de Renta de los Hogares (ADRH), operación 353",
            "descargado": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(), "tablas": sorted(tablas),
+           "omitidas_por_volumen": sorted(omitidas),
            "indicadores": {k: {c: {str(y): v for y, v in sorted(ys.items())} for c, ys in cs.items()} for k, cs in out.items()}}
     with open(os.path.join(d, "ine", "adrh.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    print(len(tablas), "tablas;", {k: len(v) for k, v in out.items()})
+    print(len(tablas), "tablas,", len(omitidas), "omitidas;", {k: len(v) for k, v in out.items()})
 
 
 def proyectar(d, malla=2026):
@@ -212,6 +172,8 @@ def proyectar(d, malla=2026):
                     if v is not None and h is not None:
                         a[k + "·num"] += v * h * w
                         a[k + "·den"] += h * w
+        provs = {c[:2] for c in pob}
+        chk(f"ADRH {y}: las 52 provincias tienen población", len(provs) == 52, f"{len(provs)} provincias")
         tot_o = sum(pob.values())
         tot_p = sum(a["poblacion"] for a in acc.values())
         chk(f"ADRH {y}: población conservada (malla + fuera = origen)", abs(tot_p + fuera["poblacion"] - tot_o) < 1,

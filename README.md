@@ -301,7 +301,7 @@ python tools/espacial/ine.py descargar   # API JSON del INE; reanudable (una cac
 python tools/espacial/ine.py proyectar
 ```
 
-Las provincias que la API rechaza por volumen se piden por lotes de 250 secciones. Cada año usa la
+Se usan las tablas provinciales; la tabla nacional, que la API rechaza por volumen, repite sus datos y se omite. Cada año usa la
 cartografía con la que mejor casan sus códigos; población y hogares se reparten como los votos, las medias
 por persona (renta, edad media, % menores de 18, % de 65 y más, % española) se ponderan por población y las
 de hogar (renta por hogar, % unipersonales) por hogares. La mediana por unidad de consumo no se puede

@@ -122,8 +122,9 @@ elecciones/data/espacial/ine_malla.parquet (una fila por sección de la malla y 
 </table></div>
 <p class="mut">Medias nacionales ponderadas de las secciones con dato (euros, años, %). El INE no publica la renta de las secciones con
 pocos casos: «sin renta» cuenta las secciones de la malla a las que no llega ninguna. La mediana por unidad de consumo no se puede
-agregar y se da como media ponderada de medianas (aproximada). Hasta 2019 el INE solo publica el dato municipal de los municipios de una
-sola sección; «de dato municipal» cuenta las secciones que lo reciben.</p>
+agregar y se da como media ponderada de medianas (aproximada). Hasta 2019 el ADRH no incluye unos 1.400 municipios pequeños (cerca de 350.000
+habitantes, menos del 1 %): son la «malla sin datos» de esos años. Cuando solo hay dato municipal de un municipio de una sección,
+se le da a esa sección («de dato municipal»).</p>
 <details><summary>{{ ine_correctas }} de {{ ine.comprobaciones|length }} comprobaciones correctas</summary>
 <table>{% for c in ine.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle }}</td></tr>{% endfor %}</table>
 </details>

@@ -227,6 +227,9 @@ class CatastroTests(unittest.TestCase):
  href="http://x/INSPIRE/buildings/42/42001-ABEJAR/A.ES.SDGC.BU.42001.zip"/></entry></feed>"""
         self.assertEqual(self.C.provincias(raiz), {"42": "http://x/INSPIRE/buildings/42/ES.SDGC.bu.atom_42.xml"})
         self.assertEqual(list(self.C.municipios(prov)), ["42001"])
+        self.assertEqual(self.C.codificar("https://x/INSPIRE/Buildings/02/02007-ALCALA DEL JUCAR/A.ES.SDGC.BU.02007.zip"),
+                         "https://x/INSPIRE/Buildings/02/02007-ALCALA%20DEL%20JUCAR/A.ES.SDGC.BU.02007.zip")
+        self.assertEqual(self.C.codificar("https://x/26/26001-AÑA%20B/a.zip"), "https://x/26/26001-A%C3%91A%20B/a.zip")
         zbytes = io.BytesIO()
         with zipfile.ZipFile(zbytes, "w") as z:
             z.writestr("A.ES.SDGC.BU.42001.building.gml", GML)

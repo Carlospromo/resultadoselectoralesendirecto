@@ -39,6 +39,7 @@ import argparse
 import csv
 import datetime as dt
 import gzip
+import http.client
 import io
 import json
 import os
@@ -49,6 +50,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -79,11 +81,17 @@ def contexto_tls():
 CTX = None
 
 
+def codificar(url):
+    """Codifica espacios y letras como la ñ del nombre del municipio en la ruta (sin tocar lo ya codificado)."""
+    p = urllib.parse.urlsplit(url.strip())
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, urllib.parse.quote(p.path, safe="/%"), p.query, p.fragment))
+
+
 def pedir(url, destino=None, intentos=4, pausa=1.0):
     """Descarga url (a memoria o al fichero destino). Reintenta solo errores de red y 5xx."""
     global CTX
     CTX = CTX or contexto_tls()
-    url = url.replace("http://", "https://", 1)
+    url = codificar(url.replace("http://", "https://", 1))
     for i in range(intentos):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -298,7 +306,7 @@ def main(argv=None):
             continue
         try:
             muns = municipios(pedir(provs[p], pausa=pausa))
-        except (urllib.error.URLError, OSError, ET.ParseError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ET.ParseError) as e:
             reg["errores"]["provincia " + p] = f"{type(e).__name__}: {e}"[:300]
             print(f"provincia {p}: ERROR al leer su índice: {e}", flush=True)
             guardar()
@@ -322,7 +330,8 @@ def main(argv=None):
                                         "fecha": dt.date.today().isoformat()}
                 reg["errores"].pop(m, None)
                 print(f"  {p} {i:>4}/{len(muns)} {m}: {n} edificios", flush=True)
-            except (urllib.error.URLError, OSError, ValueError, zipfile.BadZipFile, ET.ParseError) as e:
+            except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError, zipfile.BadZipFile,
+                    ET.ParseError) as e:
                 reg["errores"][m] = f"{type(e).__name__}: {e}"[:300]
                 print(f"  {p} {m}: ERROR {e}", flush=True)
             finally:

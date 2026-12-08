@@ -49,7 +49,7 @@ class AccesoTests(SimpleTestCase):
         self.assertIn("no-store", resp["Cache-Control"])
         self.assertIn("private", resp["Cache-Control"])
         self.assertIn("noindex", resp["X-Robots-Tag"])
-        self.assertEqual(resp["Referrer-Policy"], "no-referrer")
+        self.assertEqual(resp["Referrer-Policy"], "same-origin")
 
     def test_anonimo_no_entra(self):
         for url in (reverse("interno:inicio"), reverse("interno:api-datos", args=["pp_estrategia"])):
@@ -108,6 +108,61 @@ class AccesoTests(SimpleTestCase):
             json.dump({"v": 2}, f)
         os.utime(path, ns=(time.time_ns() + 10**9, time.time_ns() + 10**9))
         self.assertEqual(self.client.get(url).json(), {"v": 2})
+
+    def test_pagina_espacial(self):
+        url = reverse("interno:espacial")
+        self.assertEqual(self.client.get(url).status_code, 302)          # sin sesión, a la entrada
+        self.entrar()
+        with mock.patch("interno.views._espacial", return_value=None):
+            r = self.client.get(url)
+        self.assertContains(r, "No hay resumen de la malla")
+        self.assertPrivado(r)
+        resumen = {
+            "malla": 2026, "secciones_malla": 3, "generado": "2026-12-05T00:00:00+00:00",
+            "anios": [{"anio": 2026, "secciones": 3, "pct_clases": {"identica": 100.0}, "dudosas": 0, "reparadas": 0,
+                       "codigos_no_validos": 0}],
+            "comprobaciones": [{"nombre": "2026: pesos suman 1", "ok": True, "detalle": "", "obligatoria": True},
+                               {"nombre": "Comparables <b>", "ok": False, "detalle": "98 %", "obligatoria": True}],
+            "estabilidad": {"hist": {"2026": 3}, "corte": 2011, "provincias": {"28": {"pct_desde_corte": 87.5}}},
+            "censo_2023": {}, "eleccion_29n": {}, "contraste_web": {"por_clase": {}}, "control": {}, "municipios": [],
+        }
+        with mock.patch("interno.views._espacial", side_effect=lambda n="resumen": resumen if n == "resumen" else None):
+            r = self.client.get(url)
+        self.assertContains(r, "1 comprobaciones obligatorias fallan")
+        self.assertContains(r, "Comparables &lt;b&gt;")
+        self.assertContains(r, '"28": 87.5')
+        self.assertContains(self.client.get(reverse("interno:inicio")), url)
+        ine = {"malla": 2026, "fuente": "INE · ADRH", "descargado": "2026-12-07T00:00:00+00:00", "aproximados": [],
+               "anios": [{"anio": 2023, "cartografia": 2024, "secciones_origen": 3, "secciones_malla": 3, "malla_sin_datos": 0,
+                          "malla_sin_renta": 1, "poblacion": 1000, "fuera": {},
+                          "medias": {"renta_persona": 15000.5, "renta_hogar": 40000, "edad_media": 44.2}}],
+               "comprobaciones": [{"nombre": "ADRH 2023: población conservada", "ok": True, "detalle": "", "obligatoria": True}]}
+        datos = {"resumen": resumen, "ine_malla": ine}
+        with mock.patch("interno.views._espacial", side_effect=lambda n="resumen": datos.get(n)):
+            r = self.client.get(url)
+        self.assertContains(r, "Día 3")
+        self.assertContains(r, "15.000")
+        self.assertContains(r, "1 de 1 comprobaciones correctas")
+
+    def test_pagina_mesas_historicas(self):
+        url = reverse("interno:mesas")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.entrar()
+        with mock.patch("interno.views._revision_mesas", return_value=None):
+            self.assertContains(self.client.get(url), "No hay elecciones cargadas")
+        e = {"fichero": "02201911_MESA.zip", "fecha": "2019-11-10", "mesas": 2, "secciones": 1, "municipios": 1,
+             "nacional": {"censo_escrutinio_con_cera": 10, "votantes": 7, "participacion_pct": 70.0, "escanos": {"PSOE": 120},
+                          "votos_candidaturas": 6, "blancos": 1, "nulos": 0},
+             "cera": {"censo": 1, "votantes": 0}, "sin_cera": {"participacion_pct": 77.78}, "geografia": None,
+             "anomalias": {"mesas_sin_votantes": []},
+             "comprobaciones": [{"nombre": "Escaños: 350 en total", "ok": True, "detalle": "", "grave": True},
+                                {"nombre": "Avances", "ok": False, "detalle": "3 mesas", "grave": False}]}
+        with mock.patch("interno.views._revision_mesas", return_value={"elecciones": {"201911": e}}):
+            r = self.client.get(url)
+        self.assertContains(r, "2019-11-10")
+        self.assertContains(r, "correcta")
+        self.assertContains(r, "1 avisos")
+        self.assertPrivado(r)
 
     def test_limite_de_intentos(self):
         for _ in range(5):
@@ -211,3 +266,6 @@ class UtilidadesTests(SimpleTestCase):
         self.assertEqual(es_num(32.95), "32,95")
         self.assertEqual(es_num(True), True)
         self.assertEqual(es_num("x"), "x")
+        self.assertEqual(es_num(99.123, 2), "99,12")
+        self.assertEqual(es_num(1234.5, 0), "1.234")
+        self.assertEqual(es_num(3, 1), "3,0")

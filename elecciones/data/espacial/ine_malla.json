@@ -1,0 +1,943 @@
+{
+ "formato": 1,
+ "generado": "2026-12-07T23:23:15+00:00",
+ "malla": 2026,
+ "fuente": "INE · Atlas de Distribución de Renta de los Hogares (ADRH), operación 353",
+ "descargado": "2026-12-07T23:22:57+00:00",
+ "anios": [
+  {
+   "anio": 2015,
+   "cartografia": 2016,
+   "cobertura_codigos": {
+    "2016": 34888,
+    "2015": 34868,
+    "2017": 34835
+   },
+   "secciones_origen": 34908,
+   "rellenadas_con_municipio": 13,
+   "secciones_malla": 35352,
+   "malla_sin_datos": 1317,
+   "malla_sin_renta": 789,
+   "poblacion": 45894836,
+   "fuera": {
+    "secciones": 7,
+    "poblacion": 5409.0
+   },
+   "medias": {
+    "renta_persona": 10860.71,
+    "edad_media": 42.08,
+    "pct_menores18": 17.83,
+    "pct_65mas": 18.39,
+    "pct_espanola": 90.18,
+    "renta_mediana_uc": 14586.86,
+    "renta_hogar": 28386.8,
+    "pct_unipersonales": 27.38
+   }
+  },
+  {
+   "anio": 2016,
+   "cartografia": 2017,
+   "cobertura_codigos": {
+    "2017": 34579,
+    "2016": 34546,
+    "2018": 34515
+   },
+   "secciones_origen": 34596,
+   "rellenadas_con_municipio": 16,
+   "secciones_malla": 35048,
+   "malla_sin_datos": 1621,
+   "malla_sin_renta": 250,
+   "poblacion": 45415728,
+   "fuera": {
+    "secciones": 1,
+    "poblacion": 175.0
+   },
+   "medias": {
+    "renta_persona": 11204.57,
+    "edad_media": 42.32,
+    "pct_menores18": 17.89,
+    "pct_65mas": 18.63,
+    "pct_espanola": 90.26,
+    "renta_mediana_uc": 15038.71,
+    "renta_hogar": 29296.45,
+    "pct_unipersonales": 27.02
+   }
+  },
+  {
+   "anio": 2017,
+   "cartografia": 2018,
+   "cobertura_codigos": {
+    "2018": 34911,
+    "2017": 34769,
+    "2019": 34800
+   },
+   "secciones_origen": 34930,
+   "rellenadas_con_municipio": 19,
+   "secciones_malla": 35302,
+   "malla_sin_datos": 1367,
+   "malla_sin_renta": 680,
+   "poblacion": 46021732,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 11560.7,
+    "edad_media": 42.51,
+    "pct_menores18": 17.83,
+    "pct_65mas": 18.83,
+    "pct_espanola": 90.0,
+    "renta_mediana_uc": 15606.71,
+    "renta_hogar": 30013.9,
+    "pct_unipersonales": 27.7
+   }
+  },
+  {
+   "anio": 2018,
+   "cartografia": 2019,
+   "cobertura_codigos": {
+    "2019": 34935,
+    "2018": 34795,
+    "2020": 34897
+   },
+   "secciones_origen": 34953,
+   "rellenadas_con_municipio": 18,
+   "secciones_malla": 35302,
+   "malla_sin_datos": 1367,
+   "malla_sin_renta": 678,
+   "poblacion": 46326216,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 12085.73,
+    "edad_media": 42.74,
+    "pct_menores18": 17.68,
+    "pct_65mas": 19.06,
+    "pct_espanola": 89.4,
+    "renta_mediana_uc": 16316.31,
+    "renta_hogar": 31298.57,
+    "pct_unipersonales": 27.83
+   }
+  },
+  {
+   "anio": 2019,
+   "cartografia": 2020,
+   "cobertura_codigos": {
+    "2020": 34881,
+    "2019": 34851,
+    "2021": 34853
+   },
+   "secciones_origen": 34881,
+   "rellenadas_con_municipio": 0,
+   "secciones_malla": 35238,
+   "malla_sin_datos": 1431,
+   "malla_sin_renta": 670,
+   "poblacion": 46690934,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 12582.75,
+    "edad_media": 42.95,
+    "pct_menores18": 17.49,
+    "pct_65mas": 19.24,
+    "pct_espanola": 88.68,
+    "renta_mediana_uc": 17049.31,
+    "renta_hogar": 32582.59,
+    "pct_unipersonales": 27.88
+   }
+  },
+  {
+   "anio": 2020,
+   "cartografia": 2021,
+   "cobertura_codigos": {
+    "2021": 36333,
+    "2020": 36281,
+    "2022": 36276
+   },
+   "secciones_origen": 36333,
+   "rellenadas_con_municipio": 0,
+   "secciones_malla": 36667,
+   "malla_sin_datos": 2,
+   "malla_sin_renta": 507,
+   "poblacion": 46849376,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 12644.18,
+    "edad_media": 43.26,
+    "pct_menores18": 17.26,
+    "pct_65mas": 19.54,
+    "pct_espanola": 88.6,
+    "renta_mediana_uc": 17008.42,
+    "renta_hogar": 32459.14,
+    "pct_unipersonales": 28.27
+   }
+  },
+  {
+   "anio": 2021,
+   "cartografia": 2022,
+   "cobertura_codigos": {
+    "2022": 36372,
+    "2021": 36270,
+    "2023": 36251
+   },
+   "secciones_origen": 36373,
+   "rellenadas_con_municipio": 0,
+   "secciones_malla": 36661,
+   "malla_sin_datos": 8,
+   "malla_sin_renta": 14,
+   "poblacion": 46898550,
+   "fuera": {
+    "secciones": 1,
+    "poblacion": 5.0
+   },
+   "medias": {
+    "renta_persona": 13231.68,
+    "edad_media": 43.52,
+    "pct_menores18": 17.04,
+    "pct_65mas": 19.86,
+    "pct_espanola": 88.41,
+    "renta_mediana_uc": 17869.79,
+    "renta_hogar": 33701.53,
+    "pct_unipersonales": 28.69
+   }
+  },
+  {
+   "anio": 2022,
+   "cartografia": 2023,
+   "cobertura_codigos": {
+    "2023": 36445,
+    "2022": 36248,
+    "2024": 36378
+   },
+   "secciones_origen": 36445,
+   "rellenadas_con_municipio": 0,
+   "secciones_malla": 36657,
+   "malla_sin_datos": 12,
+   "malla_sin_renta": 68,
+   "poblacion": 47491436,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 14017.53,
+    "edad_media": 43.66,
+    "pct_menores18": 16.81,
+    "pct_65mas": 20.06,
+    "pct_espanola": 87.68,
+    "renta_mediana_uc": 18916.52,
+    "renta_hogar": 35632.39,
+    "pct_unipersonales": 28.93
+   }
+  },
+  {
+   "anio": 2023,
+   "cartografia": 2024,
+   "cobertura_codigos": {
+    "2024": 36477,
+    "2023": 36388,
+    "2025": 36397
+   },
+   "secciones_origen": 36477,
+   "rellenadas_con_municipio": 0,
+   "secciones_malla": 36669,
+   "malla_sin_datos": 0,
+   "malla_sin_renta": 94,
+   "poblacion": 47972964,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 15013.7,
+    "edad_media": 43.85,
+    "pct_menores18": 16.52,
+    "pct_65mas": 20.35,
+    "pct_espanola": 87.03,
+    "renta_mediana_uc": 20075.48,
+    "renta_hogar": 38193.57,
+    "pct_unipersonales": 29.08
+   }
+  },
+  {
+   "anio": 2024,
+   "cartografia": 2025,
+   "cobertura_codigos": {
+    "2025": 36553,
+    "2024": 36396,
+    "2026": 36520
+   },
+   "secciones_origen": 36553,
+   "rellenadas_con_municipio": 0,
+   "secciones_malla": 36668,
+   "malla_sin_datos": 1,
+   "malla_sin_renta": 96,
+   "poblacion": 48438511,
+   "fuera": {},
+   "medias": {
+    "renta_persona": 15917.89,
+    "edad_media": 44.04,
+    "pct_menores18": 16.21,
+    "pct_65mas": 20.66,
+    "pct_espanola": 86.38,
+    "renta_mediana_uc": 21197.01,
+    "renta_hogar": 40440.89,
+    "pct_unipersonales": 29.13
+   }
+  }
+ ],
+ "aproximados": [
+  "renta_mediana_uc"
+ ],
+ "comprobaciones": [
+  {
+   "nombre": "ADRH 2015: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "45,894,836 = 45,889,427.0 + 5,409",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "7 secciones, 0.012 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "10860.711 → 10860.711",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "42.081 → 42.081",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.831 → 17.831",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "18.390 → 18.390",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "90.180 → 90.180",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "14586.864 → 14586.864",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "28386.799 → 28386.799",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2015: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "27.376 → 27.376",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "45,415,728 = 45,415,553.0 + 175",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "1 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "11204.574 → 11204.574",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "42.324 → 42.324",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.890 → 17.890",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "18.626 → 18.626",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "90.259 → 90.259",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "15038.710 → 15038.710",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "29296.449 → 29296.449",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2016: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "27.021 → 27.021",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "46,021,732 = 46,021,732.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "11560.698 → 11560.698",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "42.506 → 42.506",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.827 → 17.827",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "18.826 → 18.826",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "89.996 → 89.996",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "15606.713 → 15606.713",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "30013.898 → 30013.898",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2017: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "27.697 → 27.697",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "46,326,216 = 46,326,216.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "12085.728 → 12085.728",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "42.735 → 42.735",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.679 → 17.679",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "19.059 → 19.059",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "89.402 → 89.402",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "16316.311 → 16316.311",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "31298.571 → 31298.571",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2018: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "27.825 → 27.825",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "46,690,934 = 46,690,934.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "12582.748 → 12582.748",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "42.954 → 42.954",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.493 → 17.493",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "19.242 → 19.242",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "88.677 → 88.677",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "17049.311 → 17049.311",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "32582.589 → 32582.589",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2019: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "27.881 → 27.881",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "46,849,376 = 46,849,376.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "12644.181 → 12644.181",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "43.259 → 43.259",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.255 → 17.255",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "19.544 → 19.544",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "88.595 → 88.595",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "17008.421 → 17008.421",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "32459.135 → 32459.135",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2020: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "28.271 → 28.271",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "46,898,550 = 46,898,545.0 + 5",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "1 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "13231.682 → 13231.682",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "43.524 → 43.524",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "17.040 → 17.040",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "19.859 → 19.859",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "88.409 → 88.409",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "17869.789 → 17869.789",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "33701.527 → 33701.527",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2021: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "28.692 → 28.692",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "47,491,436 = 47,491,436.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "14017.534 → 14017.534",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "43.660 → 43.660",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "16.808 → 16.808",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "20.060 → 20.060",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "87.681 → 87.681",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "18916.523 → 18916.523",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "35632.389 → 35632.389",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2022: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "28.926 → 28.926",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "47,972,964 = 47,972,964.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "15013.704 → 15013.704",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "43.852 → 43.852",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "16.516 → 16.516",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "20.347 → 20.347",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "87.030 → 87.030",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "20075.478 → 20075.478",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "38193.565 → 38193.565",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2023: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "29.079 → 29.079",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: las 52 provincias tienen población",
+   "ok": true,
+   "detalle": "52 provincias",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: población conservada (malla + fuera = origen)",
+   "ok": true,
+   "detalle": "48,438,511 = 48,438,511.0 + 0",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: población fuera de la malla < 0,5 %",
+   "ok": true,
+   "detalle": "0 secciones, 0.000 %",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de renta_persona conservada",
+   "ok": true,
+   "detalle": "15917.885 → 15917.885",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de edad_media conservada",
+   "ok": true,
+   "detalle": "44.043 → 44.043",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de pct_menores18 conservada",
+   "ok": true,
+   "detalle": "16.214 → 16.214",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de pct_65mas conservada",
+   "ok": true,
+   "detalle": "20.660 → 20.660",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de pct_espanola conservada",
+   "ok": true,
+   "detalle": "86.380 → 86.380",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de renta_mediana_uc conservada",
+   "ok": true,
+   "detalle": "21197.009 → 21197.009",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de renta_hogar conservada",
+   "ok": true,
+   "detalle": "40440.892 → 40440.892",
+   "obligatoria": true
+  },
+  {
+   "nombre": "ADRH 2024: media nacional de pct_unipersonales conservada",
+   "ok": true,
+   "detalle": "29.132 → 29.132",
+   "obligatoria": true
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "anio": 2026,
+ "malla": 2026,
+ "secciones_origen": 36669,
+ "secciones_malla": 36669,
+ "filas": 36669,
+ "clases": {
+  "identica": 36669,
+  "retocada": 0,
+  "recodificada": 0,
+  "fusionada": 0,
+  "dividida": 0,
+  "redibujada": 0
+ },
+ "pct_clases": {
+  "identica": 100.0,
+  "retocada": 0.0,
+  "recodificada": 0.0,
+  "fusionada": 0.0,
+  "dividida": 0.0,
+  "redibujada": 0.0
+ },
+ "dudosas": 0,
+ "sin_pieza": 0,
+ "municipio_cambiado": 0,
+ "malla_sin_origen": 0,
+ "umbral": {
+  "min_origen": 0.02,
+  "min_destino": 0.5,
+  "jaccard": 0.97,
+  "cobertura": 0.9,
+  "retoque": 0.9
+ }
+}

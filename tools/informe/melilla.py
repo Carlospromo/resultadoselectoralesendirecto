@@ -152,6 +152,107 @@ def resid(y, X):
     return list(np.array(y, float) - A @ b)
 
 
+def perm_p(x, y, n=5000, seed=29):
+    """Valor p bilateral por permutación de la correlación de Pearson (sin supuestos de normalidad)."""
+    import random
+    r0 = abs(corr(x, y) or 0)
+    rnd, yy, hits = random.Random(seed), list(y), 0
+    for _ in range(n):
+        rnd.shuffle(yy)
+        if abs(corr(x, yy) or 0) >= r0 - 1e-12:
+            hits += 1
+    return (hits + 1) / (n + 1)
+
+
+def part_psoe(out_m, D):
+    """¿Sube más el PSOE en las mesas donde más sube la participación? Nivel, cambio, control por la
+    abstención de 2023, comparación entre mesas de una misma sección y contexto nacional."""
+    P = [m for m in out_m if "p" in m]
+    dpart, dpsoe = [m["d_part"] for m in P], [m["d_psoe"] for m in P]
+    abst = [100 - m["p"]["part"] for m in P]
+    dv = [m["v"] - m["p"]["v"] for m in P]
+    dvp = {k: [m["g"].get(k, 0) - m["p"]["g"].get(k, 0) for m in P] for k in ("PSOE", "PP", "VOX")}
+
+    def slope(x, y):
+        mx, my = st.mean(x), st.mean(y)
+        return sum((a - mx) * (b - my) for a, b in zip(x, y)) / sum((a - mx) ** 2 for a in x)
+
+    b = slope(dpart, dpsoe)
+    a = st.mean(dpsoe) - b * st.mean(dpart)
+    res = [y - (a + b * x) for x, y in zip(dpart, dpsoe)]
+    med = st.median(res)
+    mad = st.median(abs(e - med) for e in res) * 1.4826
+    out = {
+        "n": len(out_m), "n_cmp": len(P),
+        "level26": {"r": corr([m["part"] for m in out_m], [m["sh"]["PSOE"] for m in out_m]),
+                    "rs": spearman([m["part"] for m in out_m], [m["sh"]["PSOE"] for m in out_m])},
+        "level23": {"r": corr([m["p"]["part"] for m in P], [m["p"]["sh"]["PSOE"] for m in P])},
+        "change": {"r": corr(dpart, dpsoe), "rs": spearman(dpart, dpsoe), "p": perm_p(dpart, dpsoe), "slope": b, "a": a},
+        "votes": {"r": corr(dv, dvp["PSOE"]), **{k: slope(dv, v) for k, v in dvp.items()}},
+        "abst": {"r_dpart": corr(abst, dpart), "r_dpsoe": corr(abst, dpsoe),
+                 "partial": corr(resid(dpart, [abst]), resid(dpsoe, [abst])),
+                 "partial_p": perm_p(resid(dpart, [abst]), resid(dpsoe, [abst]))},
+    }
+    # entre mesas de una misma sección (se reparten por apellidos): se resta la media de la sección
+    sec = {}
+    for m in P:
+        sec.setdefault(m["cusec"], []).append(m)
+    multi = [v for v in sec.values() if len(v) > 1]
+
+    def within(key, ms):
+        return [m[key] - st.mean(x[key] for x in g) for g in ms for m in g]
+
+    wx, wy = within("d_part", multi), within("d_psoe", multi)
+    wa = [(100 - m["p"]["part"]) - st.mean(100 - x["p"]["part"] for x in g) for g in multi for m in g]
+    no508 = [g for g in multi if g[0]["cusec"] != "5200105008"]
+    out["intra"] = {"n": len(wx), "secs": len(multi), "r": corr(wx, wy), "rs": spearman(wx, wy), "p": perm_p(wx, wy),
+                    "partial": corr(resid(wx, [wa]), resid(wy, [wa])), "partial_p": perm_p(resid(wx, [wa]), resid(wy, [wa])),
+                    "r_abst_dpsoe": corr(wa, wy), "r_sin_05008": corr(within("d_part", no508), within("d_psoe", no508))}
+    # mesas que se apartan de la recta (desviación robusta)
+    out["outliers"] = sorted(({"id": m["id"], "dist": m["dist"], "sec": m["sec"], "mesa": m["mesa"], "d_part": m["d_part"],
+                               "d_psoe": m["d_psoe"], "exp": a + b * m["d_part"], "res": e, "z": (e - med) / mad,
+                               "part": m["part"], "psoe": m["sh"]["PSOE"], "abst23": 100 - m["p"]["part"]}
+                              for m, e in zip(P, res) if abs((e - med) / mad) >= 2), key=lambda o: -abs(o["z"]))
+    out["mad"] = mad
+    # tercios de mesas por subida de la participación: adónde van los votantes de más
+    order = sorted(P, key=lambda m: m["d_part"])
+    k = len(order)
+    terc = []
+    for i, grp in enumerate((order[:k // 3], order[k // 3:2 * k // 3], order[2 * k // 3:])):
+        c26, v26 = sum(m["c"] for m in grp), sum(m["v"] for m in grp)
+        c23, v23 = sum(m["p"]["c"] for m in grp), sum(m["p"]["v"] for m in grp)
+        val26, val23 = sum(m["v"] - m["n"] for m in grp), sum(m["p"]["v"] - m["p"]["n"] for m in grp)
+        g26 = {x: sum(m["g"].get(x, 0) for m in grp) for x in ("PSOE", "PP", "VOX")}
+        g23 = {x: sum(m["p"]["g"].get(x, 0) for m in grp) for x in ("PSOE", "PP", "VOX")}
+        terc.append({"t": i + 1, "n": len(grp), "lo": grp[0]["d_part"], "hi": grp[-1]["d_part"],
+                     "part23": v23 / c23 * 100, "part26": v26 / c26 * 100, "dv": v26 - v23,
+                     "psoe23": g23["PSOE"] / val23 * 100, "psoe26": g26["PSOE"] / val26 * 100,
+                     "d": {x: g26[x] - g23[x] for x in g26},
+                     "dists": sorted({m["dist"] for m in grp})})
+    out["tercios"] = terc
+    hi = [m for m in out_m if m["sh"]["PSOE"] >= 85]
+    city = sum(m["v"] for m in out_m) / sum(m["c"] for m in out_m) * 100
+    top_part = sorted(out_m, key=lambda m: -m["part"])[:10]
+    out["psoe85"] = {"n": len(hi), "part_min": min(m["part"] for m in hi), "part_max": max(m["part"] for m in hi),
+                     "city": city, "dists": sorted({m["dist"] for m in hi}),
+                     "top10_part": {"min": top_part[-1]["part"], "psoe_max": max(m["sh"]["PSOE"] for m in top_part),
+                                    "psoe_mean": st.mean(m["sh"]["PSOE"] for m in top_part)}}
+    # contexto: la misma relación por sección en cada circunscripción
+    byp = {}
+    for x in D["sections"]:
+        p = x.get("p")
+        if not p or p["v"] - p["n"] <= 0 or x["v"] - x["n"] <= 0:
+            continue
+        r = byp.setdefault(x["prov"], [[], []])
+        r[0].append(x["v"] / x["c"] * 100 - p["v"] / p["c"] * 100)
+        r[1].append(x["g"].get("PSOE", 0) / (x["v"] - x["n"]) * 100 - p["g"].get("PSOE", 0) / (p["v"] - p["n"]) * 100)
+    rp = sorted(((corr(*v), k) for k, v in byp.items() if corr(*v) is not None), reverse=True)
+    allx = [a for v in byp.values() for a in v[0]]
+    ally = [a for v in byp.values() for a in v[1]]
+    out["context"] = {"rank": [[D["meta"]["provinces"][k], r] for r, k in rp], "es": corr(allx, ally), "n_es": len(allx)}
+    return out
+
+
 def rz(v, ref):
     """z robusto respecto a una referencia (mediana y MAD)."""
     med = st.median(ref); mad = st.median([abs(x - med) for x in ref]) * 1.4826 or 1.0
@@ -547,6 +648,7 @@ def main(mesas_dir, secciones, transfer, dst, xlsx):
            "poi_meta": {"date": poi.get("date"), "n": len(poi["elements"])}, "intra": intra, "late": late, "late_corr": late_corr,
            "context": context, "slope_psoe": slope, "slope_pp": slope_pp, "extra_cor": extra_cor, "vars": VARS, "poi_cats": POI_CATS,
            "transfer": {"orig": TR["orig"], "dest": TR["dest"], "M": tp["M"], "P": tp["P"], "hete": tp["hete"], "unc": tp["P_half_diff"]} if tp else None}
+    out["part_psoe"] = part_psoe(out_m, D)
     out["poi_points"] = [{"lon": e["lon"], "lat": e["lat"], "cat": poi_cat(e["tags"])} for e in poi["elements"] if poi_cat(e["tags"])]
     json.dump(out, open(dst, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), default=lambda o: float(o) if hasattr(o, "item") else list(o))
     write_xlsx(out, xlsx)

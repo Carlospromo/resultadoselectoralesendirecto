@@ -104,6 +104,8 @@ todas las sesiones.
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
 | `/healthz` | Estado del servicio y del cortacircuitos |
 | `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
+| `/interno/mesas/` | Resultados por mesa del Congreso 2016-2023 y su revisión técnica |
+| `/interno/espacial/` | Malla común de secciones y equivalencias entre años (ver «Modelo espacial») |
 
 ### Avances de 2023
 
@@ -242,6 +244,109 @@ La sesión va en una cookie firmada, `HttpOnly`, `Secure` y `SameSite=Lax`, y ca
 15 minutos. Todas las respuestas llevan `Cache-Control: private, no-store` y `X-Robots-Tag: noindex`.
 La portada interna muestra las cifras de control, las comprobaciones de la última exportación y qué
 ficheros internos hay en el servidor; `/interno/api/{nombre}` devuelve cada fichero interno en JSON.
+
+### Modelo espacial · día 1: malla común de secciones
+
+Para comparar elecciones desde 2001 hace falta una sola malla territorial. `tools/espacial/` toma el
+seccionado del INE de cada año (cartografía de secciones censales, `www.ine.es/prodyser/cartografia`,
+2001 y 2003–2026), lo pasa a ETRS89-LAEA (EPSG:3035, de áreas iguales) y reparte cada sección de cada
+año entre las secciones del seccionado de 2026 (la malla) según la superficie que comparten.
+
+```bash
+pip install -r tools/espacial/requirements.txt   # aparte de la web: pyshp, shapely, pyproj, pyarrow, duckdb
+python tools/espacial/pipeline.py                # descarga, normaliza, equivalencias y validación
+```
+
+* `fuentes.json` es el catálogo (URL, organismo, licencia y atribución de cada fuente). `descargar.py`
+  guarda los ficheros en `.espacial/bruto/` (fuera de git; `ESPACIAL_DATA_DIR` lo cambia) con su SHA-256
+  en `registro_descargas.json`. El servidor del INE no envía el certificado intermedio de la FNMT: va en
+  `tools/espacial/certs/` y se verifica contra la raíz del sistema; nunca se desactiva la verificación TLS.
+* `geometrias.py` normaliza cada año: código de sección, geometrías reparadas, códigos repetidos
+  fusionados y, en 2003, la provincia que falta en 620 secciones (611 de Navarra) se deduce por
+  solapamiento. Las cartografías de 2001–2010 vienen en ED50: se transforman con la rejilla NTv2 del IGN
+  (`es_ign_SPED2ETV2`, error de unos 0,2 m) en lugar de la transformación por defecto de PROJ (~9 m).
+* `equivalencias.py` escribe `elecciones/data/espacial/equivalencias/AAAA.parquet` (origen, destino,
+  peso, cobertura, clase y marcas). El reparto se hace dentro del mismo municipio cuando este sigue
+  existiendo, así que los totales municipales se conservan; se descartan astillas de digitalización.
+  Clases: idéntica, retocada, recodificada, fusionada, dividida y redibujada.
+* `validar.py` comprueba que los pesos suman 1, que el censo de julio de 2023 llevado a la malla
+  conserva el de cada municipio, cuántas secciones del 29N tienen contorno, el contraste con las
+  secciones comparables de la web y tres provincias de control (Madrid, Soria y Murcia). Escribe
+  `resumen.json` y `estabilidad.json` (año desde el que cada sección conserva código y límites).
+  `/interno/espacial/` lo muestra.
+
+El reparto por superficie supone población uniforme dentro de cada sección: es una primera
+aproximación hasta añadir los edificios del Catastro. Las secciones creadas después del seccionado de
+2026 no tienen contorno hasta que el INE publique el de 2027.
+
+### Modelo espacial · día 2: serie del Congreso en la malla
+
+`tools/espacial/serie.py` (último paso de `pipeline.py`) lleva las cinco elecciones de
+`elecciones/data/historico/` (2016, abril y noviembre de 2019, 2023 y 2026) a las 36.669 secciones de la
+malla de 2026: cada elección usa la cartografía del INE con la que mejor casan sus códigos y se reparte
+con las equivalencias del día 1. Escribe `elecciones/data/espacial/serie_congreso.parquet` (una fila por
+sección y elección: censo, votantes, nulos, blancos, bloques PP, PSOE, VOX, CS, IZQ, NAC, SALF y OTROS,
+y `exacta`, la parte del censo que llega sin reparto por superficie) y `serie_congreso.json` con las
+comprobaciones: cada total se conserva voto a voto y el censo que queda fuera de la malla es inferior al
+0,5 % (en 2026, las 124 secciones creadas después del seccionado). 2026 es el escrutinio provisional
+(`tools/mesas/importar_2026.py`); ninguna elección incluye el CERA.
+
+### Modelo espacial · día 3: indicadores del INE en la malla
+
+`tools/espacial/ine.py` lleva el Atlas de Distribución de Renta de los Hogares (ADRH, operación 353 del
+INE, todos los años publicados desde 2015) a la malla de 2026:
+
+```bash
+python tools/espacial/ine.py descargar   # API JSON del INE; reanudable (una caché por tabla en .espacial/ine/tablas/)
+python tools/espacial/ine.py proyectar
+```
+
+Se usan las tablas provinciales; la tabla nacional, que la API rechaza por volumen, repite sus datos y se omite. Cada año usa la
+cartografía con la que mejor casan sus códigos; población y hogares se reparten como los votos, las medias
+por persona (renta, edad media, % menores de 18, % de 65 y más, % española) se ponderan por población y las
+de hogar (renta por hogar, % unipersonales) por hogares. Hasta 2019 el ADRH no incluye unos 1.400 municipios pequeños (menos del 1 % de la
+población), que quedan sin datos esos años; si solo hay dato municipal de un municipio de una sección, se
+asigna a esa sección. La mediana por unidad de consumo no se puede
+agregar: se da la media ponderada de medianas, marcada como aproximada. Salida:
+`elecciones/data/espacial/ine_malla.parquet` (una fila por sección y año, con `cobertura_renta`, la parte de
+la población de destino que aporta dato de renta) e `ine_malla.json` con las comprobaciones: población
+conservada, menos del 0,5 % fuera de la malla y medias nacionales iguales antes y después del reparto.
+
+### Modelo espacial · día 4: edificios del Catastro
+
+Los servidores del Catastro no responden desde el entorno en la nube, así que los edificios se descargan en
+un ordenador propio con `tools/espacial/catastro_edificios.py` (solo biblioteca estándar de Python, sin
+instalar nada; reanudable; una descarga a la vez con pausa entre peticiones):
+
+```bash
+python3 tools/espacial/catastro_edificios.py --prueba
+python3 tools/espacial/catastro_edificios.py
+```
+
+Deja un `catastro_edificios_PP.csv.gz` por provincia (un punto por edificio: huella, viviendas, inmuebles,
+uso, estado, año de construcción y superficie construida) que se copian a `.espacial/catastro/`. Navarra
+y el País Vasco no están (catastros forales). Uso previsto: las secciones que coinciden entre años
+conservan su dato propio sin cambios; los edificios solo sustituyen el reparto por superficie en las
+divididas, fusionadas o redibujadas, y además añaden variables nuevas a cada sección de la malla
+(viviendas, antigüedad de la edificación, peso del uso residencial).
+
+### Serie histórica del Congreso por mesa (2016-2023)
+
+Los ZIP oficiales de resultados por mesa de Infoelectoral (`02201606_MESA.zip`, `02201904_MESA.zip`,
+`02201911_MESA.zip` y `02202307_MESA.zip`, en `elecciones/data/raw/`) se revisan y se cargan con:
+
+```bash
+python tools/mesas/importar_historico.py elecciones/data/raw/02201911_MESA.zip [...]
+```
+
+`tools/mesas/validar_infoelectoral.py` comprueba la estructura de los ficheros (control, fecha, longitudes,
+claves duplicadas, códigos de candidatura), la aritmética de cada mesa, el cuadre mesas → municipio →
+provincia (con el CERA) → total nacional, voto a voto por candidatura, y que D'Hondt con la barrera del 3 %
+reproduce los 350 escaños. Si falla algo grave, no se carga (salvo `--forzar`). La salida,
+`elecciones/data/historico/congreso_AAAAMM.json`, tiene una fila por sección con censo, votantes, nulos,
+blancos, mesas, mesas sin escrutar, votos por grupo (`parties.HIST_GROUPS`, por cabecera nacional: Unidas
+Podemos con sus confluencias, Más País con Compromís, Navarra Suma…) y votos por candidatura; el CERA va
+aparte. `/interno/mesas/` muestra la revisión de cada elección.
 
 ### Distritos y barrios
 

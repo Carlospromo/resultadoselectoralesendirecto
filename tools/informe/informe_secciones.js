@@ -1174,12 +1174,44 @@ function chMelilla() {
       `<b>No hay relación apreciable entre voto tardío y voto al PSOE:</b> r = ${rr(M.late_corr.r_late_psoe26)} entre las ${lm.length} mesas con avance válido; tampoco entre lo que cambia el voto tardío y lo que sube el PSOE (r = ${rr(M.late_corr.r_dlate_dpsoe)}).`,
       `<b>Límite:</b> el recuento no separa el voto por correo del presencial. El número oficial de votos por correo de cada mesa consta en las actas de sesión y en la Junta Electoral; es la comprobación directa que falta.`])}` });
 
+  // 9 bis · participación y voto al PSOE, mesa a mesa
+  if (M.part_psoe) {
+    const Q = M.part_psoe, tc = Q.tercios, ctxR = Q.context.rank, melPos = ctxR.findIndex(x => x[0] === "Melilla") + 1;
+    const lab = o => `${o.dist}-${o.sec}-${o.mesa}`, outIds = new Set(Q.outliers.map(o => o.id));
+    const pts = ms.filter(m => m.p).map(m => ({ x: m.d_part, y: m.d_psoe, color: dC[m.dist], label: outIds.has(m.id) && m.d_psoe > m.d_part ? `${m.dist}-${m.sec}-${m.mesa}` : "" }));
+    const pts2 = ms.filter(m => m.p).map(m => ({ x: 100 - m.p.part, y: m.d_psoe, color: dC[m.dist] }));
+    const pv = v => v < 0.001 ? "p < 0,001" : "p = " + dec(v, 2);
+    const nota = { "05008-B": "Los Pinares; ya en revisión de actas", "05008-A": "Misma sección; ya en revisión de actas",
+      "05002-U": "94 % al PSOE; ya en la lista de más del 90 %", "05005-B": "El PSOE sube menos de lo esperado" };
+    page({ anchor: "melilla-part-psoe", region: REG, kicker: "Comprobación 3 · Participación y voto al PSOE, mesa a mesa",
+      title: "El PSOE sube donde sube la participación, y lo explica la abstención de 2023",
+      lead: `¿Va ligado el voto al PSOE a la participación de cada mesa? Se comprueba en las ${Q.n_cmp} mesas que se pueden comparar con julio de 2023, de cuatro maneras: en nivel, en cambio, descontando cuánto se abstuvo cada mesa en 2023 y comparando solo mesas de una misma sección.`,
+      body: `<div class="two"><div><h3>Subida de la participación y del PSOE, por mesa</h3>${scatter(pts, { xl: "Δ participación 2023→2026 (puntos)", yl: "Δ PSOE (puntos)", h: 140 })}
+        <h3>Abstención de 2023 y subida del PSOE, por mesa</h3>${scatter(pts2, { xl: "Abstención de la mesa en julio de 2023 (%)", yl: "Δ PSOE (puntos)", h: 132 })}${dLegend}</div>
+      <div><h3>Cuatro pruebas</h3><table class="dense tiny"><thead><tr><th class="l">Relación</th><th>r</th><th class="l">Lectura</th></tr></thead><tbody>
+        <tr><td class="l" style="white-space:normal">Nivel: participación y % del PSOE en 2026 (${Q.n} mesas)</td><td class="b">${rr(Q.level26.r)}</td><td class="l" style="white-space:normal">Inversa: las mesas más socialistas siguen votando menos (2023: ${rr(Q.level23.r)})</td></tr>
+        <tr class="hl"><td class="l" style="white-space:normal">Cambio: Δ participación y Δ PSOE</td><td class="b">${rr(Q.change.r)}</td><td class="l" style="white-space:normal">Muy fuerte (${pv(Q.change.p)}). Cada punto de participación, ${dec(Q.change.slope, 1)} puntos de PSOE</td></tr>
+        <tr><td class="l" style="white-space:normal">Igual, descontada la abstención de 2023</td><td class="b">${rr(Q.abst.partial)}</td><td class="l" style="white-space:normal">Desaparece (${pv(Q.abst.partial_p)})</td></tr>
+        <tr><td class="l" style="white-space:normal">Entre mesas de una misma sección (${Q.intra.n} mesas, ${Q.intra.secs} secciones)</td><td class="b">${rr(Q.intra.r)}</td><td class="l" style="white-space:normal">Moderada (${pv(Q.intra.p)}); descontada la abstención de 2023, ${rr(Q.intra.partial)}</td></tr></tbody></table>
+        <p class="note">r: correlación de Pearson entre mesas. Valores p por permutación. La abstención de 2023 va con la subida de la participación (r = ${rr(Q.abst.r_dpart)}) y con la del PSOE (r = ${rr(Q.abst.r_dpsoe)}).</p>
+        <h3>Las mesas por tercios de subida de la participación</h3><table class="dense tiny"><thead><tr><th class="l">Tercio</th><th>Δ partic.</th><th>Partic. 23→26</th><th>PSOE 23→26</th><th>Votantes</th><th>PSOE</th><th>PP</th><th>VOX</th></tr></thead><tbody>
+        ${tc.map((t, i) => `<tr${i === 2 ? ' class="hl"' : ""}><td class="l b">${["Sube menos", "Intermedio", "Sube más"][i]}</td><td>${dec(t.lo, 0)}–${dec(t.hi, 0)}</td><td>${pct(t.part23, 0)} → ${pct(t.part26, 0)}</td><td>${pct(t.psoe23, 0)} → ${pct(t.psoe26, 0)}</td><td>${(t.dv > 0 ? "+" : "") + fmt(t.dv)}</td><td class="b">${(t.d.PSOE > 0 ? "+" : "") + fmt(t.d.PSOE)}</td><td>${(t.d.PP > 0 ? "+" : "−") + fmt(Math.abs(t.d.PP))}</td><td>${(t.d.VOX > 0 ? "+" : "−") + fmt(Math.abs(t.d.VOX))}</td></tr>`).join("")}</tbody></table>
+        <p class="note">${tc[0].n} mesas por tercio. Votantes, PSOE, PP y VOX: diferencia de votos 2023→2026.</p>
+        <h3>Mesas que se apartan de la relación</h3><table class="dense tiny"><thead><tr><th class="l">Mesa</th><th>Δ partic.</th><th>Δ PSOE</th><th>Esperado</th><th>Desvío</th><th class="l">Nota</th></tr></thead><tbody>
+        ${Q.outliers.map(o => `<tr><td class="l b">${lab(o)}</td><td>${pp(o.d_part, 0)}</td><td>${pp(o.d_psoe, 0)}</td><td>${pp(o.exp, 0)}</td><td class="b ${cls(o.res)}">${pp(o.res, 0)}</td><td class="l" style="white-space:normal">${esc(nota[o.id] || "")}</td></tr>`).join("")}</tbody></table>
+        <p class="note">Esperado: según la recta del primer gráfico. Desvío de más de ${dec(2 * Q.mad, 0)} puntos (2 desviaciones robustas).</p></div></div>
+      ${list([`<b>Sí hay correlación, y es la más fuerte de España:</b> donde más sube la participación, más sube el PSOE (r = ${rr(Q.change.r)}). En votos, por cada 100 votantes más el PSOE gana ${dec(Q.votes.PSOE * 100, 0)} y el PP pierde ${dec(-Q.votes.PP * 100, 0)}: los nuevos votantes van al PSOE, que además absorbe voto de otras listas de 2023. Por sección, la relación es de ${rr(ctxR[0][1])} en Melilla, ${rr(ctxR[1][1])} en Ceuta y ${rr(Q.context.es)} en el conjunto de España: Melilla es la ${melPos}.ª de 52.`,
+        `<b>No son mesas con participación desbordada:</b> las ${Q.psoe85.n} mesas con más del 85 % al PSOE, todas en los distritos 4 y 5, votan entre el ${pct(Q.psoe85.part_min, 0)} y el ${pct(Q.psoe85.part_max, 0)}, por debajo del ${pct(Q.psoe85.city, 1)} de la ciudad. En las diez que más votan, el PSOE no pasa del ${pct(Q.psoe85.top10_part.psoe_max, 0)}.`,
+        `<b>Lo explica la abstención de 2023:</b> las mesas que menos votaron en julio de 2023 son las que más recuperan participación y donde más sube el PSOE. Descontado eso, la relación desaparece (r = ${rr(Q.abst.partial)}), también entre mesas de una misma sección, que se reparten por apellidos (r = ${rr(Q.intra.partial)}).`,
+        `<b>Una mesa se sale de la pauta:</b> la 05-008-B (Los Pinares), donde el PSOE sube ${pp(Q.outliers[0].d_psoe, 0)} puntos, ${dec(Q.outliers[0].res, 0)} más de lo que da su subida de participación. Ya está en la revisión de actas. Es una correlación entre mesas: no dice qué votó cada persona ni prueba irregularidades.`])}` });
+  }
+
   // 10 · mesas a revisar
   const FM = ms.filter(m => m.flags.some(f => f[0] !== "censo"));
   const un = ms.filter(m => m.sh.PSOE >= 90).sort((a, b) => b.sh.PSOE - a.sh.PSOE);
   const intra = M.intra.slice().sort((a, b) => (b.gap26 - b.gap23) - (a.gap26 - a.gap23)).slice(0, 8);
   const resTop = rows.slice().sort((a, b) => Math.abs(b.res_z) - Math.abs(a.res_z)).slice(0, 6);
-  page({ anchor: "melilla-avisos", region: REG, kicker: "Comprobación 3 · Mesas y secciones que se salen de la pauta", title: "Una subida uniforme, con pocas mesas discordantes",
+  page({ anchor: "melilla-avisos", region: REG, kicker: "Comprobación 4 · Mesas y secciones que se salen de la pauta", title: "Una subida uniforme, con pocas mesas discordantes",
     lead: "Si la subida fuera un error o una anomalía de mesas concretas, se vería en mesas que se apartan de sus vecinas. Se compara cada mesa con las de su distrito, con las otras mesas de su misma sección y con lo que predice el perfil social de su sección.",
     body: `<div class="two"><div><h3>Mesas que no pasan alguna comprobación</h3><table class="dense tiny"><thead><tr><th class="l">Mesa</th><th>Partic.</th><th>PSOE</th><th class="l">Motivo</th></tr></thead><tbody>
       ${FM.map(m => `<tr><td class="l b">${m.dist}-${m.sec}-${m.mesa}</td><td>${pct(m.part)}</td><td>${pct(m.sh.PSOE)}</td><td class="l" style="white-space:normal">${esc(m.flags.filter(f => f[0] !== "censo").map(f => f[1]).join("; "))}</td></tr>`).join("") || '<tr><td class="l mut" colspan="4">Ninguna</td></tr>'}</tbody></table>
@@ -1289,7 +1321,7 @@ function chMelilla() {
       ["Alta", withF("interna"), a => a.map(m => `${mid_(m)}: ${why("interna", m)}`).join("; "), "Descartar un baile de cifras entre candidaturas o entre mesas: comparar el acta con la de las otras mesas de la misma sección."],
       ["Media", withF("tardio"), a => a.map(m => why("tardio", m)).join("; "), "Número de votos por correo anotado en el acta de sesión y certificados incorporados a la urna."],
       ["Media", un, a => `Más del 90 % al PSOE (${fmt(sum(a, m => m.v))} votantes en total). Son coherentes con el voto del bloque en 2023 y no saltan como aviso estadístico, pero son las de mayor efecto si hubiera un error`, "Votantes, papeletas, nulos y voto por correo; firmas de los interventores y protestas anotadas."],
-      ["Media", s58, () => `Sección 05-008 (Pinares): el PSOE sube ${pp(byId["5200105008"].d.PSOE)} puntos, ${dec(byId["5200105008"].res_psoe, 0)} más de lo que predice su perfil`, "Acta de sus mesas y, después, altas y bajas del censo de la sección."],
+      ["Media", s58, () => `Sección 05-008 (Pinares): el PSOE sube ${pp(byId["5200105008"].d.PSOE)} puntos, ${dec(byId["5200105008"].res_psoe, 0)} más de lo que predice su perfil${M.part_psoe ? "; la mesa B es la que más se aparta de la relación entre participación y PSOE" : ""}`, "Acta de sus mesas y, después, altas y bajas del censo de la sección."],
       ["Baja", withF("avance"), () => "El avance de las 18:00 supera la participación final: error en el dato del avance, no del escrutinio", "Confirmar que los votantes del acta coinciden con el recuento. Sin efecto en el resultado."],
       ["Baja", withF("part"), a => a.map(m => `${mid_(m)}: ${why("part", m)}`).join("; "), "Comprobar la suma del acta. Sin otro indicio."]].filter(x => x[1].length);
     const col = { Alta: C.coral, Media: "#E0A100", Baja: "#9AA5B1" };

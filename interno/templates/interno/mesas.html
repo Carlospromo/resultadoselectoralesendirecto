@@ -1,0 +1,44 @@
+{% extends "interno/base.html" %}
+{% load humanize_es %}
+{% block title %}Resultados por mesa{% endblock %}
+{% block user %}<form method="post" action="{% url 'interno:salir' %}">{% csrf_token %}<a href="{% url 'interno:inicio' %}" style="color:#fff">Inicio</a> · <span>{{ usuario }}</span> <button type="submit">Salir</button></form>{% endblock %}
+{% block content %}
+<h1>Resultados por mesa del Congreso</h1>
+<p class="mut">Ficheros oficiales de Infoelectoral (Ministerio del Interior) en elecciones/data/raw/, agregados por sección en
+elecciones/data/historico/. Revisión: estructura, aritmética de cada mesa, cuadre mesas → municipio → provincia → total
+nacional y escaños con D'Hondt (tools/mesas/validar_infoelectoral.py).</p>
+{% if not elecciones %}<div class="aviso">No hay elecciones cargadas. Ejecuta tools/mesas/importar_historico.py.</div>{% endif %}
+
+<table>
+<tr><th>Elección</th><th class="n">Mesas</th><th class="n">Secciones</th><th class="n">Censo (con CERA)</th><th class="n">Votantes</th><th class="n">Participación</th><th class="n">Sin CERA</th><th>Revisión</th></tr>
+{% for e in elecciones %}<tr><td>{{ e.fecha }}</td><td class="n">{{ e.mesas|es_num }}</td><td class="n">{{ e.secciones|es_num }}</td>
+<td class="n">{{ e.nacional.censo_escrutinio_con_cera|es_num }}</td><td class="n">{{ e.nacional.votantes|es_num }}</td>
+<td class="n">{{ e.nacional.participacion_pct|es_num:2 }} %</td><td class="n">{{ e.sin_cera.participacion_pct|es_num:2 }} %</td>
+<td>{% if e.graves %}<span class="bad">{{ e.graves|length }} fallos</span>{% else %}<span class="ok">correcta</span>{% endif %} · {{ e.correctas }}/{{ e.comprobaciones|length }}{% if e.avisos %} · {{ e.avisos|length }} avisos{% endif %}</td></tr>{% endfor %}
+</table>
+
+{% for e in elecciones %}
+<h2>Congreso · {{ e.fecha }} <span class="mut">({{ e.fichero }})</span></h2>
+<div class="grid">
+<div>
+<table><tr><th>Escaños (cabecera nacional)</th><th class="n"></th></tr>
+{% for k, v in e.nacional.escanos.items %}<tr><td>{{ k }}</td><td class="n">{{ v }}</td></tr>{% endfor %}</table>
+</div>
+<div>
+<table>
+<tr><td>Municipios</td><td class="n">{{ e.municipios|es_num }}</td></tr>
+<tr><td>Votos a candidaturas</td><td class="n">{{ e.nacional.votos_candidaturas|es_num }}</td></tr>
+<tr><td>Blancos / nulos</td><td class="n">{{ e.nacional.blancos|es_num }} / {{ e.nacional.nulos|es_num }}</td></tr>
+<tr><td>CERA: censo y votantes</td><td class="n">{{ e.cera.censo|es_num }} · {{ e.cera.votantes|es_num }}</td></tr>
+{% if e.geografia %}<tr><td>Secciones sin contorno en el seccionado {{ e.geografia.seccionado }}</td><td class="n">{{ e.geografia.sin_contorno|es_num }}</td></tr>{% endif %}
+<tr><td>Mesas sin votos en el fichero</td><td class="n">{{ e.anomalias.mesas_sin_votantes|length }}</td></tr>
+</table>
+</div>
+</div>
+{% if e.graves or e.avisos %}<table>{% for c in e.graves %}<tr><td><span class="bad">✗</span></td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle|truncatechars:200 }}</td></tr>{% endfor %}
+{% for c in e.avisos %}<tr><td class="mut">!</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle|truncatechars:200 }}</td></tr>{% endfor %}</table>{% endif %}
+{% endfor %}
+<p class="mut">Avisos habituales: la suma del censo de las mesas difiere del censo municipal y provincial en unos 1.000-2.000 electores en
+toda España (±0,005 %, en uno u otro sentido según la elección), mientras que los votos cuadran exactos; los avances de participación de algunas mesas no son crecientes (error de comunicación de la mesa); las mesas con censo y
+avances pero sin votos no se escrutaron en el fichero y no cuentan tampoco en los totales oficiales.</p>
+{% endblock %}

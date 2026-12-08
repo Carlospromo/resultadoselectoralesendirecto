@@ -1,4 +1,8 @@
+import json
 import logging
+import os
+
+from django.conf import settings
 
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -95,6 +99,61 @@ def api_datos(request, nombre):
     if data is None:
         return JsonResponse({"error": "Datos internos no disponibles en este servidor"}, status=503)
     return JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+
+
+def _espacial(nombre="resumen"):
+    path = os.path.join(settings.BASE_DIR, "elecciones", "data", "espacial", nombre + ".json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+@require_GET
+@auth.requiere_sesion
+def espacial(request):
+    """Malla común de secciones (día 1 del modelo espacial): equivalencias entre años y su validación."""
+    r = _espacial()
+    serie = _espacial("serie_congreso")
+    ine = _espacial("ine_malla")
+    ctx = {"usuario": request.interno_usuario, "r": r, "serie": serie, "ine": ine}
+    if ine:
+        ctx["ine_fallos"] = [c for c in ine["comprobaciones"] if not c["ok"]]
+        ctx["ine_correctas"] = sum(c["ok"] for c in ine["comprobaciones"])
+    if serie:
+        ctx["serie_fallos"] = [c for c in serie["comprobaciones"] if not c["ok"]]
+        ctx["bloques"] = list(serie["bloques"])
+    if r:
+        ctx["fallos"] = [c for c in r["comprobaciones"] if not c["ok"] and c["obligatoria"]]
+        ctx["avisos"] = [c for c in r["comprobaciones"] if not c["ok"] and not c["obligatoria"]]
+        ctx["correctas"] = sum(c["ok"] for c in r["comprobaciones"])
+        ctx["clases"] = ["identica", "retocada", "recodificada", "fusionada", "dividida", "redibujada"]
+        ctx["mapa"] = {p: q["pct_desde_corte"] for p, q in r["estabilidad"]["provincias"].items()}
+    return render(request, "interno/espacial.html", ctx)
+
+
+def _revision_mesas():
+    path = os.path.join(settings.BASE_DIR, "elecciones", "data", "historico", "revision.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+@require_GET
+@auth.requiere_sesion
+def mesas_historicas(request):
+    """Resultados por mesa del Congreso cargados (2016-2023) y su revisión técnica."""
+    rev = _revision_mesas()
+    elecciones = []
+    for clave, e in ((rev or {}).get("elecciones") or {}).items():
+        fallos = [c for c in e["comprobaciones"] if not c["ok"]]
+        elecciones.append({**e, "clave": clave, "graves": [c for c in fallos if c["grave"]],
+                           "avisos": [c for c in fallos if not c["grave"]],
+                           "correctas": len(e["comprobaciones"]) - len(fallos)})
+    return render(request, "interno/mesas.html", {"usuario": request.interno_usuario, "elecciones": elecciones})
 
 
 NOMBRES = {

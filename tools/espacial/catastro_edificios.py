@@ -42,6 +42,7 @@ import gzip
 import http.client
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -161,6 +162,16 @@ def anillo(pos, dim):
 
 
 def area_centroide(pts):
+    """Área y centroide de un anillo (desplazado a su primer punto para no perder precisión)."""
+    if not pts:
+        return 0.0, 0.0, 0.0
+    ox, oy = pts[0]
+    pts = [(x - ox, y - oy) for x, y in pts]
+    a, cx, cy = _shoelace(pts)
+    return a, cx + ox, cy + oy
+
+
+def _shoelace(pts):
     a = cx = cy = 0.0
     for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
         c = x0 * y1 - x1 * y0
@@ -173,37 +184,67 @@ def area_centroide(pts):
     return abs(a) / 2, cx / (3 * a), cy / (3 * a)
 
 
-def edificio(b):
-    """Una fila a partir de un elemento <Building> del GML del Catastro."""
-    fila = dict.fromkeys(COLUMNAS, "")
-    fila["ref"] = b.get("{http://www.opengis.net/gml/3.2}id") or b.get("gml:id") or ""
-    srs, area, sx, sy = None, 0.0, 0.0, 0.0
-    huecos = 0.0
+GEOMETRIAS = {"Surface", "MultiSurface", "Polygon", "MultiPolygon", "CompositeSurface", "PolyhedralSurface"}
+GEOGRAFICOS = {4258, 4326, 4230}        # latitud, longitud (orden de ejes de EPSG)
+NORTE_ESTE = {3041: 25829, 3042: 25830, 3043: 25831}   # UTM ETRS89 con ejes norte, este → código este, norte
+
+
+def valor(el):
+    """Texto de un elemento, o el último tramo de su xlink:href / xlink:title (INSPIRE 4.0: listas de códigos)."""
+    t = (el.text or "").strip()
+    if t:
+        return t
+    for k in ("{http://www.w3.org/1999/xlink}href", "{http://www.w3.org/1999/xlink}title"):
+        v = (el.get(k) or "").strip()
+        if v:
+            return v.rstrip("/").rsplit("/", 1)[-1].strip()
+    return ""
+
+
+def edificio(b, ref_prefijo="ES.SDGC.BU."):
+    """Una fila a partir de un elemento <Building> de un GML INSPIRE (Catastro estatal 3.0 o forales 4.0).
+
+    Las coordenadas salen siempre como x = este o longitud, y = norte o latitud; la huella, en m² también
+    cuando el GML viene en grados."""
+    fila = dict.fromkeys(COLUMNAS + ["plantas"], "")
+    gml_id = b.get("{http://www.opengis.net/gml/3.2}id") or b.get("gml:id") or ""
+    srs, epsg, area, sx, sy, huecos, lat0 = None, None, 0.0, 0.0, 0.0, 0.0, None
     for el in b.iter():
         n = local(el.tag)
-        if el.get("srsName") and srs is None:
+        if el.get("srsName") and srs is None and n in GEOMETRIAS:     # no el de la altitud (EPSG:5730)
             srs = el.get("srsName")
+            epsg = epsg_de(srs)
         if n in ("exterior", "interior"):
             for p in el.iter():
                 if local(p.tag) == "posList" and p.text:
-                    dim = int(p.get("srsDimension") or 2)
-                    a, cx, cy = area_centroide(anillo(p.text, dim))
+                    pts = anillo(p.text, int(p.get("srsDimension") or 2))
+                    if epsg in GEOGRAFICOS or epsg in NORTE_ESTE:
+                        pts = [(q[1], q[0]) for q in pts]
+                    if epsg in GEOGRAFICOS:      # grados → metros en un plano local (error despreciable en un edificio)
+                        lat0 = pts[0][1] if lat0 is None else lat0
+                        kx, ky = 111320.0 * math.cos(math.radians(lat0)), 110574.0
+                        a, cx, cy = area_centroide([(x * kx, y * ky) for x, y in pts])
+                        cx, cy = cx / kx, cy / ky
+                    else:
+                        a, cx, cy = area_centroide(pts)
                     if n == "exterior":
                         area += a
                         sx += cx * a
                         sy += cy * a
                     else:
                         huecos += a
-        elif n == "localId" and not fila["ref"]:
+        elif n == "localId" and not fila["ref"]:          # identificador INSPIRE; si no hay, el gml:id
             fila["ref"] = (el.text or "").strip()
         elif n == "numberOfDwellings":
             fila["viviendas"] = (el.text or "").strip()
         elif n == "numberOfBuildingUnits":
             fila["inmuebles"] = (el.text or "").strip()
-        elif n == "currentUse":
-            fila["uso"] = (el.text or "").strip()
-        elif n == "conditionOfConstruction":
-            fila["estado"] = (el.text or "").strip()
+        elif n == "numberOfFloorsAboveGround" and not fila["plantas"]:
+            fila["plantas"] = (el.text or "").strip()
+        elif n == "currentUse" and not fila["uso"]:
+            fila["uso"] = valor(el)
+        elif n == "conditionOfConstruction" and not fila["estado"]:
+            fila["estado"] = valor(el)
         elif n == "dateOfConstruction" and not fila["anio_construccion"]:
             for d in el.iter():
                 m = re.match(r"\s*(\d{4})", d.text or "")
@@ -214,10 +255,11 @@ def edificio(b):
             for d in el.iter():
                 if local(d.tag) == "value" and d.text:
                     fila["sup_construida_m2"] = d.text.strip()
-    fila["ref"] = fila["ref"].replace("ES.SDGC.BU.", "")
-    fila["epsg"] = epsg_de(srs) or ""
+    fila["ref"] = (fila["ref"] or gml_id).replace(ref_prefijo, "")
+    fila["epsg"] = NORTE_ESTE.get(epsg, epsg) or ""
     if area > 0:
-        fila["x"], fila["y"] = round(sx / area, 2), round(sy / area, 2)
+        dec = 7 if epsg in GEOGRAFICOS else 2
+        fila["x"], fila["y"] = round(sx / area, dec), round(sy / area, dec)
         fila["huella_m2"] = round(area - huecos, 1)
     return fila
 
@@ -243,7 +285,7 @@ def escribir(path, filas):
     tmp = path + ".tmp"
     n = 0
     with gzip.open(tmp, "wt", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNAS)
+        w = csv.DictWriter(f, fieldnames=COLUMNAS, extrasaction="ignore")
         w.writeheader()
         for fila in filas:
             w.writerow(fila)

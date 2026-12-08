@@ -325,7 +325,9 @@ python3 tools/espacial/catastro_edificios.py
 
 Deja un `catastro_edificios_PP.csv.gz` por provincia (un punto por edificio: huella, viviendas, inmuebles,
 uso, estado, año de construcción y superficie construida) que se copian a `.espacial/catastro/`. Navarra
-y el País Vasco no están (catastros forales). Uso previsto: las secciones que coinciden entre años
+y el País Vasco tienen catastro foral: `tools/espacial/catastro_foral.py` descarga sus edificios INSPIRE
+(GeoAraba, b5m de Gipuzkoa, Riqueza Territorial de Navarra y Diputación de Bizkaia) con la misma salida y una
+columna más, las plantas; estos servidores sí responden desde la nube. Uso previsto: las secciones que coinciden entre años
 conservan su dato propio sin cambios; los edificios solo sustituyen el reparto por superficie en las
 divididas, fusionadas o redibujadas, y además añaden variables nuevas a cada sección de la malla
 (viviendas, antigüedad de la edificación, peso del uso residencial).

@@ -256,5 +256,56 @@ class CatastroTests(unittest.TestCase):
             self.assertEqual(json.load(f)["municipios"]["42001"]["edificios"], 2)
 
 
+GML40 = """<?xml version="1.0" encoding="UTF-8"?>
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2"
+ xmlns:bu-core2d="http://inspire.ec.europa.eu/schemas/bu-core2d/4.0" xmlns:bu-base="http://inspire.ec.europa.eu/schemas/bu-base/4.0"
+ xmlns:base="http://inspire.ec.europa.eu/schemas/base/3.3" xmlns:xlink="http://www.w3.org/1999/xlink">
+<wfs:member><bu-core2d:Building gml:id="BuildingS.1">
+ <bu-base:conditionOfConstruction xlink:href="http://inspire.ec.europa.eu/codelist/ConditionOfConstructionValue/functional"/>
+ <bu-base:dateOfConstruction><bu-base:DateOfEvent><bu-base:anyPoint>1976-12-31T00:00:00</bu-base:anyPoint></bu-base:DateOfEvent></bu-base:dateOfConstruction>
+ <bu-base:elevation><bu-base:Elevation><bu-base:elevationValue srsName="http://www.opengis.net/def/crs/EPSG/0/5730" srsDimension="1">423</bu-base:elevationValue></bu-base:Elevation></bu-base:elevation>
+ <bu-base:inspireId><base:Identifier><base:localId>48.001.1017</base:localId></base:Identifier></bu-base:inspireId>
+ <bu-base:currentUse><bu-base:CurrentUse><bu-base:currentUse xlink:title="residential   "/></bu-base:CurrentUse></bu-base:currentUse>
+ <bu-base:currentUse><bu-base:CurrentUse><bu-base:currentUse/></bu-base:CurrentUse></bu-base:currentUse>
+ <bu-base:numberOfDwellings>6</bu-base:numberOfDwellings>
+ <bu-base:numberOfFloorsAboveGround>3</bu-base:numberOfFloorsAboveGround>
+ <bu-core2d:geometry2D><bu-base:BuildingGeometry2D><bu-base:geometry>
+  <gml:Polygon srsName="http://www.opengis.net/def/crs/EPSG/0/{epsg}" srsDimension="2"><gml:exterior><gml:LinearRing>
+  <gml:posList>{pos}</gml:posList></gml:LinearRing></gml:exterior></gml:Polygon>
+ </bu-base:geometry></bu-base:BuildingGeometry2D></bu-core2d:geometry2D>
+</bu-core2d:Building></wfs:member></wfs:FeatureCollection>"""
+
+
+class CatastroForalTests(unittest.TestCase):
+    """Catastros forales (INSPIRE 4.0): listas de códigos como enlaces, latitud-longitud y ejes norte-este."""
+
+    def setUp(self):
+        import catastro_foral
+        self.F = catastro_foral
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+
+    def leer(self, epsg, pos, prov="48", unidad="001"):
+        zpath = os.path.join(self.d, f"{epsg}.zip")
+        with zipfile.ZipFile(zpath, "w") as z:
+            z.writestr("ES.BFA.BU.gml", GML40.replace("{epsg}", str(epsg)).replace("{pos}", pos))
+        return list(self.F.filas_zip(zpath, self.F.FUENTES[prov], unidad))
+
+    def test_latitud_longitud(self):
+        # cuadrado de 0,0001° de lado a 43° N: unos 8,14 m (este) por 11,06 m (norte)
+        (f,) = self.leer(4258, "43.0 -2.0 43.0 -1.9999 43.0001 -1.9999 43.0001 -2.0 43.0 -2.0")
+        self.assertEqual((f["ref"], f["epsg"], f["municipio"]), ("48.001.1017", 4258, "001"))
+        self.assertAlmostEqual(f["x"], -1.99995, places=6)
+        self.assertAlmostEqual(f["y"], 43.00005, places=6)
+        self.assertAlmostEqual(f["huella_m2"], 90.0, delta=0.5)
+        self.assertEqual((f["uso"], f["estado"], f["viviendas"], f["plantas"], f["anio_construccion"]),
+                         ("residential", "functional", "6", "3", "1976"))
+
+    def test_norte_este(self):
+        (f,) = self.leer(3042, "4750000 550000 4750000 550010 4750010 550010 4750010 550000 4750000 550000",
+                         prov="20", unidad="provincia")
+        self.assertEqual((f["epsg"], f["x"], f["y"], f["huella_m2"], f["municipio"]), (25830, 550005.0, 4750005.0, 100.0, ""))
+
+
 if __name__ == "__main__":
     unittest.main()

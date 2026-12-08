@@ -342,10 +342,16 @@ su provincia; marcadas como estimadas). Escribe:
   huella).
 * `pesos_viviendas/AAAA.parquet`: para las secciones de origen que se reparten entre varias de la malla,
   el peso por superficie y el peso por viviendas construidas hasta ese año.
-* `catastro.json`: la validación. En cada división limpia se compara el reparto previsto con la población
-  que el INE publica para las secciones hijas, sin reparto. Con Navarra y el País Vasco, el error baja del
-  26,7 % (superficie) al 14,2 % (viviendas), y del 23,2 % al 8,6 % cuando la referencia está a dos años o
-  menos.
+* `catastro.json`: la validación y el contraste. En cada división limpia se compara el reparto previsto con
+  la población que el INE publica para las secciones hijas, sin reparto. Con toda España (12,5 millones de
+  edificios del Catastro de la DGC más los cuatro forales, 25,8 millones de viviendas), en 19.659 divisiones
+  el error baja del 26,4 % (superficie) al 10,5 % (viviendas), y del 24,7 % al 5,8 % cuando la referencia
+  está a dos años o menos. Contraste con el último censo de viviendas por provincia de la API del INE (Censo
+  2011, tabla 3457): cociente 1,024 en total y entre 0,93 y 1,14 por provincia.
+
+`edificios.py` añade un paso `contraste` y la función `pesos_elegidos(año)`: si la validación elige
+viviendas, `serie.py` (día 2) e `ine.py` (día 3) usan esos pesos solo en las secciones que se reparten
+entre varias de la malla; las que coinciden conservan su dato propio sin ningún cambio.
 
 ### Serie histórica del Congreso por mesa (2016-2023)
 

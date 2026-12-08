@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "generado": "2026-12-07T18:40:23+00:00",
+ "generado": "2026-12-08T19:43:07+00:00",
  "malla": 2026,
  "secciones_malla": 36669,
  "bloques": {
@@ -88,6 +88,7 @@
     "SALF": 0.0,
     "OTROS": 2.27
    },
+   "repartidas_por_viviendas": 2232,
    "exacta_media": 0.8903,
    "fuente": "Ministerio del Interior, Infoelectoral (02201606_MESA.zip)"
   },
@@ -136,6 +137,7 @@
     "SALF": 0.0,
     "OTROS": 3.16
    },
+   "repartidas_por_viviendas": 1259,
    "exacta_media": 0.931,
    "fuente": "Ministerio del Interior, Infoelectoral (02201904_MESA.zip)"
   },
@@ -275,6 +277,7 @@
     "SALF": 0.0,
     "OTROS": 2.31
    },
+   "repartidas_por_viviendas": 1176,
    "exacta_media": 0.9355,
    "fuente": "Ministerio del Interior, Infoelectoral (02201911_MESA.zip)"
   },
@@ -504,6 +507,7 @@
     "SALF": 0.0,
     "OTROS": 1.99
    },
+   "repartidas_por_viviendas": 463,
    "exacta_media": 0.9743,
    "fuente": "Ministerio del Interior, Infoelectoral (02202307_MESA.zip)"
   },
@@ -942,12 +946,13 @@
     "SALF": 1.64,
     "OTROS": 1.47
    },
+   "repartidas_por_viviendas": 0,
    "exacta_media": 1.0,
    "fuente": "Ministerio del Interior, escrutinio provisional por mesa (API de resultados), envío 2611300312"
   }
  ],
  "secciones_completas": 36571,
- "secciones_exactas_en_todas": 32612,
+ "secciones_exactas_en_todas": 32707,
  "comprobaciones": [
   {
    "nombre": "201606: se conserva cada total (proyectado + fuera = origen)",

@@ -41,6 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from descargar import datos_dir  # noqa: E402
+from edificios import pesos_elegidos  # noqa: E402
 
 ESP = os.path.join(ROOT, "elecciones", "data", "espacial")
 POR_PERSONA = ["renta_persona", "edad_media", "pct_menores18", "pct_65mas", "pct_espanola", "renta_mediana_uc"]
@@ -141,9 +142,10 @@ def proyectar(d, malla=2026):
         for x in cand:
             if x not in T:
                 t = pq.read_table(os.path.join(eq_dir, f"{x}.parquet"), columns=["origen", "destino", "peso"]).to_pydict()
+                pv = pesos_elegidos(x)       # secciones divididas: reparto por viviendas del Catastro
                 p = collections.defaultdict(list)
                 for o, dd, w in zip(t["origen"], t["destino"], t["peso"]):
-                    p[o].append((dd, float(w)))
+                    p[o].append((dd, pv.get((o, dd), float(w))))
                 T[x] = p
         cob = {x: len(codes & set(T[x])) for x in cand}
         x = max(cand, key=lambda x: (cob[x], -abs(x - y - 1)))
@@ -220,7 +222,7 @@ def proyectar(d, malla=2026):
                 cols[k].append(round(a[k + "·num"] / a[k + "·den"], 2) if a[k + "·den"] else None)
             cols["cobertura_renta"].append(round(a["renta_persona·den"] / a["poblacion"], 4) if a["poblacion"] else None)
         sin_renta = sum(1 for a in acc.values() if not a["renta_persona·den"])
-        resumen.append({"anio": y, "cartografia": x, "cobertura_codigos": cob, "secciones_origen": len(codes), "rellenadas_con_municipio": rell,
+        resumen.append({"anio": y, "cartografia": x, "repartidas_por_viviendas": len({o for o, _ in pesos_elegidos(x)} & set(pob)), "cobertura_codigos": cob, "secciones_origen": len(codes), "rellenadas_con_municipio": rell,
                         "secciones_malla": len(acc), "malla_sin_datos": len(mset - set(acc)), "malla_sin_renta": sin_renta,
                         "poblacion": round(tot_o), "fuera": dict(fuera), "medias": nac})
         print(y, "cartografía", x, "· secciones", len(codes), "→", len(acc), "· fuera", dict(fuera), "· sin renta", sin_renta, "· rellenadas", rell, flush=True)

@@ -326,6 +326,25 @@ class EdificiosTests(unittest.TestCase):
         a = E.asignar(np.array([5.0, 15.0, 50.0, np.nan]), np.array([5.0, 5.0, 5.0, 1.0]), g)
         self.assertEqual(a.tolist(), [0, 1, -1, -1])
 
+    def test_pesos_elegidos(self):
+        import tempfile
+        from unittest import mock
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        import edificios as E
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(os.path.join(t, "pesos_viviendas"))
+            pq.write_table(pa.table({"origen": ["a", "a"], "destino": ["b", "c"], "peso_viviendas": [0.9, 0.1]}),
+                           os.path.join(t, "pesos_viviendas", "2019.parquet"))
+            with mock.patch.object(E, "ESP", t):
+                self.assertEqual(E.pesos_elegidos(2019), {})        # sin validación: no se usan
+                for metodo, esperado in [("superficie", {}), ("viviendas", {("a", "b"): 0.9, ("a", "c"): 0.1})]:
+                    with open(os.path.join(t, "catastro.json"), "w") as f:
+                        json.dump({"validacion": {"metodo_elegido": metodo}}, f)
+                    got = {k: round(v, 3) for k, v in E.pesos_elegidos(2019).items()}
+                    self.assertEqual(got, esperado)
+                self.assertEqual(E.pesos_elegidos(2020), {})
+
 
 if __name__ == "__main__":
     unittest.main()

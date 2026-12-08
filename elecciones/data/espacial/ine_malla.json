@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "generado": "2026-12-07T23:23:15+00:00",
+ "generado": "2026-12-08T19:43:28+00:00",
  "malla": 2026,
  "fuente": "INE · Atlas de Distribución de Renta de los Hogares (ADRH), operación 353",
  "descargado": "2026-12-07T23:22:57+00:00",
@@ -8,6 +8,7 @@
   {
    "anio": 2015,
    "cartografia": 2016,
+   "repartidas_por_viviendas": 2233,
    "cobertura_codigos": {
     "2016": 34888,
     "2015": 34868,
@@ -17,7 +18,7 @@
    "rellenadas_con_municipio": 13,
    "secciones_malla": 35352,
    "malla_sin_datos": 1317,
-   "malla_sin_renta": 789,
+   "malla_sin_renta": 804,
    "poblacion": 45894836,
    "fuera": {
     "secciones": 7,
@@ -37,6 +38,7 @@
   {
    "anio": 2016,
    "cartografia": 2017,
+   "repartidas_por_viviendas": 2139,
    "cobertura_codigos": {
     "2017": 34579,
     "2016": 34546,
@@ -46,7 +48,7 @@
    "rellenadas_con_municipio": 16,
    "secciones_malla": 35048,
    "malla_sin_datos": 1621,
-   "malla_sin_renta": 250,
+   "malla_sin_renta": 261,
    "poblacion": 45415728,
    "fuera": {
     "secciones": 1,
@@ -66,6 +68,7 @@
   {
    "anio": 2017,
    "cartografia": 2018,
+   "repartidas_por_viviendas": 1641,
    "cobertura_codigos": {
     "2018": 34911,
     "2017": 34769,
@@ -75,7 +78,7 @@
    "rellenadas_con_municipio": 19,
    "secciones_malla": 35302,
    "malla_sin_datos": 1367,
-   "malla_sin_renta": 680,
+   "malla_sin_renta": 688,
    "poblacion": 46021732,
    "fuera": {},
    "medias": {
@@ -92,6 +95,7 @@
   {
    "anio": 2018,
    "cartografia": 2019,
+   "repartidas_por_viviendas": 1258,
    "cobertura_codigos": {
     "2019": 34935,
     "2018": 34795,
@@ -101,7 +105,7 @@
    "rellenadas_con_municipio": 18,
    "secciones_malla": 35302,
    "malla_sin_datos": 1367,
-   "malla_sin_renta": 678,
+   "malla_sin_renta": 685,
    "poblacion": 46326216,
    "fuera": {},
    "medias": {
@@ -118,6 +122,7 @@
   {
    "anio": 2019,
    "cartografia": 2020,
+   "repartidas_por_viviendas": 1176,
    "cobertura_codigos": {
     "2020": 34881,
     "2019": 34851,
@@ -127,7 +132,7 @@
    "rellenadas_con_municipio": 0,
    "secciones_malla": 35238,
    "malla_sin_datos": 1431,
-   "malla_sin_renta": 670,
+   "malla_sin_renta": 675,
    "poblacion": 46690934,
    "fuera": {},
    "medias": {
@@ -144,6 +149,7 @@
   {
    "anio": 2020,
    "cartografia": 2021,
+   "repartidas_por_viviendas": 1037,
    "cobertura_codigos": {
     "2021": 36333,
     "2020": 36281,
@@ -153,7 +159,7 @@
    "rellenadas_con_municipio": 0,
    "secciones_malla": 36667,
    "malla_sin_datos": 2,
-   "malla_sin_renta": 507,
+   "malla_sin_renta": 510,
    "poblacion": 46849376,
    "fuera": {},
    "medias": {
@@ -170,6 +176,7 @@
   {
    "anio": 2021,
    "cartografia": 2022,
+   "repartidas_por_viviendas": 916,
    "cobertura_codigos": {
     "2022": 36372,
     "2021": 36270,
@@ -179,7 +186,7 @@
    "rellenadas_con_municipio": 0,
    "secciones_malla": 36661,
    "malla_sin_datos": 8,
-   "malla_sin_renta": 14,
+   "malla_sin_renta": 16,
    "poblacion": 46898550,
    "fuera": {
     "secciones": 1,
@@ -199,6 +206,7 @@
   {
    "anio": 2022,
    "cartografia": 2023,
+   "repartidas_por_viviendas": 629,
    "cobertura_codigos": {
     "2023": 36445,
     "2022": 36248,
@@ -208,7 +216,7 @@
    "rellenadas_con_municipio": 0,
    "secciones_malla": 36657,
    "malla_sin_datos": 12,
-   "malla_sin_renta": 68,
+   "malla_sin_renta": 69,
    "poblacion": 47491436,
    "fuera": {},
    "medias": {
@@ -225,6 +233,7 @@
   {
    "anio": 2023,
    "cartografia": 2024,
+   "repartidas_por_viviendas": 468,
    "cobertura_codigos": {
     "2024": 36477,
     "2023": 36388,
@@ -251,6 +260,7 @@
   {
    "anio": 2024,
    "cartografia": 2025,
+   "repartidas_por_viviendas": 203,
    "cobertura_codigos": {
     "2025": 36553,
     "2024": 36396,

@@ -74,93 +74,90 @@ def _f(s, tipo=float):
 
 # ------------------------------------------------------------------ preparar
 
-def preparar(d):
+def preparar(d, malla=2026):
+    """Lee los CSV provincia a provincia (12,5 millones de edificios en total), los lleva a EPSG:3035 y
+    asigna cada uno a su sección de la malla por su posición (el código de provincia del Catastro no
+    siempre es el del INE: sus gerencias 53 a 56 son partes de otras provincias)."""
     import pyarrow as pa
     import pyarrow.parquet as pq
+    import shapely
     from pyproj import Transformer
+    import geometrias
     ficheros = sorted(glob.glob(os.path.join(d, "catastro", "catastro_edificios_[0-9][0-9].csv.gz")))
     if not ficheros:
         sys.exit("No hay ficheros catastro_edificios_PP.csv.gz en " + os.path.join(d, "catastro"))
-    cols = collections.defaultdict(list)
-    resumen = {}
-    trans = {}
+    cus_m, _, geo_m, _ = geometrias.cargar(malla, d)
+    tree = shapely.STRtree(geo_m)
+    trans, resumen, partes = {}, {}, []
     for fp in ficheros:
-        prov = os.path.basename(fp)[19:21]
-        filas = []
+        fich = os.path.basename(fp)[19:21]
         with gzip.open(fp, "rt", encoding="utf-8", newline="") as f:
-            for r in csv.DictReader(f):
-                filas.append(r)
-        # m² construidos por vivienda en los residenciales con dato (para estimar los que no lo traen)
-        ratios = []
-        for r in filas:
-            v, h, pl = _f(r.get("viviendas"), int), _f(r.get("huella_m2")), _f(r.get("plantas"), int)
-            if uso_normal(r.get("uso")) == "residencial" and v and h and pl:
-                ratios.append(h * max(pl, 1) / v)
-        m2_viv = float(np.median(ratios)) if ratios else None
-        por_epsg = collections.defaultdict(list)
-        for i, r in enumerate(filas):
-            e = _f(r.get("epsg"), int)
-            x, y = _f(r.get("x")), _f(r.get("y"))
-            if e and x is not None and y is not None:
-                por_epsg[e].append(i)
-        xy = np.full((len(filas), 2), np.nan)
-        for e, idx in por_epsg.items():
-            if e not in trans:
-                trans[e] = Transformer.from_crs(e, 3035, always_xy=True)
-            xs = np.array([float(filas[i]["x"]) for i in idx])
-            ys = np.array([float(filas[i]["y"]) for i in idx])
-            tx, ty = trans[e].transform(xs, ys)
-            xy[idx, 0], xy[idx, 1] = tx, ty
+            filas = list(csv.DictReader(f))
+        uso = [uso_normal(r.get("uso")) for r in filas]
+        viv = [_f(r.get("viviendas"), int) for r in filas]
+        hu = np.array([_f(r.get("huella_m2")) or 0.0 for r in filas])
+        pl = np.array([_f(r.get("plantas"), int) or 0 for r in filas])
+        sup = np.array([_f(r.get("sup_construida_m2")) or 0.0 for r in filas])
+        # superficie construida: la oficial (Catastro estatal) o huella × plantas (forales)
+        sc = np.where(sup > 0, sup, hu * np.maximum(pl, 1) * (pl > 0))
+        res_ok = [i for i in range(len(filas)) if uso[i] == "residencial" and viv[i] and sc[i] > 0]
+        m2_viv = float(np.median([sc[i] / viv[i] for i in res_ok])) if res_ok else None
         n_est = n_sin = 0
-        for i, r in enumerate(filas):
-            uso = uso_normal(r.get("uso"))
-            v = _f(r.get("viviendas"), int)
-            est = False
-            if v is None and uso == "residencial":
-                h, pl = _f(r.get("huella_m2")), _f(r.get("plantas"), int)
-                if h and m2_viv:
-                    v = max(1, round(h * max(pl or 1, 1) / m2_viv))
-                    est = True
+        for i in range(len(filas)):
+            if viv[i] is None and uso[i] == "residencial":
+                base = sc[i] if sc[i] > 0 else hu[i]
+                if base > 0 and m2_viv:
+                    viv[i] = -max(1, round(base / m2_viv))      # negativo = estimada (se marca abajo)
                     n_est += 1
                 else:
                     n_sin += 1
-            if (r.get("estado") or "").lower() == "ruin":
-                v = 0
-            cols["prov"].append(prov)
-            cols["ref"].append(r.get("ref") or "")
-            cols["x"].append(xy[i, 0])
-            cols["y"].append(xy[i, 1])
-            cols["uso"].append(uso)
-            cols["viviendas"].append(v if v is not None else 0)
-            cols["viv_estimadas"].append(est)
-            cols["anio"].append(_f(r.get("anio_construccion"), int) or 0)
-            cols["huella_m2"].append(_f(r.get("huella_m2")) or 0.0)
-            cols["plantas"].append(_f(r.get("plantas"), int) or 0)
-        resumen[prov] = {"edificios": len(filas), "viviendas": int(sum(cols["viviendas"][-len(filas):])),
-                         "viviendas_estimadas_edificios": n_est, "residenciales_sin_viviendas": n_sin,
+            if (filas[i].get("estado") or "").lower() == "ruin":
+                viv[i] = 0
+        est = np.array([v is not None and v < 0 for v in viv])
+        viv = np.array([abs(v) if v is not None else 0 for v in viv], dtype=np.int32)
+        xy = np.full((len(filas), 2), np.nan)
+        epsg = np.array([_f(r.get("epsg"), int) or 0 for r in filas])
+        xs = np.array([_f(r.get("x")) if r.get("x") else np.nan for r in filas], dtype=float)
+        ys = np.array([_f(r.get("y")) if r.get("y") else np.nan for r in filas], dtype=float)
+        for e in set(epsg.tolist()) - {0}:
+            k = epsg == e
+            if e not in trans:
+                trans[e] = Transformer.from_crs(e, 3035, always_xy=True)
+            xy[k, 0], xy[k, 1] = trans[e].transform(xs[k], ys[k])
+        ok = ~np.isnan(xy[:, 0])
+        cus = np.full(len(filas), "", dtype=object)
+        if ok.any():
+            i_pt, i_g = tree.query(shapely.points(xy[ok, 0], xy[ok, 1]), predicate="within")
+            idx = np.flatnonzero(ok)
+            cus[idx[i_pt]] = cus_m[i_g]
+        anio = np.array([_f(r.get("anio_construccion"), int) or 0 for r in filas], dtype=np.int16)
+        partes.append(pa.table({
+            "fichero": pa.array([fich] * len(filas), pa.string()).dictionary_encode(),
+            "cusec": pa.array(cus.tolist(), pa.string()), "x": pa.array(xy[:, 0]), "y": pa.array(xy[:, 1]),
+            "uso": pa.array(uso, pa.string()).dictionary_encode(), "viviendas": pa.array(viv),
+            "viv_estimadas": pa.array(est), "anio": pa.array(anio), "huella_m2": pa.array(hu.astype(np.float32)),
+            "plantas": pa.array(pl.astype(np.int16))}))
+        provs_ine = collections.Counter(c[:2] for c in cus if c)
+        resumen[fich] = {"edificios": len(filas), "viviendas": int(viv.sum()), "viviendas_estimadas": int(viv[est].sum()),
+                         "edificios_estimados": n_est, "residenciales_sin_viviendas": n_sin,
                          "m2_por_vivienda": round(m2_viv, 1) if m2_viv else None,
-                         "sin_coordenadas": int(np.isnan(xy[:, 0]).sum()),
-                         "sin_anio": sum(1 for r in filas if not _f(r.get("anio_construccion"), int)),
-                         "foral": prov in FORALES}
-        print(prov, resumen[prov], flush=True)
-    t = pa.table({"prov": pa.array(cols["prov"], pa.string()), "ref": pa.array(cols["ref"], pa.string()),
-                  "x": pa.array(cols["x"], pa.float64()), "y": pa.array(cols["y"], pa.float64()),
-                  "uso": pa.array(cols["uso"], pa.string()).dictionary_encode(),
-                  "viviendas": pa.array(cols["viviendas"], pa.int32()),
-                  "viv_estimadas": pa.array(cols["viv_estimadas"], pa.bool_()),
-                  "anio": pa.array(cols["anio"], pa.int16()), "huella_m2": pa.array(cols["huella_m2"], pa.float32()),
-                  "plantas": pa.array(cols["plantas"], pa.int16())})
+                         "fuera_de_la_malla": int((cus == "").sum()), "sin_anio": int((anio == 0).sum()),
+                         "provincias_ine": dict(provs_ine.most_common(3)), "foral": fich in FORALES}
+        print(fich, {k: v for k, v in resumen[fich].items() if k != "foral"}, flush=True)
+        del filas
+    t = pa.concat_tables(partes)
     pq.write_table(t, os.path.join(d, "catastro", "edificios.parquet"), compression="zstd")
     with open(os.path.join(d, "catastro", "edificios.json"), "w", encoding="utf-8") as f:
-        json.dump({"generado": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
-                   "provincias": resumen}, f, ensure_ascii=False, indent=1)
+        json.dump({"generado": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(), "malla": malla,
+                   "ficheros": resumen}, f, ensure_ascii=False, indent=1)
+    _guardar_resumen("ficheros", resumen)
     return 0
 
 
-def cargar_edificios(d):
+def cargar_edificios(d, columnas=("cusec", "x", "y", "viviendas", "anio")):
     import pyarrow.parquet as pq
-    t = pq.read_table(os.path.join(d, "catastro", "edificios.parquet")).to_pydict()
-    return {k: np.array(v) for k, v in t.items()}
+    t = pq.read_table(os.path.join(d, "catastro", "edificios.parquet"), columns=list(columnas))
+    return {k: t[k].to_numpy(zero_copy_only=False) for k in columnas}
 
 
 def asignar(xs, ys, geoms):
@@ -201,70 +198,56 @@ def _guardar_resumen(parte, valor):
 # ------------------------------------------------------------------ variables
 
 def variables(d, malla=2026):
-    import pyarrow as pa
+    import pandas as pd
     import pyarrow.parquet as pq
     import geometrias
-    E = cargar_edificios(d)
-    cusec, _, geoms, _ = geometrias.cargar(malla, d)
-    provs = sorted(set(E["prov"].tolist()))
-    sel = np.isin(np.array([c[:2] for c in cusec]), provs)
-    gi = np.flatnonzero(sel)
-    a = asignar(E["x"], E["y"], geoms[gi])
-    dest = np.where(a >= 0, gi[np.maximum(a, 0)], -1)
-    fuera = collections.Counter(E["prov"][dest < 0].tolist())
-    acc = collections.defaultdict(collections.Counter)
-    for i in np.flatnonzero(dest >= 0):
-        c = cusec[dest[i]]
-        q = acc[c]
-        u, v, an = E["uso"][i], int(E["viviendas"][i]), int(E["anio"][i])
-        q["edificios"] += 1
-        q["huella"] += float(E["huella_m2"][i])
-        if u == "residencial":
-            q["edificios_residenciales"] += 1
-            q["huella_residencial"] += float(E["huella_m2"][i])
-        q["viviendas"] += v
-        if E["viv_estimadas"][i]:
-            q["viviendas_estimadas"] += v
-        if v and an:
-            q["viv_con_anio"] += v
-            q["suma_anio"] += v * an
-            q["viv_antes_1980"] += v * (an < 1980)
-            q["viv_desde_2000"] += v * (an >= 2000)
-        if E["plantas"][i]:
-            q["con_plantas"] += 1
-            q["suma_plantas"] += int(E["plantas"][i])
-    filas = collections.defaultdict(list)
-    for c in sorted(set(cusec[gi].tolist())):
-        q = acc.get(c, collections.Counter())
-        filas["cusec"].append(c)
-        filas["edificios"].append(int(q["edificios"]))
-        filas["edificios_residenciales"].append(int(q["edificios_residenciales"]))
-        filas["viviendas"].append(int(q["viviendas"]))
-        filas["viviendas_estimadas"].append(int(q["viviendas_estimadas"]))
-        cv = q["viv_con_anio"]
-        filas["anio_medio_viviendas"].append(round(q["suma_anio"] / cv, 1) if cv else None)
-        filas["pct_viv_antes_1980"].append(round(100 * q["viv_antes_1980"] / cv, 2) if cv else None)
-        filas["pct_viv_desde_2000"].append(round(100 * q["viv_desde_2000"] / cv, 2) if cv else None)
-        filas["plantas_medias"].append(round(q["suma_plantas"] / q["con_plantas"], 2) if q["con_plantas"] else None)
-        filas["pct_huella_residencial"].append(round(100 * q["huella_residencial"] / q["huella"], 2) if q["huella"] else None)
-    tab = pa.table({"cusec": pa.array(filas["cusec"], pa.string()),
-                    **{k: pa.array(filas[k], pa.int32()) for k in ("edificios", "edificios_residenciales", "viviendas",
-                                                                  "viviendas_estimadas")},
-                    **{k: pa.array(filas[k], pa.float32()) for k in ("anio_medio_viviendas", "pct_viv_antes_1980",
-                                                                    "pct_viv_desde_2000", "plantas_medias",
-                                                                    "pct_huella_residencial")}})
-    pq.write_table(tab, os.path.join(ESP, "catastro_malla.parquet"), compression="zstd", compression_level=19)
-    sin_viv = sum(1 for v in filas["viviendas"] if v == 0)
-    por_prov = collections.defaultdict(collections.Counter)
-    for c, v, e in zip(filas["cusec"], filas["viviendas"], filas["edificios"]):
-        por_prov[c[:2]]["secciones"] += 1
-        por_prov[c[:2]]["viviendas"] += v
-        por_prov[c[:2]]["sin_viviendas"] += v == 0
-    res = {"malla": malla, "provincias": sorted(provs), "secciones": len(filas["cusec"]),
-           "secciones_sin_viviendas": sin_viv, "edificios_fuera": dict(fuera),
-           "por_provincia": {p: dict(q) for p, q in sorted(por_prov.items())}}
-    _guardar_resumen("variables", res)
-    print(json.dumps(res, ensure_ascii=False)[:600])
+    E = pq.read_table(os.path.join(d, "catastro", "edificios.parquet"),
+                      columns=["cusec", "uso", "viviendas", "viv_estimadas", "anio", "huella_m2", "plantas"]).to_pandas()
+    E["uso"] = E["uso"].astype(str)
+    E = E[E["cusec"] != ""]
+    cusec = geometrias.cargar(malla, d)[0]
+    provs = sorted(set(E["cusec"].str[:2]))
+    res = E["uso"] == "residencial"
+    E["res"] = res.astype(int)
+    E["huella_res"] = E["huella_m2"] * res
+    E["viv_est"] = E["viviendas"] * E["viv_estimadas"]
+    con = (E["viviendas"] > 0) & (E["anio"] > 0)
+    E["viv_con_anio"] = E["viviendas"] * con
+    E["suma_anio"] = E["viviendas"] * E["anio"].astype(float) * con
+    E["antes_1980"] = E["viviendas"] * (con & (E["anio"] < 1980))
+    E["desde_2000"] = E["viviendas"] * (con & (E["anio"] >= 2000))
+    E["con_plantas"] = (E["plantas"] > 0).astype(int)
+    E["uno"] = 1
+    g = E.groupby("cusec").agg(edificios=("uno", "sum"), edificios_residenciales=("res", "sum"),
+                               viviendas=("viviendas", "sum"), viviendas_estimadas=("viv_est", "sum"),
+                               viv_con_anio=("viv_con_anio", "sum"), suma_anio=("suma_anio", "sum"),
+                               antes=("antes_1980", "sum"), desde=("desde_2000", "sum"),
+                               con_plantas=("con_plantas", "sum"), suma_plantas=("plantas", "sum"),
+                               huella=("huella_m2", "sum"), huella_res=("huella_res", "sum"))
+    todas = pd.DataFrame(index=pd.Index(sorted(c for c in cusec if c[:2] in provs), name="cusec"))
+    g = todas.join(g).fillna(0)
+    out = pd.DataFrame({"cusec": g.index})
+    for k in ("edificios", "edificios_residenciales", "viviendas", "viviendas_estimadas"):
+        out[k] = g[k].to_numpy().astype("int32")
+    cv = g["viv_con_anio"].to_numpy()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out["anio_medio_viviendas"] = np.where(cv > 0, g["suma_anio"] / cv, np.nan).round(1).astype("float32")
+        out["pct_viv_antes_1980"] = np.where(cv > 0, 100 * g["antes"] / cv, np.nan).round(2).astype("float32")
+        out["pct_viv_desde_2000"] = np.where(cv > 0, 100 * g["desde"] / cv, np.nan).round(2).astype("float32")
+        cp = g["con_plantas"].to_numpy()
+        out["plantas_medias"] = np.where(cp > 0, g["suma_plantas"] / cp, np.nan).round(2).astype("float32")
+        h = g["huella"].to_numpy()
+        out["pct_huella_residencial"] = np.where(h > 0, 100 * g["huella_res"] / h, np.nan).round(2).astype("float32")
+    out.to_parquet(os.path.join(ESP, "catastro_malla.parquet"), compression="zstd", index=False)
+    pp = out.assign(prov=out["cusec"].str[:2]).groupby("prov").agg(
+        secciones=("cusec", "size"), viviendas=("viviendas", "sum"),
+        viviendas_estimadas=("viviendas_estimadas", "sum"), sin_viviendas=("viviendas", lambda v: int((v == 0).sum())))
+    resumen = {"malla": malla, "provincias": provs, "secciones": int(len(out)),
+               "secciones_sin_viviendas": int((out["viviendas"] == 0).sum()),
+               "viviendas": int(out["viviendas"].sum()),
+               "por_provincia": {p: {k: int(v) for k, v in q.items()} for p, q in pp.to_dict("index").items()}}
+    _guardar_resumen("variables", resumen)
+    print({k: v for k, v in resumen.items() if k != "por_provincia"})
     return 0
 
 
@@ -275,11 +258,11 @@ def pesos(d, malla=2026):
     import pyarrow.parquet as pq
     import geometrias
     E = cargar_edificios(d)
-    provs = sorted(set(E["prov"].tolist()))
-    cus_m, _, geo_m, _ = geometrias.cargar(malla, d)
-    selm = np.flatnonzero(np.isin(np.array([c[:2] for c in cus_m]), provs))
-    am = asignar(E["x"], E["y"], geo_m[selm])
-    dest_e = np.array([cus_m[selm[i]] if i >= 0 else "" for i in am], dtype=object)
+    import pandas as pd
+    dest_e = E["cusec"]
+    cod_e, uniq = pd.factorize(dest_e)          # códigos enteros: np.isin sobre 12 M textos es muy lento
+    uniq = np.asarray(uniq, dtype=object)
+    provs = sorted({c[:2] for c in uniq if c})
     os.makedirs(os.path.join(ESP, "pesos_viviendas"), exist_ok=True)
     resumen = []
     for fp in sorted(glob.glob(os.path.join(ESP, "equivalencias", "*.parquet"))):
@@ -295,7 +278,9 @@ def pesos(d, malla=2026):
         cus_o, _, geo_o, _ = geometrias.cargar(anio, d)
         selo = np.flatnonzero(np.isin(cus_o, sorted(multi)))
         construido = (E["anio"] <= anio) | (E["anio"] == 0)
-        idx = np.flatnonzero(construido & (E["viviendas"] > 0))
+        destinos = np.array(sorted({dd for o in multi for dd in P[o]}), dtype=object)
+        en_destino = np.isin(uniq, destinos)[cod_e] & (cod_e >= 0)
+        idx = np.flatnonzero(construido & (E["viviendas"] > 0) & en_destino)
         ao = asignar(E["x"][idx], E["y"][idx], geo_o[selo])
         viv = collections.defaultdict(collections.Counter)
         perdidas = 0
@@ -333,6 +318,23 @@ def pesos(d, malla=2026):
         print(resumen[-1], flush=True)
     _guardar_resumen("pesos", {"provincias": provs, "anios": resumen})
     return 0
+
+
+def pesos_elegidos(anio):
+    """{(origen, destino): peso} con los pesos por viviendas del año `anio` si la validación los eligió
+    (catastro.json → validacion.metodo_elegido == "viviendas"); {} en otro caso. Solo cubre secciones que se
+    reparten entre varias de la malla: las que coinciden conservan su propio dato."""
+    import pyarrow.parquet as pq
+    try:
+        with open(os.path.join(ESP, "catastro.json"), encoding="utf-8") as f:
+            metodo = json.load(f).get("validacion", {}).get("metodo_elegido")
+    except (OSError, ValueError):
+        return {}
+    fp = os.path.join(ESP, "pesos_viviendas", f"{anio}.parquet")
+    if metodo != "viviendas" or not os.path.exists(fp):
+        return {}
+    t = pq.read_table(fp, columns=["origen", "destino", "peso_viviendas"]).to_pydict()
+    return {(o, dd): float(w) for o, dd, w in zip(t["origen"], t["destino"], t["peso_viviendas"])}
 
 
 # ------------------------------------------------------------------ validar
@@ -425,16 +427,45 @@ def validar(d, malla=2026):
     return 0
 
 
+def contraste(d=None, malla=2026):
+    """Viviendas del Catastro por provincia (secciones de la malla) frente al último censo de viviendas que
+    publica la API del INE (tools/espacial/ine_censo2011_viviendas.json, con su fuente)."""
+    import pyarrow.parquet as pq
+    with open(os.path.join(HERE, "ine_censo2011_viviendas.json"), encoding="utf-8") as f:
+        ref = json.load(f)
+    t = pq.read_table(os.path.join(ESP, "catastro_malla.parquet"), columns=["cusec", "viviendas"]).to_pydict()
+    cat = collections.Counter()
+    for c, v in zip(t["cusec"], t["viviendas"]):
+        cat[c[:2]] += int(v or 0)
+    filas = []
+    for p, r in sorted(ref["viviendas"].items()):
+        filas.append({"provincia": p, "catastro": cat[p], "censo": r,
+                      "ratio": round(cat[p] / r, 3) if r else None})
+    tc, tr = sum(cat.values()), sum(ref["viviendas"].values())
+    rs = sorted(f["ratio"] for f in filas if f["ratio"])
+    res = {"periodo_censo": ref["periodo"], "fuente_censo": ref["fuente"], "catastro": tc, "censo": tr,
+           "ratio": round(tc / tr, 3), "ratio_mediana": rs[len(rs) // 2] if rs else None,
+           "fuera_de_rango": [f for f in filas if f["ratio"] is None or not 0.9 <= f["ratio"] <= 1.6],
+           "provincias": filas,
+           "nota": ("El censo de 2011 es el último con viviendas por provincia en la API del INE; el Catastro es de "
+                    "2026, así que se espera algo más de viviendas (obra nueva y viviendas no censadas). Sirve para "
+                    "detectar provincias con datos incompletos, no como cifra exacta.")}
+    _guardar_resumen("contraste_censo", res)
+    print("contraste:", tc, "frente a", tr, "ratio", res["ratio"], "fuera de rango:",
+          [(f["provincia"], f["ratio"]) for f in res["fuera_de_rango"]])
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("paso", choices=["preparar", "variables", "pesos", "validar", "todo"])
+    ap.add_argument("paso", choices=["preparar", "variables", "pesos", "validar", "contraste", "todo"])
     ap.add_argument("--datos")
     ap.add_argument("--malla", type=int, default=2026)
     a = ap.parse_args(argv)
     d = datos_dir(a.datos)
-    pasos = ["preparar", "variables", "pesos", "validar"] if a.paso == "todo" else [a.paso]
+    pasos = ["preparar", "variables", "pesos", "validar", "contraste"] if a.paso == "todo" else [a.paso]
     for p in pasos:
-        rc = preparar(d) if p == "preparar" else globals()[p](d, a.malla)
+        rc = globals()[p](d, a.malla)
         if rc:
             return rc
     return 0

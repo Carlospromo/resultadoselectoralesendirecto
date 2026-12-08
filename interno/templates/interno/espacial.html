@@ -149,6 +149,10 @@ nuevas (elecciones/data/espacial/catastro_malla.parquet).</p>
 <td class="n">{{ a.error_viviendas_pct|es_num:1 }} %</td><td class="n">{{ a.mejora_viviendas }}</td><td class="n">{{ a.desfase_medio_anios|es_num:1 }}</td></tr>{% endfor %}
 </table></div>
 <p class="mut">{{ cat.validacion.nota }} Una misma división cuenta en cada cartografía anterior a ella.</p>{% endif %}
+{% if cat.contraste_censo %}{% with c=cat.contraste_censo %}<h3>Contraste con el censo de viviendas del INE ({{ c.periodo_censo }})</h3>
+<p>Catastro: <b>{{ c.catastro|es_num }}</b> viviendas; censo {{ c.periodo_censo }}: <b>{{ c.censo|es_num }}</b> (cociente {{ c.ratio|es_num:3 }},
+mediana por provincia {{ c.ratio_mediana|es_num:3 }}). Provincias fuera del rango 0,9–1,6: {% for f in c.fuera_de_rango %}{{ f.provincia }} ({{ f.ratio|es_num:2 }}){% if not forloop.last %}, {% endif %}{% empty %}ninguna{% endfor %}.</p>
+<p class="mut">{{ c.nota }} Fuente: {{ c.fuente_censo }}</p>{% endwith %}{% endif %}
 {% endif %}
 {{ mapa|json_script:"datos-mapa" }}
 <script>

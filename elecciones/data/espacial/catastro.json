@@ -3,218 +3,601 @@
   "malla": 2026,
   "provincias": [
    "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
    "20",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
    "31",
-   "48"
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48",
+   "49",
+   "50",
+   "51",
+   "52"
   ],
-  "secciones": 2304,
-  "secciones_sin_viviendas": 3,
-  "edificios_fuera": {
-   "01": 62,
-   "20": 275,
-   "31": 199,
-   "48": 476
-  },
+  "secciones": 36669,
+  "secciones_sin_viviendas": 6,
+  "viviendas": 25828340,
   "por_provincia": {
    "01": {
     "secciones": 244,
     "viviendas": 169195,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "02": {
+    "secciones": 296,
+    "viviendas": 229968,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "03": {
+    "secciones": 1239,
+    "viviendas": 1331950,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "04": {
+    "secciones": 469,
+    "viviendas": 417958,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "05": {
+    "secciones": 308,
+    "viviendas": 167154,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "06": {
+    "secciones": 553,
+    "viviendas": 381813,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "07": {
+    "secciones": 682,
+    "viviendas": 578181,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "08": {
+    "secciones": 3656,
+    "viviendas": 2459297,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "09": {
+    "secciones": 577,
+    "viviendas": 269914,
+    "viviendas_estimadas": 2,
+    "sin_viviendas": 0
+   },
+   "10": {
+    "secciones": 413,
+    "viviendas": 289100,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "11": {
+    "secciones": 923,
+    "viviendas": 613873,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "12": {
+    "secciones": 447,
+    "viviendas": 435681,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "13": {
+    "secciones": 418,
+    "viviendas": 299714,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "14": {
+    "secciones": 624,
+    "viviendas": 404346,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "15": {
+    "secciones": 875,
+    "viviendas": 636327,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "16": {
+    "secciones": 310,
+    "viviendas": 158493,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "17": {
+    "secciones": 539,
+    "viviendas": 514173,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "18": {
+    "secciones": 676,
+    "viviendas": 550112,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "19": {
+    "secciones": 410,
+    "viviendas": 186118,
+    "viviendas_estimadas": 0,
     "sin_viviendas": 0
    },
    "20": {
     "secciones": 545,
     "viviendas": 337747,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "21": {
+    "secciones": 375,
+    "viviendas": 311368,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "22": {
+    "secciones": 286,
+    "viviendas": 166019,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "23": {
+    "secciones": 496,
+    "viviendas": 356411,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "24": {
+    "secciones": 446,
+    "viviendas": 336130,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "25": {
+    "secciones": 387,
+    "viviendas": 241080,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "26": {
+    "secciones": 345,
+    "viviendas": 206247,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "27": {
+    "secciones": 273,
+    "viviendas": 251643,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "28": {
+    "secciones": 4545,
+    "viviendas": 2973038,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 1
+   },
+   "29": {
+    "secciones": 1100,
+    "viviendas": 978380,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "30": {
+    "secciones": 1231,
+    "viviendas": 817349,
+    "viviendas_estimadas": 0,
     "sin_viviendas": 0
    },
    "31": {
     "secciones": 587,
-    "viviendas": 336953,
+    "viviendas": 336955,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "32": {
+    "secciones": 255,
+    "viviendas": 266305,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "33": {
+    "secciones": 826,
+    "viviendas": 658331,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "34": {
+    "secciones": 272,
+    "viviendas": 111964,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "35": {
+    "secciones": 731,
+    "viviendas": 493329,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 1
+   },
+   "36": {
+    "secciones": 724,
+    "viviendas": 494814,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "37": {
+    "secciones": 530,
+    "viviendas": 239212,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "38": {
+    "secciones": 689,
+    "viviendas": 507828,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "39": {
+    "secciones": 458,
+    "viviendas": 373569,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "40": {
+    "secciones": 276,
+    "viviendas": 124393,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "41": {
+    "secciones": 1382,
+    "viviendas": 890895,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "42": {
+    "secciones": 219,
+    "viviendas": 82309,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "43": {
+    "secciones": 570,
+    "viviendas": 539086,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "44": {
+    "secciones": 284,
+    "viviendas": 121041,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "45": {
+    "secciones": 537,
+    "viviendas": 426478,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "46": {
+    "secciones": 1841,
+    "viviendas": 1462459,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "47": {
+    "secciones": 566,
+    "viviendas": 292089,
+    "viviendas_estimadas": 0,
     "sin_viviendas": 0
    },
    "48": {
     "secciones": 928,
-    "viviendas": 606574,
+    "viviendas": 606575,
+    "viviendas_estimadas": 46996,
     "sin_viviendas": 3
+   },
+   "49": {
+    "secciones": 315,
+    "viviendas": 148054,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "50": {
+    "secciones": 893,
+    "viviendas": 531376,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 1
+   },
+   "51": {
+    "secciones": 54,
+    "viviendas": 25177,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
+   },
+   "52": {
+    "secciones": 44,
+    "viviendas": 27322,
+    "viviendas_estimadas": 0,
+    "sin_viviendas": 0
    }
   }
  },
- "generado": "2026-12-08T12:25:33+00:00",
+ "generado": "2026-12-08T19:42:45+00:00",
  "fuente": "Dirección General del Catastro (INSPIRE) y catastros forales de Álava, Gipuzkoa, Navarra y Bizkaia",
  "pesos": {
   "provincias": [
    "01",
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
    "20",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
    "31",
-   "48"
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48",
+   "49",
+   "50",
+   "51",
+   "52"
   ],
   "anios": [
    {
     "anio": 2001,
-    "origenes_repartidos": 286,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 987,
-    "cambio_medio_pct": 23.77
+    "origenes_repartidos": 8222,
+    "sin_viviendas": 16,
+    "viviendas_en_astillas": 46800,
+    "cambio_medio_pct": 21.16
    },
    {
     "anio": 2003,
-    "origenes_repartidos": 306,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1019,
-    "cambio_medio_pct": 21.21
+    "origenes_repartidos": 8151,
+    "sin_viviendas": 14,
+    "viviendas_en_astillas": 50547,
+    "cambio_medio_pct": 20.53
    },
    {
     "anio": 2004,
-    "origenes_repartidos": 281,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1014,
-    "cambio_medio_pct": 20.92
+    "origenes_repartidos": 7683,
+    "sin_viviendas": 9,
+    "viviendas_en_astillas": 52114,
+    "cambio_medio_pct": 20.95
    },
    {
     "anio": 2005,
-    "origenes_repartidos": 276,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1084,
-    "cambio_medio_pct": 21.08
+    "origenes_repartidos": 7671,
+    "sin_viviendas": 8,
+    "viviendas_en_astillas": 53667,
+    "cambio_medio_pct": 20.62
    },
    {
     "anio": 2006,
-    "origenes_repartidos": 274,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 872,
-    "cambio_medio_pct": 21.2
+    "origenes_repartidos": 7308,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 49794,
+    "cambio_medio_pct": 20.31
    },
    {
     "anio": 2007,
-    "origenes_repartidos": 272,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 958,
-    "cambio_medio_pct": 20.33
+    "origenes_repartidos": 7114,
+    "sin_viviendas": 2,
+    "viviendas_en_astillas": 47595,
+    "cambio_medio_pct": 19.91
    },
    {
     "anio": 2008,
-    "origenes_repartidos": 263,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1051,
-    "cambio_medio_pct": 19.94
+    "origenes_repartidos": 6959,
+    "sin_viviendas": 4,
+    "viviendas_en_astillas": 47554,
+    "cambio_medio_pct": 19.54
    },
    {
     "anio": 2009,
-    "origenes_repartidos": 247,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 975,
-    "cambio_medio_pct": 19.67
+    "origenes_repartidos": 6736,
+    "sin_viviendas": 3,
+    "viviendas_en_astillas": 45381,
+    "cambio_medio_pct": 19.19
    },
    {
     "anio": 2010,
-    "origenes_repartidos": 244,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1120,
-    "cambio_medio_pct": 19.04
+    "origenes_repartidos": 5845,
+    "sin_viviendas": 2,
+    "viviendas_en_astillas": 41652,
+    "cambio_medio_pct": 19.41
    },
    {
     "anio": 2011,
-    "origenes_repartidos": 231,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1066,
-    "cambio_medio_pct": 18.71
+    "origenes_repartidos": 5427,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 36994,
+    "cambio_medio_pct": 19.0
    },
    {
     "anio": 2012,
-    "origenes_repartidos": 232,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1073,
-    "cambio_medio_pct": 18.51
+    "origenes_repartidos": 4838,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 28183,
+    "cambio_medio_pct": 19.14
    },
    {
     "anio": 2013,
-    "origenes_repartidos": 223,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 967,
-    "cambio_medio_pct": 18.18
+    "origenes_repartidos": 4570,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 23760,
+    "cambio_medio_pct": 18.97
    },
    {
     "anio": 2014,
-    "origenes_repartidos": 112,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 664,
-    "cambio_medio_pct": 23.43
+    "origenes_repartidos": 3168,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 13488,
+    "cambio_medio_pct": 18.85
    },
    {
     "anio": 2015,
-    "origenes_repartidos": 103,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 726,
-    "cambio_medio_pct": 22.87
+    "origenes_repartidos": 2480,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 9885,
+    "cambio_medio_pct": 19.65
    },
    {
     "anio": 2016,
-    "origenes_repartidos": 93,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 675,
-    "cambio_medio_pct": 22.69
+    "origenes_repartidos": 2235,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 8929,
+    "cambio_medio_pct": 19.98
    },
    {
     "anio": 2017,
-    "origenes_repartidos": 89,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 697,
-    "cambio_medio_pct": 22.85
+    "origenes_repartidos": 2147,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 8766,
+    "cambio_medio_pct": 20.12
    },
    {
     "anio": 2018,
-    "origenes_repartidos": 83,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1119,
-    "cambio_medio_pct": 23.06
+    "origenes_repartidos": 1642,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 6273,
+    "cambio_medio_pct": 21.34
    },
    {
     "anio": 2019,
-    "origenes_repartidos": 63,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 929,
-    "cambio_medio_pct": 23.86
+    "origenes_repartidos": 1259,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 5067,
+    "cambio_medio_pct": 22.33
    },
    {
     "anio": 2020,
-    "origenes_repartidos": 60,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 1032,
-    "cambio_medio_pct": 22.95
+    "origenes_repartidos": 1177,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 5141,
+    "cambio_medio_pct": 22.52
    },
    {
     "anio": 2021,
-    "origenes_repartidos": 52,
-    "sin_viviendas": 0,
-    "viviendas_en_astillas": 926,
-    "cambio_medio_pct": 22.67
+    "origenes_repartidos": 1037,
+    "sin_viviendas": 1,
+    "viviendas_en_astillas": 4980,
+    "cambio_medio_pct": 23.24
    },
    {
     "anio": 2022,
-    "origenes_repartidos": 50,
+    "origenes_repartidos": 919,
     "sin_viviendas": 0,
-    "viviendas_en_astillas": 940,
-    "cambio_medio_pct": 22.38
+    "viviendas_en_astillas": 4907,
+    "cambio_medio_pct": 22.67
    },
    {
     "anio": 2023,
-    "origenes_repartidos": 34,
+    "origenes_repartidos": 629,
     "sin_viviendas": 0,
-    "viviendas_en_astillas": 210,
-    "cambio_medio_pct": 21.8
+    "viviendas_en_astillas": 3295,
+    "cambio_medio_pct": 23.16
    },
    {
     "anio": 2024,
-    "origenes_repartidos": 30,
+    "origenes_repartidos": 468,
     "sin_viviendas": 0,
-    "viviendas_en_astillas": 0,
-    "cambio_medio_pct": 20.99
+    "viviendas_en_astillas": 922,
+    "cambio_medio_pct": 23.75
    },
    {
     "anio": 2025,
-    "origenes_repartidos": 24,
+    "origenes_repartidos": 204,
     "sin_viviendas": 0,
-    "viviendas_en_astillas": 0,
-    "cambio_medio_pct": 21.42
+    "viviendas_en_astillas": 515,
+    "cambio_medio_pct": 24.04
    }
   ]
  },
@@ -222,196 +605,1401 @@
   "anios": [
    {
     "anio": 2001,
-    "divisiones": 68,
-    "error_superficie_pct": 32.13,
-    "error_viviendas_pct": 20.09,
-    "mejora_viviendas": 51,
-    "desfase_medio_anios": 16.0
+    "divisiones": 1545,
+    "error_superficie_pct": 28.36,
+    "error_viviendas_pct": 18.09,
+    "mejora_viviendas": 1136,
+    "desfase_medio_anios": 15.5
    },
    {
     "anio": 2003,
-    "divisiones": 67,
-    "error_superficie_pct": 29.86,
-    "error_viviendas_pct": 17.14,
-    "mejora_viviendas": 49,
-    "desfase_medio_anios": 14.0
+    "divisiones": 1504,
+    "error_superficie_pct": 28.08,
+    "error_viviendas_pct": 15.23,
+    "mejora_viviendas": 1184,
+    "desfase_medio_anios": 13.6
    },
    {
     "anio": 2004,
-    "divisiones": 65,
-    "error_superficie_pct": 29.85,
-    "error_viviendas_pct": 16.89,
-    "mejora_viviendas": 47,
-    "desfase_medio_anios": 13.0
+    "divisiones": 1476,
+    "error_superficie_pct": 27.81,
+    "error_viviendas_pct": 13.81,
+    "mejora_viviendas": 1183,
+    "desfase_medio_anios": 12.7
    },
    {
     "anio": 2005,
-    "divisiones": 60,
-    "error_superficie_pct": 31.19,
-    "error_viviendas_pct": 16.02,
-    "mejora_viviendas": 46,
-    "desfase_medio_anios": 12.2
+    "divisiones": 1414,
+    "error_superficie_pct": 27.6,
+    "error_viviendas_pct": 12.41,
+    "mejora_viviendas": 1148,
+    "desfase_medio_anios": 11.7
    },
    {
     "anio": 2006,
-    "divisiones": 58,
-    "error_superficie_pct": 31.46,
-    "error_viviendas_pct": 14.84,
-    "mejora_viviendas": 44,
-    "desfase_medio_anios": 11.2
+    "divisiones": 1349,
+    "error_superficie_pct": 27.71,
+    "error_viviendas_pct": 11.46,
+    "mejora_viviendas": 1112,
+    "desfase_medio_anios": 10.9
    },
    {
     "anio": 2007,
-    "divisiones": 51,
-    "error_superficie_pct": 28.75,
-    "error_viviendas_pct": 14.99,
-    "mejora_viviendas": 36,
-    "desfase_medio_anios": 10.5
+    "divisiones": 1233,
+    "error_superficie_pct": 27.36,
+    "error_viviendas_pct": 10.33,
+    "mejora_viviendas": 1034,
+    "desfase_medio_anios": 10.0
    },
    {
     "anio": 2008,
-    "divisiones": 49,
-    "error_superficie_pct": 27.69,
-    "error_viviendas_pct": 14.74,
-    "mejora_viviendas": 37,
-    "desfase_medio_anios": 9.8
+    "divisiones": 1171,
+    "error_superficie_pct": 26.36,
+    "error_viviendas_pct": 9.33,
+    "mejora_viviendas": 994,
+    "desfase_medio_anios": 9.2
    },
    {
     "anio": 2009,
-    "divisiones": 43,
-    "error_superficie_pct": 27.43,
-    "error_viviendas_pct": 15.3,
-    "mejora_viviendas": 33,
-    "desfase_medio_anios": 9.1
+    "divisiones": 1061,
+    "error_superficie_pct": 26.08,
+    "error_viviendas_pct": 8.97,
+    "mejora_viviendas": 899,
+    "desfase_medio_anios": 8.5
    },
    {
     "anio": 2010,
-    "divisiones": 41,
-    "error_superficie_pct": 26.43,
-    "error_viviendas_pct": 14.82,
-    "mejora_viviendas": 29,
-    "desfase_medio_anios": 8.3
+    "divisiones": 993,
+    "error_superficie_pct": 25.86,
+    "error_viviendas_pct": 9.13,
+    "mejora_viviendas": 838,
+    "desfase_medio_anios": 7.8
    },
    {
     "anio": 2011,
-    "divisiones": 38,
-    "error_superficie_pct": 22.21,
-    "error_viviendas_pct": 12.98,
-    "mejora_viviendas": 27,
-    "desfase_medio_anios": 7.5
+    "divisiones": 851,
+    "error_superficie_pct": 25.37,
+    "error_viviendas_pct": 8.5,
+    "mejora_viviendas": 728,
+    "desfase_medio_anios": 7.3
    },
    {
     "anio": 2012,
-    "divisiones": 36,
-    "error_superficie_pct": 22.21,
-    "error_viviendas_pct": 10.69,
-    "mejora_viviendas": 28,
-    "desfase_medio_anios": 6.4
+    "divisiones": 881,
+    "error_superficie_pct": 25.2,
+    "error_viviendas_pct": 7.99,
+    "mejora_viviendas": 749,
+    "desfase_medio_anios": 6.5
    },
    {
     "anio": 2013,
-    "divisiones": 32,
-    "error_superficie_pct": 21.36,
-    "error_viviendas_pct": 10.11,
-    "mejora_viviendas": 24,
+    "divisiones": 841,
+    "error_superficie_pct": 25.12,
+    "error_viviendas_pct": 8.07,
+    "mejora_viviendas": 712,
     "desfase_medio_anios": 5.8
    },
    {
     "anio": 2014,
-    "divisiones": 28,
-    "error_superficie_pct": 19.46,
-    "error_viviendas_pct": 11.14,
-    "mejora_viviendas": 20,
-    "desfase_medio_anios": 5.4
+    "divisiones": 784,
+    "error_superficie_pct": 24.81,
+    "error_viviendas_pct": 8.45,
+    "mejora_viviendas": 663,
+    "desfase_medio_anios": 5.6
    },
    {
     "anio": 2015,
-    "divisiones": 25,
-    "error_superficie_pct": 20.04,
-    "error_viviendas_pct": 11.18,
-    "mejora_viviendas": 19,
-    "desfase_medio_anios": 4.9
+    "divisiones": 683,
+    "error_superficie_pct": 24.67,
+    "error_viviendas_pct": 8.31,
+    "mejora_viviendas": 582,
+    "desfase_medio_anios": 5.5
    },
    {
     "anio": 2016,
-    "divisiones": 24,
-    "error_superficie_pct": 20.02,
-    "error_viviendas_pct": 10.25,
-    "mejora_viviendas": 18,
-    "desfase_medio_anios": 4.1
+    "divisiones": 676,
+    "error_superficie_pct": 24.51,
+    "error_viviendas_pct": 7.91,
+    "mejora_viviendas": 576,
+    "desfase_medio_anios": 4.6
    },
    {
     "anio": 2017,
-    "divisiones": 21,
-    "error_superficie_pct": 20.67,
-    "error_viviendas_pct": 10.56,
-    "mejora_viviendas": 16,
-    "desfase_medio_anios": 3.7
+    "divisiones": 639,
+    "error_superficie_pct": 24.77,
+    "error_viviendas_pct": 7.66,
+    "mejora_viviendas": 548,
+    "desfase_medio_anios": 3.8
    },
    {
     "anio": 2018,
-    "divisiones": 20,
-    "error_superficie_pct": 20.39,
-    "error_viviendas_pct": 9.35,
-    "mejora_viviendas": 15,
-    "desfase_medio_anios": 2.9
+    "divisiones": 555,
+    "error_superficie_pct": 24.89,
+    "error_viviendas_pct": 7.89,
+    "mejora_viviendas": 471,
+    "desfase_medio_anios": 3.6
    },
    {
     "anio": 2019,
-    "divisiones": 19,
-    "error_superficie_pct": 22.49,
-    "error_viviendas_pct": 8.98,
-    "mejora_viviendas": 15,
-    "desfase_medio_anios": 2.2
+    "divisiones": 472,
+    "error_superficie_pct": 24.48,
+    "error_viviendas_pct": 7.41,
+    "mejora_viviendas": 399,
+    "desfase_medio_anios": 3.3
    },
    {
     "anio": 2020,
-    "divisiones": 16,
-    "error_superficie_pct": 20.43,
-    "error_viviendas_pct": 8.21,
-    "mejora_viviendas": 12,
-    "desfase_medio_anios": 1.6
+    "divisiones": 456,
+    "error_superficie_pct": 24.48,
+    "error_viviendas_pct": 6.55,
+    "mejora_viviendas": 391,
+    "desfase_medio_anios": 2.4
    },
    {
     "anio": 2021,
-    "divisiones": 11,
-    "error_superficie_pct": 23.62,
-    "error_viviendas_pct": 9.71,
-    "mejora_viviendas": 8,
-    "desfase_medio_anios": 1.3
+    "divisiones": 425,
+    "error_superficie_pct": 24.59,
+    "error_viviendas_pct": 6.22,
+    "mejora_viviendas": 368,
+    "desfase_medio_anios": 1.6
    },
    {
     "anio": 2022,
-    "divisiones": 9,
-    "error_superficie_pct": 27.29,
-    "error_viviendas_pct": 6.86,
-    "mejora_viviendas": 9,
-    "desfase_medio_anios": 0.4
+    "divisiones": 341,
+    "error_superficie_pct": 24.41,
+    "error_viviendas_pct": 5.87,
+    "mejora_viviendas": 302,
+    "desfase_medio_anios": 0.9
    },
    {
     "anio": 2023,
-    "divisiones": 2,
-    "error_superficie_pct": 25.97,
-    "error_viviendas_pct": 9.35,
-    "mejora_viviendas": 2,
-    "desfase_medio_anios": 0.5
+    "divisiones": 181,
+    "error_superficie_pct": 25.25,
+    "error_viviendas_pct": 5.16,
+    "mejora_viviendas": 164,
+    "desfase_medio_anios": 0.7
    },
    {
     "anio": 2024,
-    "divisiones": 1,
-    "error_superficie_pct": 20.84,
-    "error_viviendas_pct": 16.5,
-    "mejora_viviendas": 1,
+    "divisiones": 128,
+    "error_superficie_pct": 24.94,
+    "error_viviendas_pct": 4.89,
+    "mejora_viviendas": 112,
     "desfase_medio_anios": 0.0
    }
   ],
-  "divisiones": 784,
-  "error_superficie_pct": 26.7,
-  "error_viviendas_pct": 14.21,
-  "divisiones_cercanas": 39,
-  "error_superficie_cercanas_pct": 23.21,
-  "error_viviendas_cercanas_pct": 8.59,
+  "divisiones": 19659,
+  "error_superficie_pct": 26.36,
+  "error_viviendas_pct": 10.54,
+  "divisiones_cercanas": 1075,
+  "error_superficie_cercanas_pct": 24.69,
+  "error_viviendas_cercanas_pct": 5.77,
   "metodo_elegido": "viviendas",
   "nota": "Error = parte de la población de la sección madre asignada a la hija equivocada, ponderada por población. Referencia: población publicada por el INE (ADRH) para cada hija, sin reparto, en el primer año disponible; «cercanas» son las divisiones con la referencia a 2 años o menos."
+ },
+ "ficheros": {
+  "01": {
+   "edificios": 81462,
+   "viviendas": 169257,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 202.0,
+   "fuera_de_la_malla": 56,
+   "sin_anio": 427,
+   "provincias_ine": {
+    "01": 81279,
+    "48": 117,
+    "09": 3
+   },
+   "foral": true
+  },
+  "02": {
+   "edificios": 169214,
+   "viviendas": 230048,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 199.0,
+   "fuera_de_la_malla": 146,
+   "sin_anio": 1436,
+   "provincias_ine": {
+    "02": 169038,
+    "13": 9,
+    "23": 7
+   },
+   "foral": false
+  },
+  "03": {
+   "edificios": 449972,
+   "viviendas": 1332431,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 165.9,
+   "fuera_de_la_malla": 133,
+   "sin_anio": 2905,
+   "provincias_ine": {
+    "03": 449801,
+    "30": 24,
+    "46": 14
+   },
+   "foral": false
+  },
+  "04": {
+   "edificios": 247374,
+   "viviendas": 417957,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 154.0,
+   "fuera_de_la_malla": 50,
+   "sin_anio": 1255,
+   "provincias_ine": {
+    "04": 247304,
+    "30": 16,
+    "18": 2
+   },
+   "foral": false
+  },
+  "05": {
+   "edificios": 176417,
+   "viviendas": 167136,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 154.0,
+   "fuera_de_la_malla": 0,
+   "sin_anio": 1632,
+   "provincias_ine": {
+    "05": 176400,
+    "40": 8,
+    "45": 3
+   },
+   "foral": false
+  },
+  "06": {
+   "edificios": 342264,
+   "viviendas": 381809,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 191.0,
+   "fuera_de_la_malla": 2,
+   "sin_anio": 740,
+   "provincias_ine": {
+    "06": 342243,
+    "10": 12,
+    "21": 3
+   },
+   "foral": false
+  },
+  "07": {
+   "edificios": 317545,
+   "viviendas": 578195,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 200.0,
+   "fuera_de_la_malla": 161,
+   "sin_anio": 1528,
+   "provincias_ine": {
+    "07": 317384
+   },
+   "foral": false
+  },
+  "08": {
+   "edificios": 696929,
+   "viviendas": 2459196,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 183.0,
+   "fuera_de_la_malla": 80,
+   "sin_anio": 5523,
+   "provincias_ine": {
+    "08": 696799,
+    "43": 29,
+    "25": 16
+   },
+   "foral": false
+  },
+  "09": {
+   "edificios": 212454,
+   "viviendas": 269912,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 183.0,
+   "fuera_de_la_malla": 77,
+   "sin_anio": 686,
+   "provincias_ine": {
+    "09": 212372,
+    "48": 2,
+    "01": 1
+   },
+   "foral": false
+  },
+  "10": {
+   "edificios": 298783,
+   "viviendas": 289107,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 158.4,
+   "fuera_de_la_malla": 9,
+   "sin_anio": 1034,
+   "provincias_ine": {
+    "10": 298755,
+    "06": 12,
+    "37": 2
+   },
+   "foral": false
+  },
+  "11": {
+   "edificios": 206795,
+   "viviendas": 488171,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 139.4,
+   "fuera_de_la_malla": 41,
+   "sin_anio": 439,
+   "provincias_ine": {
+    "11": 206736,
+    "29": 9,
+    "41": 9
+   },
+   "foral": false
+  },
+  "12": {
+   "edificios": 217697,
+   "viviendas": 435810,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 169.5,
+   "fuera_de_la_malla": 198,
+   "sin_anio": 1387,
+   "provincias_ine": {
+    "12": 217483,
+    "44": 7,
+    "46": 6
+   },
+   "foral": false
+  },
+  "13": {
+   "edificios": 253658,
+   "viviendas": 299714,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 196.0,
+   "fuera_de_la_malla": 2,
+   "sin_anio": 962,
+   "provincias_ine": {
+    "13": 253646,
+    "45": 2,
+    "06": 2
+   },
+   "foral": false
+  },
+  "14": {
+   "edificios": 264157,
+   "viviendas": 404338,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 171.0,
+   "fuera_de_la_malla": 3,
+   "sin_anio": 2123,
+   "provincias_ine": {
+    "14": 264049,
+    "41": 57,
+    "18": 29
+   },
+   "foral": false
+  },
+  "15": {
+   "edificios": 381530,
+   "viviendas": 636839,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 229.0,
+   "fuera_de_la_malla": 425,
+   "sin_anio": 3739,
+   "provincias_ine": {
+    "15": 381093,
+    "36": 7,
+    "27": 5
+   },
+   "foral": false
+  },
+  "16": {
+   "edificios": 179757,
+   "viviendas": 158484,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 198.0,
+   "fuera_de_la_malla": 11,
+   "sin_anio": 1117,
+   "provincias_ine": {
+    "16": 179729,
+    "13": 5,
+    "19": 4
+   },
+   "foral": false
+  },
+  "17": {
+   "edificios": 249948,
+   "viviendas": 514422,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 193.0,
+   "fuera_de_la_malla": 162,
+   "sin_anio": 1014,
+   "provincias_ine": {
+    "17": 249775,
+    "08": 11
+   },
+   "foral": false
+  },
+  "18": {
+   "edificios": 357778,
+   "viviendas": 550094,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 173.0,
+   "fuera_de_la_malla": 13,
+   "sin_anio": 1205,
+   "provincias_ine": {
+    "18": 357740,
+    "14": 17,
+    "23": 4
+   },
+   "foral": false
+  },
+  "19": {
+   "edificios": 172449,
+   "viviendas": 186135,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 175.0,
+   "fuera_de_la_malla": 16,
+   "sin_anio": 632,
+   "provincias_ine": {
+    "19": 172406,
+    "16": 19,
+    "28": 5
+   },
+   "foral": false
+  },
+  "20": {
+   "edificios": 125238,
+   "viviendas": 337752,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 154.4,
+   "fuera_de_la_malla": 275,
+   "sin_anio": 62663,
+   "provincias_ine": {
+    "20": 124922,
+    "48": 18,
+    "01": 17
+   },
+   "foral": true
+  },
+  "21": {
+   "edificios": 183344,
+   "viviendas": 311368,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 142.0,
+   "fuera_de_la_malla": 4,
+   "sin_anio": 459,
+   "provincias_ine": {
+    "21": 183338,
+    "06": 1,
+    "10": 1
+   },
+   "foral": false
+  },
+  "22": {
+   "edificios": 129400,
+   "viviendas": 166024,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 219.0,
+   "fuera_de_la_malla": 7,
+   "sin_anio": 683,
+   "provincias_ine": {
+    "22": 129367,
+    "25": 18,
+    "50": 8
+   },
+   "foral": false
+  },
+  "23": {
+   "edificios": 290660,
+   "viviendas": 356406,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 176.0,
+   "fuera_de_la_malla": 3,
+   "sin_anio": 1628,
+   "provincias_ine": {
+    "23": 290650,
+    "18": 6,
+    "26": 1
+   },
+   "foral": false
+  },
+  "24": {
+   "edificios": 294137,
+   "viviendas": 336106,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 205.0,
+   "fuera_de_la_malla": 2,
+   "sin_anio": 2393,
+   "provincias_ine": {
+    "24": 294128,
+    "32": 3,
+    "49": 3
+   },
+   "foral": false
+  },
+  "25": {
+   "edificios": 173979,
+   "viviendas": 241076,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 257.0,
+   "fuera_de_la_malla": 7,
+   "sin_anio": 835,
+   "provincias_ine": {
+    "25": 173943,
+    "22": 9,
+    "08": 9
+   },
+   "foral": false
+  },
+  "26": {
+   "edificios": 109267,
+   "viviendas": 206250,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 198.0,
+   "fuera_de_la_malla": 9,
+   "sin_anio": 859,
+   "provincias_ine": {
+    "26": 109232,
+    "31": 10,
+    "42": 6
+   },
+   "foral": false
+  },
+  "27": {
+   "edificios": 239163,
+   "viviendas": 251673,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 222.6,
+   "fuera_de_la_malla": 35,
+   "sin_anio": 694,
+   "provincias_ine": {
+    "27": 239083,
+    "32": 31,
+    "33": 7
+   },
+   "foral": false
+  },
+  "28": {
+   "edificios": 587918,
+   "viviendas": 2973062,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 192.0,
+   "fuera_de_la_malla": 1,
+   "sin_anio": 939,
+   "provincias_ine": {
+    "28": 587873,
+    "45": 38,
+    "40": 4
+   },
+   "foral": false
+  },
+  "29": {
+   "edificios": 357445,
+   "viviendas": 978552,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 156.0,
+   "fuera_de_la_malla": 50,
+   "sin_anio": 1615,
+   "provincias_ine": {
+    "29": 357368,
+    "14": 10,
+    "11": 5
+   },
+   "foral": false
+  },
+  "30": {
+   "edificios": 354508,
+   "viviendas": 673862,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 165.0,
+   "fuera_de_la_malla": 40,
+   "sin_anio": 1079,
+   "provincias_ine": {
+    "30": 354447,
+    "03": 8,
+    "04": 6
+   },
+   "foral": false
+  },
+  "31": {
+   "edificios": 167888,
+   "viviendas": 336961,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 84.0,
+   "fuera_de_la_malla": 199,
+   "sin_anio": 0,
+   "provincias_ine": {
+    "31": 167689
+   },
+   "foral": true
+  },
+  "32": {
+   "edificios": 281341,
+   "viviendas": 266294,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 176.0,
+   "fuera_de_la_malla": 11,
+   "sin_anio": 8867,
+   "provincias_ine": {
+    "32": 281316,
+    "27": 6,
+    "36": 5
+   },
+   "foral": false
+  },
+  "33": {
+   "edificios": 267568,
+   "viviendas": 478622,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 139.0,
+   "fuera_de_la_malla": 71,
+   "sin_anio": 2423,
+   "provincias_ine": {
+    "33": 267446,
+    "24": 31,
+    "27": 15
+   },
+   "foral": false
+  },
+  "34": {
+   "edificios": 94126,
+   "viviendas": 111966,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 198.0,
+   "fuera_de_la_malla": 1,
+   "sin_anio": 546,
+   "provincias_ine": {
+    "34": 94122,
+    "47": 2,
+    "09": 1
+   },
+   "foral": false
+  },
+  "35": {
+   "edificios": 224534,
+   "viviendas": 493333,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 168.0,
+   "fuera_de_la_malla": 115,
+   "sin_anio": 2635,
+   "provincias_ine": {
+    "35": 224419
+   },
+   "foral": false
+  },
+  "36": {
+   "edificios": 254818,
+   "viviendas": 330198,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 250.0,
+   "fuera_de_la_malla": 574,
+   "sin_anio": 703,
+   "provincias_ine": {
+    "36": 254223,
+    "15": 13,
+    "32": 8
+   },
+   "foral": false
+  },
+  "37": {
+   "edificios": 208205,
+   "viviendas": 239212,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 175.0,
+   "fuera_de_la_malla": 5,
+   "sin_anio": 1695,
+   "provincias_ine": {
+    "37": 208176,
+    "10": 6,
+    "05": 5
+   },
+   "foral": false
+  },
+  "38": {
+   "edificios": 249758,
+   "viviendas": 507838,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 158.0,
+   "fuera_de_la_malla": 87,
+   "sin_anio": 2404,
+   "provincias_ine": {
+    "38": 249671
+   },
+   "foral": false
+  },
+  "39": {
+   "edificios": 153133,
+   "viviendas": 373570,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 213.0,
+   "fuera_de_la_malla": 218,
+   "sin_anio": 980,
+   "provincias_ine": {
+    "39": 152901,
+    "09": 7,
+    "33": 4
+   },
+   "foral": false
+  },
+  "40": {
+   "edificios": 115989,
+   "viviendas": 124393,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 191.0,
+   "fuera_de_la_malla": 19,
+   "sin_anio": 770,
+   "provincias_ine": {
+    "40": 115967,
+    "05": 1,
+    "19": 1
+   },
+   "foral": false
+  },
+  "41": {
+   "edificios": 512758,
+   "viviendas": 891151,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 150.0,
+   "fuera_de_la_malla": 5,
+   "sin_anio": 1045,
+   "provincias_ine": {
+    "41": 512422,
+    "11": 221,
+    "14": 105
+   },
+   "foral": false
+  },
+  "42": {
+   "edificios": 90444,
+   "viviendas": 82309,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 192.0,
+   "fuera_de_la_malla": 2,
+   "sin_anio": 683,
+   "provincias_ine": {
+    "42": 90435,
+    "26": 4,
+    "45": 1
+   },
+   "foral": false
+  },
+  "43": {
+   "edificios": 273658,
+   "viviendas": 539184,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 184.0,
+   "fuera_de_la_malla": 56,
+   "sin_anio": 1158,
+   "provincias_ine": {
+    "43": 273463,
+    "08": 118,
+    "12": 13
+   },
+   "foral": false
+  },
+  "44": {
+   "edificios": 140258,
+   "viviendas": 121040,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 212.0,
+   "fuera_de_la_malla": 2,
+   "sin_anio": 1687,
+   "provincias_ine": {
+    "44": 140240,
+    "12": 9,
+    "50": 5
+   },
+   "foral": false
+  },
+  "45": {
+   "edificios": 370836,
+   "viviendas": 426474,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 186.0,
+   "fuera_de_la_malla": 6,
+   "sin_anio": 2440,
+   "provincias_ine": {
+    "45": 370771,
+    "05": 35,
+    "28": 11
+   },
+   "foral": false
+  },
+  "46": {
+   "edificios": 557760,
+   "viviendas": 1462469,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 183.0,
+   "fuera_de_la_malla": 53,
+   "sin_anio": 1410,
+   "provincias_ine": {
+    "46": 557656,
+    "03": 28,
+    "12": 15
+   },
+   "foral": false
+  },
+  "47": {
+   "edificios": 139874,
+   "viviendas": 292088,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 183.7,
+   "fuera_de_la_malla": 1,
+   "sin_anio": 318,
+   "provincias_ine": {
+    "47": 139866,
+    "05": 2,
+    "24": 1
+   },
+   "foral": false
+  },
+  "48": {
+   "edificios": 139757,
+   "viviendas": 608031,
+   "viviendas_estimadas": 48488,
+   "edificios_estimados": 20199,
+   "residenciales_sin_viviendas": 2,
+   "m2_por_vivienda": 165.8,
+   "fuera_de_la_malla": 465,
+   "sin_anio": 10,
+   "provincias_ine": {
+    "48": 139275,
+    "39": 7,
+    "01": 5
+   },
+   "foral": true
+  },
+  "49": {
+   "edificios": 172258,
+   "viviendas": 148054,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 197.0,
+   "fuera_de_la_malla": 3,
+   "sin_anio": 820,
+   "provincias_ine": {
+    "49": 172245,
+    "24": 4,
+    "37": 3
+   },
+   "foral": false
+  },
+  "50": {
+   "edificios": 232933,
+   "viviendas": 531377,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 185.0,
+   "fuera_de_la_malla": 2,
+   "sin_anio": 908,
+   "provincias_ine": {
+    "50": 232915,
+    "44": 10,
+    "22": 2
+   },
+   "foral": false
+  },
+  "51": {
+   "edificios": 68239,
+   "viviendas": 143560,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 134.0,
+   "fuera_de_la_malla": 74,
+   "sin_anio": 44,
+   "provincias_ine": {
+    "30": 68164,
+    "22": 1
+   },
+   "foral": false
+  },
+  "52": {
+   "edificios": 46400,
+   "viviendas": 179827,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 156.5,
+   "fuera_de_la_malla": 19,
+   "sin_anio": 438,
+   "provincias_ine": {
+    "33": 46380,
+    "24": 1
+   },
+   "foral": false
+  },
+  "53": {
+   "edificios": 53977,
+   "viviendas": 125465,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 125.0,
+   "fuera_de_la_malla": 0,
+   "sin_anio": 144,
+   "provincias_ine": {
+    "11": 53975,
+    "41": 2
+   },
+   "foral": false
+  },
+  "54": {
+   "edificios": 60721,
+   "viviendas": 165261,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 222.0,
+   "fuera_de_la_malla": 90,
+   "sin_anio": 399,
+   "provincias_ine": {
+    "36": 60630,
+    "15": 1
+   },
+   "foral": false
+  },
+  "55": {
+   "edificios": 7154,
+   "viviendas": 25177,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 101.8,
+   "fuera_de_la_malla": 4,
+   "sin_anio": 53,
+   "provincias_ine": {
+    "51": 7150
+   },
+   "foral": false
+  },
+  "56": {
+   "edificios": 9799,
+   "viviendas": 27322,
+   "viviendas_estimadas": 0,
+   "edificios_estimados": 0,
+   "residenciales_sin_viviendas": 0,
+   "m2_por_vivienda": 119.3,
+   "fuera_de_la_malla": 6,
+   "sin_anio": 25,
+   "provincias_ine": {
+    "52": 9793
+   },
+   "foral": false
+  }
+ },
+ "contraste_censo": {
+  "periodo_censo": 2011,
+  "fuente_censo": "INE, Censos de Población y Viviendas (operación 8), tabla 3457 «Viviendas según tamaño del municipio por tipo de vivienda (por comunidades autónomas y provincias)», https://www.ine.es/jaxiT3/Tabla.htm?t=3457; filtros: todas las provincias, Total viviendas; periodo 2011 (último disponible en la API del INE para esta tabla).",
+  "catastro": 25828340,
+  "censo": 25218535,
+  "ratio": 1.024,
+  "ratio_mediana": 1.036,
+  "fuera_de_rango": [],
+  "provincias": [
+   {
+    "provincia": "01",
+    "catastro": 169195,
+    "censo": 155883,
+    "ratio": 1.085
+   },
+   {
+    "provincia": "02",
+    "catastro": 229968,
+    "censo": 216050,
+    "ratio": 1.064
+   },
+   {
+    "provincia": "03",
+    "catastro": 1331950,
+    "censo": 1274325,
+    "ratio": 1.045
+   },
+   {
+    "provincia": "04",
+    "catastro": 417958,
+    "censo": 395155,
+    "ratio": 1.058
+   },
+   {
+    "provincia": "05",
+    "catastro": 167154,
+    "censo": 163619,
+    "ratio": 1.022
+   },
+   {
+    "provincia": "06",
+    "catastro": 381813,
+    "censo": 372610,
+    "ratio": 1.025
+   },
+   {
+    "provincia": "07",
+    "catastro": 578181,
+    "censo": 586883,
+    "ratio": 0.985
+   },
+   {
+    "provincia": "08",
+    "catastro": 2459297,
+    "censo": 2604368,
+    "ratio": 0.944
+   },
+   {
+    "provincia": "09",
+    "catastro": 269914,
+    "censo": 253673,
+    "ratio": 1.064
+   },
+   {
+    "provincia": "10",
+    "catastro": 289100,
+    "censo": 275993,
+    "ratio": 1.047
+   },
+   {
+    "provincia": "11",
+    "catastro": 613873,
+    "censo": 618721,
+    "ratio": 0.992
+   },
+   {
+    "provincia": "12",
+    "catastro": 435681,
+    "censo": 420516,
+    "ratio": 1.036
+   },
+   {
+    "provincia": "13",
+    "catastro": 299714,
+    "censo": 286143,
+    "ratio": 1.047
+   },
+   {
+    "provincia": "14",
+    "catastro": 404346,
+    "censo": 396244,
+    "ratio": 1.02
+   },
+   {
+    "provincia": "15",
+    "catastro": 636327,
+    "censo": 646796,
+    "ratio": 0.984
+   },
+   {
+    "provincia": "16",
+    "catastro": 158493,
+    "censo": 156620,
+    "ratio": 1.012
+   },
+   {
+    "provincia": "17",
+    "catastro": 514173,
+    "censo": 489516,
+    "ratio": 1.05
+   },
+   {
+    "provincia": "18",
+    "catastro": 550112,
+    "censo": 532267,
+    "ratio": 1.034
+   },
+   {
+    "provincia": "19",
+    "catastro": 186118,
+    "censo": 173175,
+    "ratio": 1.075
+   },
+   {
+    "provincia": "20",
+    "catastro": 337747,
+    "censo": 328139,
+    "ratio": 1.029
+   },
+   {
+    "provincia": "21",
+    "catastro": 311368,
+    "censo": 287866,
+    "ratio": 1.082
+   },
+   {
+    "provincia": "22",
+    "catastro": 166019,
+    "censo": 156176,
+    "ratio": 1.063
+   },
+   {
+    "provincia": "23",
+    "catastro": 356411,
+    "censo": 344025,
+    "ratio": 1.036
+   },
+   {
+    "provincia": "24",
+    "catastro": 336130,
+    "censo": 325300,
+    "ratio": 1.033
+   },
+   {
+    "provincia": "25",
+    "catastro": 241080,
+    "censo": 245109,
+    "ratio": 0.984
+   },
+   {
+    "provincia": "26",
+    "catastro": 206247,
+    "censo": 198759,
+    "ratio": 1.038
+   },
+   {
+    "provincia": "27",
+    "catastro": 251643,
+    "censo": 224152,
+    "ratio": 1.123
+   },
+   {
+    "provincia": "28",
+    "catastro": 2973038,
+    "censo": 2895660,
+    "ratio": 1.027
+   },
+   {
+    "provincia": "29",
+    "catastro": 978380,
+    "censo": 897647,
+    "ratio": 1.09
+   },
+   {
+    "provincia": "30",
+    "catastro": 817349,
+    "censo": 776853,
+    "ratio": 1.052
+   },
+   {
+    "provincia": "31",
+    "catastro": 336955,
+    "censo": 308800,
+    "ratio": 1.091
+   },
+   {
+    "provincia": "32",
+    "catastro": 266305,
+    "censo": 246075,
+    "ratio": 1.082
+   },
+   {
+    "provincia": "33",
+    "catastro": 658331,
+    "censo": 614170,
+    "ratio": 1.072
+   },
+   {
+    "provincia": "34",
+    "catastro": 111964,
+    "censo": 112312,
+    "ratio": 0.997
+   },
+   {
+    "provincia": "35",
+    "catastro": 493329,
+    "censo": 532187,
+    "ratio": 0.927
+   },
+   {
+    "provincia": "36",
+    "catastro": 494814,
+    "censo": 488978,
+    "ratio": 1.012
+   },
+   {
+    "provincia": "37",
+    "catastro": 239212,
+    "censo": 237024,
+    "ratio": 1.009
+   },
+   {
+    "provincia": "38",
+    "catastro": 507828,
+    "censo": 509020,
+    "ratio": 0.998
+   },
+   {
+    "provincia": "39",
+    "catastro": 373569,
+    "censo": 358618,
+    "ratio": 1.042
+   },
+   {
+    "provincia": "40",
+    "catastro": 124393,
+    "censo": 124148,
+    "ratio": 1.002
+   },
+   {
+    "provincia": "41",
+    "catastro": 890895,
+    "censo": 882434,
+    "ratio": 1.01
+   },
+   {
+    "provincia": "42",
+    "catastro": 82309,
+    "censo": 76714,
+    "ratio": 1.073
+   },
+   {
+    "provincia": "43",
+    "catastro": 539086,
+    "censo": 526399,
+    "ratio": 1.024
+   },
+   {
+    "provincia": "44",
+    "catastro": 121041,
+    "censo": 112240,
+    "ratio": 1.078
+   },
+   {
+    "provincia": "45",
+    "catastro": 426478,
+    "censo": 413736,
+    "ratio": 1.031
+   },
+   {
+    "provincia": "46",
+    "catastro": 1462459,
+    "censo": 1452838,
+    "ratio": 1.007
+   },
+   {
+    "provincia": "47",
+    "catastro": 292089,
+    "censo": 288124,
+    "ratio": 1.014
+   },
+   {
+    "provincia": "48",
+    "catastro": 606575,
+    "censo": 534160,
+    "ratio": 1.136
+   },
+   {
+    "provincia": "49",
+    "catastro": 148054,
+    "censo": 138875,
+    "ratio": 1.066
+   },
+   {
+    "provincia": "50",
+    "catastro": 531376,
+    "censo": 510530,
+    "ratio": 1.041
+   },
+   {
+    "provincia": "51",
+    "catastro": 25177,
+    "censo": 26664,
+    "ratio": 0.944
+   },
+   {
+    "provincia": "52",
+    "catastro": 27322,
+    "censo": 26246,
+    "ratio": 1.041
+   }
+  ],
+  "nota": "El censo de 2011 es el último con viviendas por provincia en la API del INE; el Catastro es de 2026, así que se espera algo más de viviendas (obra nueva y viviendas no censadas). Sirve para detectar provincias con datos incompletos, no como cifra exacta."
  }
 }

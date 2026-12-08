@@ -307,5 +307,25 @@ class CatastroForalTests(unittest.TestCase):
         self.assertEqual((f["epsg"], f["x"], f["y"], f["huella_m2"], f["municipio"]), (25830, 550005.0, 4750005.0, 100.0, ""))
 
 
+
+@unittest.skipUnless(DEPS, "faltan las dependencias de tools/espacial")
+class EdificiosTests(unittest.TestCase):
+    """Motor del día 4: usos normalizados y asignación de edificios a secciones."""
+
+    def test_usos(self):
+        import edificios as E
+        for u, n in [("1_residential", "residencial"), ("4_1_office", "oficinas"), ("4_2_retail", "comercio"),
+                     ("individualResidence", "residencial"), ("commerceAndServices", "comercio"),
+                     ("publicServices", "servicios"), ("ancillary", "auxiliar"), ("", "desconocido"), ("x", "otros")]:
+            self.assertEqual(E.uso_normal(u), n, u)
+
+    def test_asignar(self):
+        import edificios as E
+        import shapely
+        g = np.array([shapely.box(0, 0, 10, 10), shapely.box(10, 0, 20, 10)], dtype=object)
+        a = E.asignar(np.array([5.0, 15.0, 50.0, np.nan]), np.array([5.0, 5.0, 5.0, 1.0]), g)
+        self.assertEqual(a.tolist(), [0, 1, -1, -1])
+
+
 if __name__ == "__main__":
     unittest.main()

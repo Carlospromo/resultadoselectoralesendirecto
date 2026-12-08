@@ -1,0 +1,417 @@
+{
+ "variables": {
+  "malla": 2026,
+  "provincias": [
+   "01",
+   "20",
+   "31",
+   "48"
+  ],
+  "secciones": 2304,
+  "secciones_sin_viviendas": 3,
+  "edificios_fuera": {
+   "01": 62,
+   "20": 275,
+   "31": 199,
+   "48": 476
+  },
+  "por_provincia": {
+   "01": {
+    "secciones": 244,
+    "viviendas": 169195,
+    "sin_viviendas": 0
+   },
+   "20": {
+    "secciones": 545,
+    "viviendas": 337747,
+    "sin_viviendas": 0
+   },
+   "31": {
+    "secciones": 587,
+    "viviendas": 336953,
+    "sin_viviendas": 0
+   },
+   "48": {
+    "secciones": 928,
+    "viviendas": 606574,
+    "sin_viviendas": 3
+   }
+  }
+ },
+ "generado": "2026-12-08T12:25:33+00:00",
+ "fuente": "Dirección General del Catastro (INSPIRE) y catastros forales de Álava, Gipuzkoa, Navarra y Bizkaia",
+ "pesos": {
+  "provincias": [
+   "01",
+   "20",
+   "31",
+   "48"
+  ],
+  "anios": [
+   {
+    "anio": 2001,
+    "origenes_repartidos": 286,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 987,
+    "cambio_medio_pct": 23.77
+   },
+   {
+    "anio": 2003,
+    "origenes_repartidos": 306,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1019,
+    "cambio_medio_pct": 21.21
+   },
+   {
+    "anio": 2004,
+    "origenes_repartidos": 281,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1014,
+    "cambio_medio_pct": 20.92
+   },
+   {
+    "anio": 2005,
+    "origenes_repartidos": 276,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1084,
+    "cambio_medio_pct": 21.08
+   },
+   {
+    "anio": 2006,
+    "origenes_repartidos": 274,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 872,
+    "cambio_medio_pct": 21.2
+   },
+   {
+    "anio": 2007,
+    "origenes_repartidos": 272,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 958,
+    "cambio_medio_pct": 20.33
+   },
+   {
+    "anio": 2008,
+    "origenes_repartidos": 263,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1051,
+    "cambio_medio_pct": 19.94
+   },
+   {
+    "anio": 2009,
+    "origenes_repartidos": 247,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 975,
+    "cambio_medio_pct": 19.67
+   },
+   {
+    "anio": 2010,
+    "origenes_repartidos": 244,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1120,
+    "cambio_medio_pct": 19.04
+   },
+   {
+    "anio": 2011,
+    "origenes_repartidos": 231,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1066,
+    "cambio_medio_pct": 18.71
+   },
+   {
+    "anio": 2012,
+    "origenes_repartidos": 232,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1073,
+    "cambio_medio_pct": 18.51
+   },
+   {
+    "anio": 2013,
+    "origenes_repartidos": 223,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 967,
+    "cambio_medio_pct": 18.18
+   },
+   {
+    "anio": 2014,
+    "origenes_repartidos": 112,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 664,
+    "cambio_medio_pct": 23.43
+   },
+   {
+    "anio": 2015,
+    "origenes_repartidos": 103,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 726,
+    "cambio_medio_pct": 22.87
+   },
+   {
+    "anio": 2016,
+    "origenes_repartidos": 93,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 675,
+    "cambio_medio_pct": 22.69
+   },
+   {
+    "anio": 2017,
+    "origenes_repartidos": 89,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 697,
+    "cambio_medio_pct": 22.85
+   },
+   {
+    "anio": 2018,
+    "origenes_repartidos": 83,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1119,
+    "cambio_medio_pct": 23.06
+   },
+   {
+    "anio": 2019,
+    "origenes_repartidos": 63,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 929,
+    "cambio_medio_pct": 23.86
+   },
+   {
+    "anio": 2020,
+    "origenes_repartidos": 60,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 1032,
+    "cambio_medio_pct": 22.95
+   },
+   {
+    "anio": 2021,
+    "origenes_repartidos": 52,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 926,
+    "cambio_medio_pct": 22.67
+   },
+   {
+    "anio": 2022,
+    "origenes_repartidos": 50,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 940,
+    "cambio_medio_pct": 22.38
+   },
+   {
+    "anio": 2023,
+    "origenes_repartidos": 34,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 210,
+    "cambio_medio_pct": 21.8
+   },
+   {
+    "anio": 2024,
+    "origenes_repartidos": 30,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 0,
+    "cambio_medio_pct": 20.99
+   },
+   {
+    "anio": 2025,
+    "origenes_repartidos": 24,
+    "sin_viviendas": 0,
+    "viviendas_en_astillas": 0,
+    "cambio_medio_pct": 21.42
+   }
+  ]
+ },
+ "validacion": {
+  "anios": [
+   {
+    "anio": 2001,
+    "divisiones": 68,
+    "error_superficie_pct": 32.13,
+    "error_viviendas_pct": 20.09,
+    "mejora_viviendas": 51,
+    "desfase_medio_anios": 16.0
+   },
+   {
+    "anio": 2003,
+    "divisiones": 67,
+    "error_superficie_pct": 29.86,
+    "error_viviendas_pct": 17.14,
+    "mejora_viviendas": 49,
+    "desfase_medio_anios": 14.0
+   },
+   {
+    "anio": 2004,
+    "divisiones": 65,
+    "error_superficie_pct": 29.85,
+    "error_viviendas_pct": 16.89,
+    "mejora_viviendas": 47,
+    "desfase_medio_anios": 13.0
+   },
+   {
+    "anio": 2005,
+    "divisiones": 60,
+    "error_superficie_pct": 31.19,
+    "error_viviendas_pct": 16.02,
+    "mejora_viviendas": 46,
+    "desfase_medio_anios": 12.2
+   },
+   {
+    "anio": 2006,
+    "divisiones": 58,
+    "error_superficie_pct": 31.46,
+    "error_viviendas_pct": 14.84,
+    "mejora_viviendas": 44,
+    "desfase_medio_anios": 11.2
+   },
+   {
+    "anio": 2007,
+    "divisiones": 51,
+    "error_superficie_pct": 28.75,
+    "error_viviendas_pct": 14.99,
+    "mejora_viviendas": 36,
+    "desfase_medio_anios": 10.5
+   },
+   {
+    "anio": 2008,
+    "divisiones": 49,
+    "error_superficie_pct": 27.69,
+    "error_viviendas_pct": 14.74,
+    "mejora_viviendas": 37,
+    "desfase_medio_anios": 9.8
+   },
+   {
+    "anio": 2009,
+    "divisiones": 43,
+    "error_superficie_pct": 27.43,
+    "error_viviendas_pct": 15.3,
+    "mejora_viviendas": 33,
+    "desfase_medio_anios": 9.1
+   },
+   {
+    "anio": 2010,
+    "divisiones": 41,
+    "error_superficie_pct": 26.43,
+    "error_viviendas_pct": 14.82,
+    "mejora_viviendas": 29,
+    "desfase_medio_anios": 8.3
+   },
+   {
+    "anio": 2011,
+    "divisiones": 38,
+    "error_superficie_pct": 22.21,
+    "error_viviendas_pct": 12.98,
+    "mejora_viviendas": 27,
+    "desfase_medio_anios": 7.5
+   },
+   {
+    "anio": 2012,
+    "divisiones": 36,
+    "error_superficie_pct": 22.21,
+    "error_viviendas_pct": 10.69,
+    "mejora_viviendas": 28,
+    "desfase_medio_anios": 6.4
+   },
+   {
+    "anio": 2013,
+    "divisiones": 32,
+    "error_superficie_pct": 21.36,
+    "error_viviendas_pct": 10.11,
+    "mejora_viviendas": 24,
+    "desfase_medio_anios": 5.8
+   },
+   {
+    "anio": 2014,
+    "divisiones": 28,
+    "error_superficie_pct": 19.46,
+    "error_viviendas_pct": 11.14,
+    "mejora_viviendas": 20,
+    "desfase_medio_anios": 5.4
+   },
+   {
+    "anio": 2015,
+    "divisiones": 25,
+    "error_superficie_pct": 20.04,
+    "error_viviendas_pct": 11.18,
+    "mejora_viviendas": 19,
+    "desfase_medio_anios": 4.9
+   },
+   {
+    "anio": 2016,
+    "divisiones": 24,
+    "error_superficie_pct": 20.02,
+    "error_viviendas_pct": 10.25,
+    "mejora_viviendas": 18,
+    "desfase_medio_anios": 4.1
+   },
+   {
+    "anio": 2017,
+    "divisiones": 21,
+    "error_superficie_pct": 20.67,
+    "error_viviendas_pct": 10.56,
+    "mejora_viviendas": 16,
+    "desfase_medio_anios": 3.7
+   },
+   {
+    "anio": 2018,
+    "divisiones": 20,
+    "error_superficie_pct": 20.39,
+    "error_viviendas_pct": 9.35,
+    "mejora_viviendas": 15,
+    "desfase_medio_anios": 2.9
+   },
+   {
+    "anio": 2019,
+    "divisiones": 19,
+    "error_superficie_pct": 22.49,
+    "error_viviendas_pct": 8.98,
+    "mejora_viviendas": 15,
+    "desfase_medio_anios": 2.2
+   },
+   {
+    "anio": 2020,
+    "divisiones": 16,
+    "error_superficie_pct": 20.43,
+    "error_viviendas_pct": 8.21,
+    "mejora_viviendas": 12,
+    "desfase_medio_anios": 1.6
+   },
+   {
+    "anio": 2021,
+    "divisiones": 11,
+    "error_superficie_pct": 23.62,
+    "error_viviendas_pct": 9.71,
+    "mejora_viviendas": 8,
+    "desfase_medio_anios": 1.3
+   },
+   {
+    "anio": 2022,
+    "divisiones": 9,
+    "error_superficie_pct": 27.29,
+    "error_viviendas_pct": 6.86,
+    "mejora_viviendas": 9,
+    "desfase_medio_anios": 0.4
+   },
+   {
+    "anio": 2023,
+    "divisiones": 2,
+    "error_superficie_pct": 25.97,
+    "error_viviendas_pct": 9.35,
+    "mejora_viviendas": 2,
+    "desfase_medio_anios": 0.5
+   },
+   {
+    "anio": 2024,
+    "divisiones": 1,
+    "error_superficie_pct": 20.84,
+    "error_viviendas_pct": 16.5,
+    "mejora_viviendas": 1,
+    "desfase_medio_anios": 0.0
+   }
+  ],
+  "divisiones": 784,
+  "error_superficie_pct": 26.7,
+  "error_viviendas_pct": 14.21,
+  "divisiones_cercanas": 39,
+  "error_superficie_cercanas_pct": 23.21,
+  "error_viviendas_cercanas_pct": 8.59,
+  "metodo_elegido": "viviendas",
+  "nota": "Error = parte de la población de la sección madre asignada a la hija equivocada, ponderada por población. Referencia: población publicada por el INE (ADRH) para cada hija, sin reparto, en el primer año disponible; «cercanas» son las divisiones con la referencia a 2 años o menos."
+ }
+}

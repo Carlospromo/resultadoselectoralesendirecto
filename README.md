@@ -332,6 +332,21 @@ conservan su dato propio sin cambios; los edificios solo sustituyen el reparto p
 divididas, fusionadas o redibujadas, y además añaden variables nuevas a cada sección de la malla
 (viviendas, antigüedad de la edificación, peso del uso residencial).
 
+`tools/espacial/edificios.py` (`preparar`, `variables`, `pesos`, `validar` o `todo`) procesa los ficheros
+que haya en `.espacial/catastro/`. Lleva los edificios a la proyección de la malla, normaliza el uso y
+estima las viviendas de los residenciales que no las traen (huella × plantas entre los m² por vivienda de
+su provincia; marcadas como estimadas). Escribe:
+
+* `elecciones/data/espacial/catastro_malla.parquet`: variables nuevas por sección (edificios, viviendas,
+  año medio de las viviendas, % anteriores a 1980 y desde 2000, plantas medias y peso residencial de la
+  huella).
+* `pesos_viviendas/AAAA.parquet`: para las secciones de origen que se reparten entre varias de la malla,
+  el peso por superficie y el peso por viviendas construidas hasta ese año.
+* `catastro.json`: la validación. En cada división limpia se compara el reparto previsto con la población
+  que el INE publica para las secciones hijas, sin reparto. Con Navarra y el País Vasco, el error baja del
+  26,7 % (superficie) al 14,2 % (viviendas), y del 23,2 % al 8,6 % cuando la referencia está a dos años o
+  menos.
+
 ### Serie histórica del Congreso por mesa (2016-2023)
 
 Los ZIP oficiales de resultados por mesa de Infoelectoral (`02201606_MESA.zip`, `02201904_MESA.zip`,

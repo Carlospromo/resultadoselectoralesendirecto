@@ -150,6 +150,16 @@ def revisar(zpath, datos_dir=None):
           f"{len(avmal)} mesas ({len(avmal) / max(1, len(mesas)) * 100:.2f} %), p. ej. {['-'.join(k) for k in avmal[:5]]}", grave=False)
     cero = [k for k, m in mesas.items() if m["votantes"] == 0]
     R.chk("Mesas sin votantes", not cero, f"{len(cero)}: {['-'.join(k) for k in cero[:10]]}", grave=False)
+    # dos mesas del mismo municipio con votos idénticos (blancos, nulos y cada candidatura) y más de 50
+    # votantes: posible acta cargada dos veces. Es un punto de control, no una prueba de error.
+    firmas = collections.defaultdict(list)
+    for k, m in mesas.items():
+        if m["votantes"] > 50:
+            firmas[(k[0], k[1], m["blancos"], m["nulos"], tuple(sorted(vm.get(k, {}).items())))].append(k)
+    gemelas = [v for v in firmas.values() if len(v) > 1]
+    R.datos["mesas_identicas"] = [["-".join(x) for x in v] for v in gemelas]
+    R.chk("Mesas del mismo municipio con resultados idénticos (posible acta duplicada)", not gemelas,
+          f"{len(gemelas)} grupos: {R.datos['mesas_identicas'][:5]}", grave=False)
     noofi = sum(1 for m in mesas.values() if m["oficial"] not in ("S",))
     R.datos["mesas_no_oficiales"] = noofi
 

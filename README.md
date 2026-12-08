@@ -254,7 +254,7 @@ año entre las secciones del seccionado de 2026 (la malla) según la superficie 
 
 ```bash
 pip install -r tools/espacial/requirements.txt   # aparte de la web: pyshp, shapely, pyproj, pyarrow, duckdb
-python tools/espacial/pipeline.py                # descarga, normaliza, equivalencias y validación
+python tools/espacial/pipeline.py                # descarga, normaliza, equivalencias, validación, serie e INE
 ```
 
 * `fuentes.json` es el catálogo (URL, organismo, licencia y atribución de cada fuente). `descargar.py`
@@ -349,6 +349,13 @@ reproduce los 350 escaños. Si falla algo grave, no se carga (salvo `--forzar`).
 blancos, mesas, mesas sin escrutar, votos por grupo (`parties.HIST_GROUPS`, por cabecera nacional: Unidas
 Podemos con sus confluencias, Más País con Compromís, Navarra Suma…) y votos por candidatura; el CERA va
 aparte. `/interno/mesas/` muestra la revisión de cada elección.
+
+Avisos que no impiden la carga: mesas del mismo municipio con resultados idénticos (más de 50 votantes;
+posible acta cargada dos veces: entre 10 y 43 grupos por elección, puntos de control y no pruebas de error)
+y, en julio de 2023, Toledo y Cantabria, donde el total provincial de Interior no es la suma de sus mesas
+(Toledo: +175 votos a candidaturas en las mesas, con 221 menos para el Frente Obrero y 280 más para el PP;
+Cantabria: +4 blancos y +12 nulos). Ninguna mesa ni pareja de mesas explica esas diferencias, que apuntan a
+correcciones del escrutinio general que no se trasladaron al fichero por mesa; se carga con `--forzar`.
 
 ### Distritos y barrios
 

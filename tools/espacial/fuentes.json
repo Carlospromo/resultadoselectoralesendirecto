@@ -352,6 +352,19 @@
    "referencia": "ADRH 2015-2024 por sección: renta media y mediana e indicadores demográficos",
    "dia": 3,
    "nota": "API JSON del INE; se genera con tools/espacial/ine.py descargar (fuera de git)."
+  },
+  {
+   "id": "catastro_edificios_inspire",
+   "grupo": "edificacion",
+   "anio": 2026,
+   "url": "https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml",
+   "organismo": "Dirección General del Catastro",
+   "licencia": "Reutilización libre con cita de la fuente (licencia de datos del Catastro, compatible CC BY 4.0)",
+   "atribucion": "Fuente: Dirección General del Catastro",
+   "local": ".espacial/catastro/catastro_edificios_PP.csv.gz",
+   "referencia": "Edificios INSPIRE (Buildings) de los municipios de régimen común: huella, viviendas, uso, estado y año de construcción",
+   "dia": 4,
+   "nota": "No responde desde el entorno en la nube: se descarga en el ordenador del usuario con tools/espacial/catastro_edificios.py y se suben los ficheros por provincia. Sin Navarra ni País Vasco (catastros forales)."
   }
  ]
 }

@@ -5,6 +5,7 @@
 Necesitan las dependencias de tools/espacial/requirements.txt; sin ellas se saltan.
 """
 
+import io
 import json
 import os
 import shutil
@@ -165,6 +166,91 @@ class CodigoTests(unittest.TestCase):
         self.assertEqual(anios, [2001] + list(range(2003, 2027)))
         for x in fuentes:
             self.assertTrue(x.get("licencia") and x.get("organismo"), x["id"])
+
+
+GML = """<?xml version="1.0" encoding="UTF-8"?>
+<gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:bu-core2d="http://inspire.jrc.ec.europa.eu/schemas/bu-core2d/2.0"
+ xmlns:bu-ext2d="http://inspire.jrc.ec.europa.eu/schemas/bu-ext2d/2.0" xmlns:bu-base="http://inspire.jrc.ec.europa.eu/schemas/bu-base/3.0"
+ xmlns:base="urn:x-inspire:specification:gmlas:BaseTypes:3.2">
+<gml:featureMember><bu-ext2d:Building gml:id="ES.SDGC.BU.0001001AB0000A">
+ <bu-core2d:conditionOfConstruction>functional</bu-core2d:conditionOfConstruction>
+ <bu-core2d:dateOfConstruction><bu-core2d:DateOfEvent><bu-core2d:beginning>1975-01-01T00:00:00</bu-core2d:beginning>
+  <bu-core2d:end>1975-01-01T00:00:00</bu-core2d:end></bu-core2d:DateOfEvent></bu-core2d:dateOfConstruction>
+ <bu-ext2d:geometry><bu-core2d:BuildingGeometry><bu-core2d:geometry><gml:Surface srsName="http://www.opengis.net/def/crs/EPSG/0/25830">
+  <gml:patches><gml:PolygonPatch><gml:exterior><gml:LinearRing><gml:posList srsDimension="2" count="5">
+  500000 4600000 500020 4600000 500020 4600010 500000 4600010 500000 4600000</gml:posList></gml:LinearRing></gml:exterior>
+  <gml:interior><gml:LinearRing><gml:posList srsDimension="2">500001 4600001 500003 4600001 500003 4600003 500001 4600003 500001 4600001</gml:posList></gml:LinearRing></gml:interior>
+  </gml:PolygonPatch></gml:patches></gml:Surface></bu-core2d:geometry></bu-core2d:BuildingGeometry></bu-ext2d:geometry>
+ <bu-ext2d:currentUse>1_residential</bu-ext2d:currentUse>
+ <bu-ext2d:numberOfBuildingUnits>14</bu-ext2d:numberOfBuildingUnits>
+ <bu-ext2d:numberOfDwellings>12</bu-ext2d:numberOfDwellings>
+ <bu-ext2d:officialArea><bu-ext2d:OfficialArea><bu-ext2d:officialAreaReference>grossFloorArea</bu-ext2d:officialAreaReference>
+  <bu-ext2d:value uom="m2">1400</bu-ext2d:value></bu-ext2d:OfficialArea></bu-ext2d:officialArea>
+</bu-ext2d:Building></gml:featureMember>
+<gml:featureMember><bu-ext2d:Building gml:id="ES.SDGC.BU.0002002AB0000B">
+ <bu-core2d:conditionOfConstruction>ruin</bu-core2d:conditionOfConstruction>
+ <bu-ext2d:geometry><gml:Surface srsName="urn:ogc:def:crs:EPSG::25830"><gml:patches><gml:PolygonPatch><gml:exterior><gml:LinearRing>
+  <gml:posList>0 0 4 0 4 4 0 4 0 0</gml:posList></gml:LinearRing></gml:exterior></gml:PolygonPatch></gml:patches></gml:Surface></bu-ext2d:geometry>
+ <bu-ext2d:currentUse>3_industrial</bu-ext2d:currentUse>
+ <bu-ext2d:numberOfDwellings>0</bu-ext2d:numberOfDwellings>
+</bu-ext2d:Building></gml:featureMember>
+</gml:FeatureCollection>"""
+
+
+class CatastroTests(unittest.TestCase):
+    """El lector de edificios del Catastro (catastro_edificios.py, solo biblioteca estándar)."""
+
+    def setUp(self):
+        import catastro_edificios
+        self.C = catastro_edificios
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+
+    def test_gml(self):
+        zpath = os.path.join(self.d, "A.ES.SDGC.BU.42001.zip")
+        with zipfile.ZipFile(zpath, "w") as z:
+            z.writestr("A.ES.SDGC.BU.42001.building.gml", GML)
+            z.writestr("A.ES.SDGC.BU.42001.buildingpart.gml", "<x/>")
+        filas = list(self.C.procesar_zip(zpath))
+        self.assertEqual(len(filas), 2)
+        a, b = filas
+        self.assertEqual((a["ref"], a["epsg"], a["viviendas"], a["inmuebles"], a["uso"], a["estado"]),
+                         ("0001001AB0000A", 25830, "12", "14", "1_residential", "functional"))
+        self.assertEqual((a["x"], a["y"], a["huella_m2"]), (500010.0, 4600005.0, 196.0))   # 200 m² menos el patio de 4
+        self.assertEqual((a["anio_construccion"], a["sup_construida_m2"]), ("1975", "1400"))
+        self.assertEqual((b["epsg"], b["x"], b["huella_m2"], b["anio_construccion"]), (25830, 2.0, 16.0, ""))
+
+    def test_indices_y_ejecucion(self):
+        raiz = b"""<feed xmlns="http://www.w3.org/2005/Atom"><link rel="self" href="https://x/ES.SDGC.BU.atom.xml"/>
+<entry><link href="http://x/INSPIRE/buildings/42/ES.SDGC.bu.atom_42.xml"/></entry></feed>"""
+        prov = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><link rel="enclosure"
+ href="http://x/INSPIRE/buildings/42/42001-ABEJAR/A.ES.SDGC.BU.42001.zip"/></entry></feed>"""
+        self.assertEqual(self.C.provincias(raiz), {"42": "http://x/INSPIRE/buildings/42/ES.SDGC.bu.atom_42.xml"})
+        self.assertEqual(list(self.C.municipios(prov)), ["42001"])
+        zbytes = io.BytesIO()
+        with zipfile.ZipFile(zbytes, "w") as z:
+            z.writestr("A.ES.SDGC.BU.42001.building.gml", GML)
+
+        def pedir(url, destino=None, **kw):
+            if url.endswith(".zip"):
+                with open(destino, "wb") as f:
+                    f.write(zbytes.getvalue())
+                return None
+            return prov if "atom_42" in url else raiz
+
+        out = os.path.join(self.d, "salida")
+        from unittest import mock
+        with mock.patch.object(self.C, "pedir", side_effect=pedir), mock.patch("sys.stdout", io.StringIO()):
+            self.assertEqual(self.C.main(["--salida", out, "--provincias", "42"]), 0)
+            self.assertEqual(self.C.main(["--salida", out, "--provincias", "42"]), 0)   # reanuda: nada que hacer
+        import csv
+        import gzip
+        with gzip.open(os.path.join(out, "catastro_edificios_42.csv.gz"), "rt", encoding="utf-8") as f:
+            filas = list(csv.DictReader(f))
+        self.assertEqual([r["municipio_dgc"] for r in filas], ["42001", "42001"])
+        self.assertEqual(filas[0]["viviendas"], "12")
+        with open(os.path.join(out, "registro.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["municipios"]["42001"]["edificios"], 2)
 
 
 if __name__ == "__main__":

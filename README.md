@@ -312,6 +312,24 @@ agregar: se da la media ponderada de medianas, marcada como aproximada. Salida:
 la población de destino que aporta dato de renta) e `ine_malla.json` con las comprobaciones: población
 conservada, menos del 0,5 % fuera de la malla y medias nacionales iguales antes y después del reparto.
 
+### Modelo espacial · día 4: edificios del Catastro
+
+Los servidores del Catastro no responden desde el entorno en la nube, así que los edificios se descargan en
+un ordenador propio con `tools/espacial/catastro_edificios.py` (solo biblioteca estándar de Python, sin
+instalar nada; reanudable; una descarga a la vez con pausa entre peticiones):
+
+```bash
+python3 tools/espacial/catastro_edificios.py --prueba
+python3 tools/espacial/catastro_edificios.py
+```
+
+Deja un `catastro_edificios_PP.csv.gz` por provincia (un punto por edificio: huella, viviendas, inmuebles,
+uso, estado, año de construcción y superficie construida) que se copian a `.espacial/catastro/`. Navarra
+y el País Vasco no están (catastros forales). Uso previsto: las secciones que coinciden entre años
+conservan su dato propio sin cambios; los edificios solo sustituyen el reparto por superficie en las
+divididas, fusionadas o redibujadas, y además añaden variables nuevas a cada sección de la malla
+(viviendas, antigüedad de la edificación, peso del uso residencial).
+
 ### Serie histórica del Congreso por mesa (2016-2023)
 
 Los ZIP oficiales de resultados por mesa de Infoelectoral (`02201606_MESA.zip`, `02201904_MESA.zip`,

@@ -129,6 +129,31 @@ se le da a esa sección («de dato municipal»).</p>
 <table>{% for c in ine.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle }}</td></tr>{% endfor %}</table>
 </details>
 {% endif %}
+{% if cat %}
+<h2 id="catastro">Día 4 · Edificios del Catastro</h2>
+<p class="mut">{{ cat.fuente }}. Provincias con datos: {{ cat.variables.provincias|join:", " }}. Las secciones que coinciden entre
+años conservan su dato; los edificios solo cambian el reparto de las secciones divididas o redibujadas y añaden variables
+nuevas (elecciones/data/espacial/catastro_malla.parquet).</p>
+{% if cat.variables %}<table>
+<tr><th>Provincia</th><th class="n">Secciones</th><th class="n">Viviendas</th><th class="n">Secciones sin viviendas</th></tr>
+{% for p, q in cat.variables.por_provincia.items %}<tr><td>{{ p }}</td><td class="n">{{ q.secciones|es_num }}</td><td class="n">{{ q.viviendas|es_num }}</td><td class="n">{{ q.sin_viviendas|es_num }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% if cat.validacion %}<h3>Validación: reparto por superficie frente a reparto por viviendas</h3>
+<p>Error en {{ cat.validacion.divisiones|es_num }} divisiones: <b>{{ cat.validacion.error_superficie_pct|es_num:1 }} %</b> por superficie y
+<b>{{ cat.validacion.error_viviendas_pct|es_num:1 }} %</b> por viviendas
+(con referencia a 2 años o menos: {{ cat.validacion.error_superficie_cercanas_pct|es_num:1 }} % frente a {{ cat.validacion.error_viviendas_cercanas_pct|es_num:1 }} %,
+{{ cat.validacion.divisiones_cercanas }} divisiones). Método elegido: <b>{{ cat.validacion.metodo_elegido }}</b>.</p>
+<div style="overflow-x:auto"><table>
+<tr><th>Cartografía</th><th class="n">Divisiones</th><th class="n">Error superficie</th><th class="n">Error viviendas</th><th class="n">Mejora con viviendas</th><th class="n">Años hasta la referencia</th></tr>
+{% for a in cat.validacion.anios %}<tr><td>{{ a.anio }}</td><td class="n">{{ a.divisiones }}</td><td class="n">{{ a.error_superficie_pct|es_num:1 }} %</td>
+<td class="n">{{ a.error_viviendas_pct|es_num:1 }} %</td><td class="n">{{ a.mejora_viviendas }}</td><td class="n">{{ a.desfase_medio_anios|es_num:1 }}</td></tr>{% endfor %}
+</table></div>
+<p class="mut">{{ cat.validacion.nota }} Una misma división cuenta en cada cartografía anterior a ella.</p>{% endif %}
+{% if cat.contraste_censo %}{% with c=cat.contraste_censo %}<h3>Contraste con el censo de viviendas del INE ({{ c.periodo_censo }})</h3>
+<p>Catastro: <b>{{ c.catastro|es_num }}</b> viviendas; censo {{ c.periodo_censo }}: <b>{{ c.censo|es_num }}</b> (cociente {{ c.ratio|es_num:3 }},
+mediana por provincia {{ c.ratio_mediana|es_num:3 }}). Provincias fuera del rango 0,9–1,6: {% for f in c.fuera_de_rango %}{{ f.provincia }} ({{ f.ratio|es_num:2 }}){% if not forloop.last %}, {% endif %}{% empty %}ninguna{% endfor %}.</p>
+<p class="mut">{{ c.nota }} Fuente: {{ c.fuente_censo }}</p>{% endwith %}{% endif %}
+{% endif %}
 {{ mapa|json_script:"datos-mapa" }}
 <script>
 (function () {

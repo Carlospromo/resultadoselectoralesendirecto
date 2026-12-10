@@ -254,7 +254,7 @@ año entre las secciones del seccionado de 2026 (la malla) según la superficie 
 
 ```bash
 pip install -r tools/espacial/requirements.txt   # aparte de la web: pyshp, shapely, pyproj, pyarrow, duckdb
-python tools/espacial/pipeline.py                # descarga, normaliza, equivalencias y validación
+python tools/espacial/pipeline.py                # descarga, normaliza, equivalencias, validación, serie e INE
 ```
 
 * `fuentes.json` es el catálogo (URL, organismo, licencia y atribución de cada fuente). `descargar.py`
@@ -325,10 +325,33 @@ python3 tools/espacial/catastro_edificios.py
 
 Deja un `catastro_edificios_PP.csv.gz` por provincia (un punto por edificio: huella, viviendas, inmuebles,
 uso, estado, año de construcción y superficie construida) que se copian a `.espacial/catastro/`. Navarra
-y el País Vasco no están (catastros forales). Uso previsto: las secciones que coinciden entre años
+y el País Vasco tienen catastro foral: `tools/espacial/catastro_foral.py` descarga sus edificios INSPIRE
+(GeoAraba, b5m de Gipuzkoa, Riqueza Territorial de Navarra y Diputación de Bizkaia) con la misma salida y una
+columna más, las plantas; estos servidores sí responden desde la nube. Uso previsto: las secciones que coinciden entre años
 conservan su dato propio sin cambios; los edificios solo sustituyen el reparto por superficie en las
 divididas, fusionadas o redibujadas, y además añaden variables nuevas a cada sección de la malla
 (viviendas, antigüedad de la edificación, peso del uso residencial).
+
+`tools/espacial/edificios.py` (`preparar`, `variables`, `pesos`, `validar` o `todo`) procesa los ficheros
+que haya en `.espacial/catastro/`. Lleva los edificios a la proyección de la malla, normaliza el uso y
+estima las viviendas de los residenciales que no las traen (huella × plantas entre los m² por vivienda de
+su provincia; marcadas como estimadas). Escribe:
+
+* `elecciones/data/espacial/catastro_malla.parquet`: variables nuevas por sección (edificios, viviendas,
+  año medio de las viviendas, % anteriores a 1980 y desde 2000, plantas medias y peso residencial de la
+  huella).
+* `pesos_viviendas/AAAA.parquet`: para las secciones de origen que se reparten entre varias de la malla,
+  el peso por superficie y el peso por viviendas construidas hasta ese año.
+* `catastro.json`: la validación y el contraste. En cada división limpia se compara el reparto previsto con
+  la población que el INE publica para las secciones hijas, sin reparto. Con toda España (12,5 millones de
+  edificios del Catastro de la DGC más los cuatro forales, 25,8 millones de viviendas), en 19.659 divisiones
+  el error baja del 26,4 % (superficie) al 10,5 % (viviendas), y del 24,7 % al 5,8 % cuando la referencia
+  está a dos años o menos. Contraste con el último censo de viviendas por provincia de la API del INE (Censo
+  2011, tabla 3457): cociente 1,024 en total y entre 0,93 y 1,14 por provincia.
+
+`edificios.py` añade un paso `contraste` y la función `pesos_elegidos(año)`: si la validación elige
+viviendas, `serie.py` (día 2) e `ine.py` (día 3) usan esos pesos solo en las secciones que se reparten
+entre varias de la malla; las que coinciden conservan su dato propio sin ningún cambio.
 
 ### Serie histórica del Congreso por mesa (2016-2023)
 
@@ -347,6 +370,13 @@ reproduce los 350 escaños. Si falla algo grave, no se carga (salvo `--forzar`).
 blancos, mesas, mesas sin escrutar, votos por grupo (`parties.HIST_GROUPS`, por cabecera nacional: Unidas
 Podemos con sus confluencias, Más País con Compromís, Navarra Suma…) y votos por candidatura; el CERA va
 aparte. `/interno/mesas/` muestra la revisión de cada elección.
+
+Avisos que no impiden la carga: mesas del mismo municipio con resultados idénticos (más de 50 votantes;
+posible acta cargada dos veces: entre 10 y 43 grupos por elección, puntos de control y no pruebas de error)
+y, en julio de 2023, Toledo y Cantabria, donde el total provincial de Interior no es la suma de sus mesas
+(Toledo: +175 votos a candidaturas en las mesas, con 221 menos para el Frente Obrero y 280 más para el PP;
+Cantabria: +4 blancos y +12 nulos). Ninguna mesa ni pareja de mesas explica esas diferencias, que apuntan a
+correcciones del escrutinio general que no se trasladaron al fichero por mesa; se carga con `--forzar`.
 
 ### Distritos y barrios
 

@@ -117,7 +117,8 @@ def espacial(request):
     r = _espacial()
     serie = _espacial("serie_congreso")
     ine = _espacial("ine_malla")
-    ctx = {"usuario": request.interno_usuario, "r": r, "serie": serie, "ine": ine}
+    cat = _espacial("catastro")
+    ctx = {"usuario": request.interno_usuario, "r": r, "serie": serie, "ine": ine, "cat": cat}
     if ine:
         ctx["ine_fallos"] = [c for c in ine["comprobaciones"] if not c["ok"]]
         ctx["ine_correctas"] = sum(c["ok"] for c in ine["comprobaciones"])

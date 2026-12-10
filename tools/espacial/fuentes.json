@@ -365,6 +365,58 @@
    "referencia": "Edificios INSPIRE (Buildings) de los municipios de régimen común: huella, viviendas, uso, estado y año de construcción",
    "dia": 4,
    "nota": "No responde desde el entorno en la nube: se descarga en el ordenador del usuario con tools/espacial/catastro_edificios.py y se suben los ficheros por provincia. Sin Navarra ni País Vasco (catastros forales)."
+  },
+  {
+   "id": "catastro_foral_alava",
+   "grupo": "edificacion",
+   "anio": 2026,
+   "url": "https://geo.araba.eus/deskargak/INSPIRE/BU/GML/25830/BU_25830_GML.zip",
+   "organismo": "Diputación Foral de Álava",
+   "licencia": "CC BY 4.0",
+   "atribucion": "Fuente: Diputación Foral de Álava",
+   "local": ".espacial/catastro/catastro_edificios_PP.csv.gz",
+   "referencia": "Edificios INSPIRE 4.0 de Araba/Álava (un GML por municipio, EPSG:25830)",
+   "dia": 4,
+   "nota": "Se descarga con tools/espacial/catastro_foral.py (accesible desde la nube)."
+  },
+  {
+   "id": "catastro_foral_gipuzkoa",
+   "grupo": "edificacion",
+   "anio": 2026,
+   "url": "https://b5m.gipuzkoa.eus/inspire/download/GML/ES.GFA.BU.zip",
+   "organismo": "Diputación Foral de Gipuzkoa (b5m)",
+   "licencia": "CC BY-SA",
+   "atribucion": "Fuente: Gipuzkoako Foru Aldundia",
+   "local": ".espacial/catastro/catastro_edificios_PP.csv.gz",
+   "referencia": "Edificios INSPIRE 4.0 de Gipuzkoa (un GML provincial, EPSG:3042 con ejes norte-este)",
+   "dia": 4,
+   "nota": "Se descarga con tools/espacial/catastro_foral.py (accesible desde la nube)."
+  },
+  {
+   "id": "catastro_foral_navarra",
+   "grupo": "edificacion",
+   "anio": 2026,
+   "url": "https://filescartografia.navarra.es/2_CARTOGRAFIA_TEMATICA/2_7_CATASTRO/2_7_3_INSPIRE_ATOM/2_7_3_2_BU/Buildings_ServiceATOM_Navarra.xml",
+   "organismo": "Gobierno de Navarra, Registro de la Riqueza Territorial",
+   "licencia": "Reutilización libre con cita de la fuente",
+   "atribucion": "Fuente: Gobierno de Navarra, Registro de la Riqueza Territorial",
+   "local": ".espacial/catastro/catastro_edificios_PP.csv.gz",
+   "referencia": "Edificios INSPIRE 4.0 de Navarra (ATOM, un ZIP por municipio, EPSG:4258)",
+   "dia": 4,
+   "nota": "Se descarga con tools/espacial/catastro_foral.py (accesible desde la nube)."
+  },
+  {
+   "id": "catastro_foral_bizkaia",
+   "grupo": "edificacion",
+   "anio": 2026,
+   "url": "https://apli.bizkaia.eus/apps/Danok/INSPIRE/buildings.xml",
+   "organismo": "Diputación Foral de Bizkaia",
+   "licencia": "Reutilización libre con cita de la fuente",
+   "atribucion": "Fuente: Diputación Foral de Bizkaia",
+   "local": ".espacial/catastro/catastro_edificios_PP.csv.gz",
+   "referencia": "Edificios INSPIRE 4.0 de Bizkaia (ATOM, un ZIP por municipio, EPSG:4258)",
+   "dia": 4,
+   "nota": "Se descarga con tools/espacial/catastro_foral.py (accesible desde la nube)."
   }
  ]
 }

@@ -38,6 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from descargar import datos_dir  # noqa: E402
+from edificios import pesos_elegidos  # noqa: E402
 
 HIST = os.path.join(ROOT, "elecciones", "data", "historico")
 ESP = os.path.join(ROOT, "elecciones", "data", "espacial")
@@ -91,9 +92,11 @@ def main(argv=None):
         cobertura = {y: len(set(F) & set(T[y]["origen"])) for y in cand}
         y = max(cand, key=lambda y: (cobertura[y], y == anio))
         t = T[y]
+        pv = pesos_elegidos(y)       # secciones divididas: reparto por viviendas del Catastro
         pesos = collections.defaultdict(list)
         for o, dd, w, c in zip(t["origen"], t["destino"], t["peso"], t["clase"]):
-            pesos[o].append((dd, float(w), c in EXACTAS))
+            pesos[o].append((dd, pv.get((o, dd), float(w)), c in EXACTAS))
+        con_viv = len({o for o, _ in pv} & set(F))
         out = collections.defaultdict(lambda: collections.Counter())
         exact_c = collections.Counter()
         directas, perdidas = [], collections.defaultdict(collections.Counter)
@@ -160,6 +163,7 @@ def main(argv=None):
                       "pct_censo": round(pct_c, 3), "por_provincia": {p: dict(c) for p, c in sorted(perdidas.items())}},
             "origen": nac, "participacion_pct": round(orig["v"] / orig["c"] * 100, 2),
             "pct_bloques": {b: round(orig[b] / (orig["v"] - orig["n"]) * 100, 2) for b in BLOQUES},
+            "repartidas_por_viviendas": con_viv,
             "exacta_media": round(sum(exact_c.values()) / proj["c"], 4) if proj["c"] else None,
             "fuente": D["fuente"],
         })

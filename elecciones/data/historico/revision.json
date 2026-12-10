@@ -243,6 +243,12 @@
      "grave": false
     },
     {
+     "nombre": "Mesas del mismo municipio con resultados idénticos (posible acta duplicada)",
+     "ok": false,
+     "detalle": "14 grupos: [['23-055-04-008 -C', '23-055-04-008 -B'], ['23-069-01-001 -A', '23-069-01-001 -B'], ['41-058-03-007 -B', '41-058-03-007 -A'], ['41-079-01-004 -A', '41-079-01-004 -B'], ['06-083-06-006 -A', '06-083-06-009 -U']]",
+     "grave": false
+    },
+    {
      "nombre": "Municipios: mesas del 09 = municipios del 05",
      "ok": true,
      "detalle": "solo en mesas [], solo en 05 []",
@@ -381,7 +387,7 @@
      "grave": false
     }
    ],
-   "revisado": "2026-12-07T18:39:21+00:00"
+   "revisado": "2026-12-08T09:37:09+00:00"
   },
   "201904": {
    "fichero": "02201904_MESA.zip",
@@ -631,6 +637,12 @@
      "grave": false
     },
     {
+     "nombre": "Mesas del mismo municipio con resultados idénticos (posible acta duplicada)",
+     "ok": false,
+     "detalle": "19 grupos: [['04-079-02-021 -B', '04-079-02-027 -A'], ['41-091-07-046 -C', '41-091-07-046 -A'], ['07-016-01-003 -B', '07-016-01-003 -A'], ['08-231-01-006 -B', '08-231-01-004 -B'], ['30-016-10-028 -B', '30-016-10-028 -A']]",
+     "grave": false
+    },
+    {
      "nombre": "Municipios: mesas del 09 = municipios del 05",
      "ok": true,
      "detalle": "solo en mesas [], solo en 05 []",
@@ -769,7 +781,7 @@
      "grave": false
     }
    ],
-   "revisado": "2026-12-07T18:39:25+00:00"
+   "revisado": "2026-12-08T09:37:14+00:00"
   },
   "201911": {
    "fichero": "02201911_MESA.zip",
@@ -1032,6 +1044,12 @@
      "grave": false
     },
     {
+     "nombre": "Mesas del mismo municipio con resultados idénticos (posible acta duplicada)",
+     "ok": false,
+     "detalle": "10 grupos: [['04-098-01-001 -U', '04-098-02-001 -A'], ['41-091-09-067 -A', '41-091-09-067 -B'], ['41-092-02-004 -B', '41-092-02-004 -A'], ['07-047-02-001 -A', '07-047-02-001 -B'], ['08-015-09-021 -A', '08-015-09-023 -A']]",
+     "grave": false
+    },
+    {
      "nombre": "Municipios: mesas del 09 = municipios del 05",
      "ok": true,
      "detalle": "solo en mesas [], solo en 05 []",
@@ -1170,7 +1188,7 @@
      "grave": false
     }
    ],
-   "revisado": "2026-12-07T18:39:30+00:00"
+   "revisado": "2026-12-08T09:37:20+00:00"
   },
   "202307": {
    "fichero": "02202307_MESA.zip",
@@ -1447,6 +1465,12 @@
      "grave": false
     },
     {
+     "nombre": "Mesas del mismo municipio con resultados idénticos (posible acta duplicada)",
+     "ok": false,
+     "detalle": "43 grupos: [['04-902-01-014 -B', '04-902-01-043 -U'], ['11-022-06-006 -U', '11-022-06-007 -A'], ['11-032-01-001 -B', '11-032-04-002 -B'], ['14-021-02-019 -A', '14-021-02-032 -U'], ['18-084-01-002 -A', '18-084-01-003 -A']]",
+     "grave": false
+    },
+    {
      "nombre": "Municipios: mesas del 09 = municipios del 05",
      "ok": true,
      "detalle": "solo en mesas [], solo en 05 []",
@@ -1585,7 +1609,7 @@
      "grave": false
     }
    ],
-   "revisado": "2026-12-07T18:39:34+00:00"
+   "revisado": "2026-12-08T09:37:24+00:00"
   }
  }
 }

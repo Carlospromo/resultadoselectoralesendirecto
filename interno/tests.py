@@ -137,12 +137,22 @@ class AccesoTests(SimpleTestCase):
                           "malla_sin_renta": 1, "poblacion": 1000, "fuera": {},
                           "medias": {"renta_persona": 15000.5, "renta_hogar": 40000, "edad_media": 44.2}}],
                "comprobaciones": [{"nombre": "ADRH 2023: población conservada", "ok": True, "detalle": "", "obligatoria": True}]}
-        datos = {"resumen": resumen, "ine_malla": ine}
+        cat = {"fuente": "Catastro", "variables": {"provincias": ["31"], "por_provincia": {"31": {"secciones": 2, "viviendas": 1500, "sin_viviendas": 0}}},
+               "validacion": {"divisiones": 10, "error_superficie_pct": 26.7, "error_viviendas_pct": 14.2,
+                              "divisiones_cercanas": 3, "error_superficie_cercanas_pct": 23.2, "error_viviendas_cercanas_pct": 8.6,
+                              "metodo_elegido": "viviendas", "nota": "n", "anios": [{"anio": 2016, "divisiones": 10,
+                              "error_superficie_pct": 26.7, "error_viviendas_pct": 14.2, "mejora_viviendas": 7, "desfase_medio_anios": 4.1}]},
+               "contraste_censo": {"periodo_censo": 2011, "fuente_censo": "INE tabla 3457", "catastro": 1500, "censo": 1200,
+                                   "ratio": 1.25, "ratio_mediana": 1.25, "fuera_de_rango": [], "nota": "n"}}
+        datos = {"resumen": resumen, "ine_malla": ine, "catastro": cat}
         with mock.patch("interno.views._espacial", side_effect=lambda n="resumen": datos.get(n)):
             r = self.client.get(url)
         self.assertContains(r, "Día 3")
         self.assertContains(r, "15.000")
         self.assertContains(r, "1 de 1 comprobaciones correctas")
+        self.assertContains(r, "Día 4")
+        self.assertContains(r, "14,2 %")
+        self.assertContains(r, "Contraste con el censo de viviendas del INE (2011)")
 
     def test_pagina_mesas_historicas(self):
         url = reverse("interno:mesas")

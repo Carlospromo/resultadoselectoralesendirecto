@@ -1,4 +1,5 @@
-"""Día 1 del modelo espacial, de principio a fin: descarga, geometrías, equivalencias y validación.
+"""Modelo espacial de principio a fin: descarga, geometrías, equivalencias, validación (día 1), serie del
+Congreso (día 2) e indicadores del INE (día 3) en la malla.
 
     pip install -r tools/espacial/requirements.txt
     python tools/espacial/pipeline.py [--datos DIR] [--malla 2026] [--workers 4] [--sin-descarga]
@@ -18,6 +19,7 @@ sys.path.insert(0, HERE)
 import descargar  # noqa: E402
 import equivalencias  # noqa: E402
 import geometrias  # noqa: E402
+import ine  # noqa: E402
 import serie  # noqa: E402
 import validar  # noqa: E402
 
@@ -28,6 +30,7 @@ def main(argv=None):
     ap.add_argument("--malla", type=int, default=2026)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--sin-descarga", action="store_true", help="usar solo lo ya descargado")
+    ap.add_argument("--actualizar-ine", action="store_true", help="volver a pedir el ADRH a la API del INE")
     a = ap.parse_args(argv)
     base = ["--datos", a.datos] if a.datos else []
     if not a.sin_descarga:
@@ -38,7 +41,16 @@ def main(argv=None):
         sys.exit(f"Falta la cartografía de la malla ({a.malla})")
     equivalencias.main(base + ["--malla", str(a.malla), "--workers", str(a.workers)])
     rc = validar.main(base + ["--malla", str(a.malla)])
-    return rc or serie.main(base + ["--malla", str(a.malla)])   # día 2: serie del Congreso en la malla
+    rc = rc or serie.main(base + ["--malla", str(a.malla)])     # día 2: serie del Congreso en la malla
+    if rc:
+        return rc
+    d = descargar.datos_dir(a.datos)                              # día 3: ADRH del INE en la malla
+    if a.actualizar_ine or not os.path.exists(os.path.join(d, "ine", "adrh.json")):
+        if a.actualizar_ine and os.path.isdir(os.path.join(d, "ine", "tablas")):
+            import shutil
+            shutil.rmtree(os.path.join(d, "ine", "tablas"))      # la caché por tabla es solo para reanudar
+        ine.descargar(d)
+    return ine.proyectar(d, a.malla)
 
 
 if __name__ == "__main__":

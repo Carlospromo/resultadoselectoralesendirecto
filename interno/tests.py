@@ -173,6 +173,13 @@ class AccesoTests(SimpleTestCase):
         self.assertContains(r, "correcta")
         self.assertContains(r, "1 avisos")
         self.assertPrivado(r)
+        m = {**e, "eleccion": "municipales", "titulo": "Municipales", "fichero": "04202305_MESA.zip", "fecha": "2023-05-28",
+             "concejales": {"total": 16, "municipios_dhondt": 2, "municipios_sin_concejales": 0}}
+        with mock.patch("interno.views._revision_mesas", return_value={"elecciones": {"201911": e, "municipales_202305": m}}):
+            r = self.client.get(url)
+        self.assertContains(r, "Municipales · 2023-05-28")
+        self.assertContains(r, "Concejales (cabecera nacional)")
+        self.assertContains(r, "Congreso · 2019-11-10")
 
     def test_limite_de_intentos(self):
         for _ in range(5):

@@ -1,4 +1,7 @@
-"""Revisión técnica de un ZIP de resultados por mesa del Congreso (Infoelectoral, Ministerio del Interior).
+"""Revisión técnica de un ZIP de resultados por mesa de Infoelectoral (Ministerio del Interior).
+
+Tipos admitidos (primeros dos dígitos del nombre de los ficheros): 02 Congreso, 04 municipales y
+07 Parlamento Europeo. Las autonómicas no las publica Infoelectoral: cada comunidad tiene su formato.
 
     python tools/mesas/validar_infoelectoral.py ZIP [ZIP ...] [--informe salida.json] [--datos .espacial]
 
@@ -12,8 +15,12 @@ Comprueba, con el formato de FICHEROS.doc (posiciones fijas, ISO-8859-1):
 3. Agregación: mesas → municipio (05 y 06), municipios + CERA → provincia (07 y 08) y provincias →
    total nacional (07 y 08), en censo, mesas, blancos, nulos, votos a candidaturas y votos de cada
    candidatura.
-4. Escaños: D'Hondt con la barrera del 3 % por provincia, con los votos del 08, frente a los escaños del
-   08 y el total de 350.
+4. Escaños, según el tipo:
+   - Congreso: D'Hondt con la barrera del 3 % por provincia (votos y escaños del 08) y 350 en total;
+   - Parlamento Europeo: circunscripción única, D'Hondt sin barrera con el total nacional del 08;
+   - municipales: concejales del 06 por municipio; D'Hondt con barrera del 5 % donde se reparten 7 o
+     más (en los de 3 y 5 concejales hay listas abiertas). Es aviso, no fallo grave: los empates se
+     resuelven por sorteo y el fichero no lo recoge.
 5. Geografía (si hay cartografía normalizada en --datos): secciones de las mesas que existen en el
    seccionado del INE del mismo año.
 
@@ -28,6 +35,13 @@ import sys
 import zipfile
 
 TIPOS = {"01", "02", "03", "04", "05", "06", "07", "08", "09", "10"}
+
+# perfil de cada tipo de elección: nombre de los ficheros de salida, título y reparto de escaños
+PERFILES = {
+    "02": {"eleccion": "congreso", "titulo": "Congreso", "circunscripcion": "provincia", "barrera": 3.0},
+    "04": {"eleccion": "municipales", "titulo": "Municipales", "circunscripcion": "municipio", "barrera": 5.0},
+    "07": {"eleccion": "europeas", "titulo": "Parlamento Europeo", "circunscripcion": "nacional", "barrera": 0.0},
+}
 
 
 def n(s):
@@ -48,7 +62,9 @@ def leer(zpath):
         if z.testzip() is not None:
             raise ValueError("ZIP dañado")
         dats = {os.path.basename(x)[:2]: x for x in z.namelist() if x.upper().endswith(".DAT")}
-        return {t: z.read(f).decode("latin-1").splitlines() for t, f in dats.items()}, \
+        F = collections.defaultdict(list)
+        F.update({t: z.read(f).decode("latin-1").splitlines() for t, f in dats.items()})
+        return F, \
             {t: os.path.basename(f) for t, f in dats.items()}
 
 
@@ -64,9 +80,12 @@ def revisar(zpath, datos_dir=None):
     tipo_aamm = {nombres[t][2:8] for t in nombres}
     R.chk("Todos los ficheros son del mismo proceso", len(tipo_aamm) == 1, ", ".join(sorted(tipo_aamm)))
     proc = next(iter(tipo_aamm))
-    R.chk("Proceso de Congreso (tipo 02)", proc[:2] == "02", proc)
+    R.chk("Tipo de elección admitido (02 Congreso, 04 municipales, 07 Parlamento Europeo)", proc[:2] in PERFILES, proc)
+    if proc[:2] not in PERFILES:
+        return R
+    perfil = PERFILES[proc[:2]]
     anio, mes = 2000 + int(proc[2:4]), int(proc[4:6])
-    R.datos["proceso"] = {"anio": anio, "mes": mes}
+    R.datos["proceso"] = {"anio": anio, "mes": mes, "tipo": proc[:2], **perfil}
 
     # 1 · estructura
     ctl = F["01"][0]
@@ -191,10 +210,11 @@ def revisar(zpath, datos_dir=None):
               f"{len(mal_mun[f])} municipios, diferencia total {dif:+,}, p. ej. "
               f"{[(''.join(k), agg[k][f], mun05[k][f]) for k in mal_mun[f][:5]]}",
               grave=f != "censo")   # el censo de mesa y el municipal difieren levemente; los votos no
-    mun06 = collections.defaultdict(collections.Counter)
+    mun06, conc06 = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
     for x in F["06"]:
         if x[14:16] == "99":
             mun06[(x[9:11], x[11:14])][x[16:22]] += n(x[22:30]) or 0
+            conc06[(x[9:11], x[11:14])][x[16:22]] += n(x[30:33]) or 0
     malv = [k for k in mun06 if +mun06[k] != +aggv[k]]
     R.chk("Municipios: votos de cada candidatura (suma de mesas = 06)", not malv,
           f"{len(malv)} municipios, p. ej. {[''.join(k) for k in malv[:5]]}")
@@ -210,15 +230,17 @@ def revisar(zpath, datos_dir=None):
         elif x[11:13] != "99" and x[13] == "9":
             p07[x[11:13]] = rec
     p08, nac08, esc08 = collections.defaultdict(collections.Counter), collections.Counter(), collections.defaultdict(dict)
+    escnac = collections.Counter()
     for x in F["08"]:
         cod, v, e = x[14:20], n(x[20:28]) or 0, n(x[28:33]) or 0
         if x[9:11] == "99" and x[11:13] == "99":
             nac08[cod] += v
+            escnac[cod] += e
         elif x[11:13] != "99" and x[13] == "9":
             p08[x[11:13]][cod] += v
             if e:
                 esc08[x[11:13]][cod] = e
-    R.chk("52 circunscripciones en el 07", len(p07) == 52, str(len(p07)))
+    R.chk("52 provincias en el 07", len(p07) == 52, str(len(p07)), grave=perfil["eleccion"] == "congreso")
     aggp = collections.defaultdict(collections.Counter)
     aggpv = collections.defaultdict(collections.Counter)
     for (prov, mun), a in agg.items():
@@ -256,24 +278,59 @@ def revisar(zpath, datos_dir=None):
               f"{len(mal)} partidos: {[(cands.get(c, {}).get('siglas', c), a, b) for c, (a, b) in list(mal.items())[:5]]}")
 
     # 4 · escaños
-    mal_esc, total_esc = [], 0
-    for p, rec in p07.items():
-        validos = rec["blancos"] + rec["cand"]
-        ok = {c: v for c, v in p08[p].items() if v >= 0.03 * validos}
-        calc = dhondt(ok, rec["escanos"])
-        total_esc += rec["escanos"]
-        if calc != esc08[p]:
-            mal_esc.append((p, calc, esc08[p]))
-    R.chk("Escaños: D'Hondt con barrera del 3 % reproduce los del 08 en las 52 provincias", not mal_esc, f"{mal_esc[:3]}")
-    R.chk("Escaños: 350 en total", total_esc == 350, str(total_esc))
+    cab_siglas = lambda c: cands.get(cands[c]["cab_nac"], cands[c])["siglas"] if c in cands else c  # noqa: E731
     porpartido = collections.Counter()
+    if perfil["eleccion"] == "congreso":
+        mal_esc, total_esc = [], 0
+        for p, rec in p07.items():
+            validos = rec["blancos"] + rec["cand"]
+            ok = {c: v for c, v in p08[p].items() if v >= 0.03 * validos}
+            calc = dhondt(ok, rec["escanos"])
+            total_esc += rec["escanos"]
+            if calc != esc08[p]:
+                mal_esc.append((p, calc, esc08[p]))
+        R.chk("Escaños: D'Hondt con barrera del 3 % reproduce los del 08 en las 52 provincias", not mal_esc, f"{mal_esc[:3]}")
+        R.chk("Escaños: 350 en total", total_esc == 350, str(total_esc))
+        for p in esc08:
+            for c, e in esc08[p].items():
+                porpartido[cab_siglas(c)] += e
+    elif perfil["eleccion"] == "europeas":
+        total_esc = (nac07 or {}).get("escanos") or 0
+        calc = dhondt({c: v for c, v in nac08.items() if v > 0}, total_esc) if total_esc else {}
+        R.chk("Escaños: hay escaños en el total nacional del 07", total_esc > 0, str(total_esc))
+        R.chk("Escaños: D'Hondt nacional sin barrera reproduce los del 08", calc == {c: e for c, e in escnac.items() if e},
+              f"calculados {sorted(calc.items())[:6]} · fichero {sorted((c, e) for c, e in escnac.items() if e)[:6]}")
+        R.chk("Escaños: suma del 08 = total del 07", sum(escnac.values()) == total_esc, f"{sum(escnac.values())} / {total_esc}")
+        for c, e in escnac.items():
+            if e:
+                porpartido[cab_siglas(c)] += e
+    else:  # municipales
+        revisados, mal_esc, sin_conc = 0, [], []
+        for k, rec in mun05.items():
+            conc = sum(conc06[k].values())
+            if not conc:
+                sin_conc.append("".join(k))
+                continue
+            if conc < 7:   # listas abiertas (art. 184 LOREG): no hay D'Hondt
+                continue
+            validos = rec["blancos"] + rec["cand"]
+            ok = {c: v for c, v in mun06[k].items() if v > 0 and v >= perfil["barrera"] / 100 * validos}
+            revisados += 1
+            if dhondt(ok, conc) != {c: e for c, e in conc06[k].items() if e}:
+                mal_esc.append("".join(k))
+        R.datos["concejales"] = {"total": sum(sum(c.values()) for c in conc06.values()), "municipios_dhondt": revisados,
+                                 "municipios_sin_concejales": len(sin_conc)}
+        R.chk("Concejales: el 06 asigna concejales en todos los municipios del 05", not sin_conc,
+              f"{len(sin_conc)} municipios, p. ej. {sin_conc[:5]}", grave=False)
+        R.chk("Concejales: D'Hondt con barrera del 5 % reproduce el 06 (municipios con 7 o más)", not mal_esc,
+              f"{len(mal_esc)} de {revisados} municipios (empates por sorteo u otros), p. ej. {mal_esc[:5]}", grave=False)
+        for k in conc06:
+            for c, e in conc06[k].items():
+                if e:
+                    porpartido[cab_siglas(c)] += e
     votnac = collections.Counter()
-    for p in esc08:
-        for c, e in esc08[p].items():
-            porpartido[cands.get(cands[c]["cab_nac"], cands[c])["siglas"] if c in cands else c] += e
     for c, v in nac08.items():
-        sig = cands.get(cands[c]["cab_nac"], cands[c])["siglas"] if c in cands else c
-        votnac[sig] += v
+        votnac[cab_siglas(c)] += v
 
     # resumen nacional
     t = nac07 or {}
@@ -292,8 +349,9 @@ def revisar(zpath, datos_dir=None):
                 cer[f] += r[f]
     R.datos["cera"] = {"censo": cer["censo"], "votantes": cer["blancos"] + cer["nulos"] + cer["cand"]}
     sin_cera = {f: sum(m[f] for m in mesas.values()) for f in ("censo", "blancos", "nulos", "cand")}
-    R.datos["sin_cera"] = {"censo": sin_cera["censo"], "votantes": sin_cera["blancos"] + sin_cera["nulos"] + sin_cera["cand"],
-                           "participacion_pct": round((sin_cera["blancos"] + sin_cera["nulos"] + sin_cera["cand"]) / sin_cera["censo"] * 100, 2)}
+    vot_sc = sin_cera["blancos"] + sin_cera["nulos"] + sin_cera["cand"]
+    R.datos["sin_cera"] = {"censo": sin_cera["censo"], "votantes": vot_sc,
+                           "participacion_pct": round(vot_sc / sin_cera["censo"] * 100, 2) if sin_cera["censo"] else None}
     secciones = {k[0] + k[1] + k[2] + k[3][:3] for k in mesas}
     R.datos["secciones"] = len(secciones)
     R.datos["municipios"] = len(mun05)
@@ -333,7 +391,11 @@ def main(argv=None):
         fallos = [c for c in R.checks if not c["ok"]]
         graves += sum(c["grave"] for c in fallos)
         d = R.datos
-        print(f"\n== {R.nombre} · Congreso {d['proceso']['fecha']} ==")
+        if "fecha" not in d.get("proceso", {}):
+            print(f"\n== {R.nombre} · tipo no admitido ==")
+            graves += 1
+            continue
+        print(f"\n== {R.nombre} · {d['proceso']['titulo']} {d['proceso']['fecha']} ==")
         print(f"{len(R.checks) - len(fallos)} de {len(R.checks)} comprobaciones correctas")
         for c in fallos:
             print(("  FALLO " if c["grave"] else "  aviso ") + c["nombre"] + " · " + c["detalle"][:220])

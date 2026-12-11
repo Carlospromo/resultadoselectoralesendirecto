@@ -26,7 +26,7 @@
 
 <h2>Modelo espacial</h2>
 <p><a href="{% url 'interno:espacial' %}">Malla común de secciones y equivalencias entre años (día 1)</a></p>
-<p><a href="{% url 'interno:mesas' %}">Resultados por mesa del Congreso cargados (2016-2023) y su revisión técnica</a></p>
+<p><a href="{% url 'interno:mesas' %}">Resultados por mesa cargados (Congreso 2016-2023; municipales y europeas cuando se añadan) y su revisión técnica</a></p>
 
 <h2>Comprobaciones de la exportación</h2>
 <table>{% for c in publico.comprobaciones %}<tr><td>{% if c.ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td>{{ c.nombre }}</td><td class="mut">{{ c.detalle|truncatechars:120 }}</td></tr>{% endfor %}</table>

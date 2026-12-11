@@ -146,7 +146,7 @@ def _revision_mesas():
 @require_GET
 @auth.requiere_sesion
 def mesas_historicas(request):
-    """Resultados por mesa del Congreso cargados (2016-2023) y su revisión técnica."""
+    """Resultados por mesa cargados (Congreso, municipales y europeas) y su revisión técnica."""
     rev = _revision_mesas()
     elecciones = []
     for clave, e in ((rev or {}).get("elecciones") or {}).items():

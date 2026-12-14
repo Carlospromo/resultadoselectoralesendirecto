@@ -1,8 +1,11 @@
 import json
 import logging
 import os
+import tempfile
+import zipfile
 
 from django.conf import settings
+from django.contrib.auth.hashers import PBKDF2PasswordHasher
 
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -178,3 +181,85 @@ CIFRAS = {
     "votos_potenciales_a": "Votos potenciales (A)", "votos_potenciales_ab": "Votos potenciales (A+B)",
     "avisos_mesa": "Avisos de mesa", "casos_mesa": "Casos de mesa a revisar",
 }
+
+
+@require_GET
+@auth.privado
+def clave(request):
+    """Genera en el navegador la entrada de INTERNAL_USERS (PBKDF2-SHA256 con WebCrypto, como Django).
+
+    La contraseña no sale del navegador: la página no envía nada al servidor."""
+    return render(request, "interno/clave.html", {"iteraciones": PBKDF2PasswordHasher.iterations})
+
+
+SUBIDA_MAX = 60 * 1024 * 1024      # tamaño máximo descomprimido del conjunto de ficheros internos
+
+
+def _ficheros_subidos(subidos):
+    """{nombre: bytes} a partir de un ZIP o de JSON sueltos; ValueError con el motivo si algo no vale."""
+    permitidos = {n + ".json" for n in analisis.INTERNOS} | {"manifest.json"}
+    out = {}
+    for f in subidos:
+        if f.size > SUBIDA_MAX:
+            raise ValueError(f"{f.name}: demasiado grande")
+        if f.name.lower().endswith(".zip"):
+            try:
+                z = zipfile.ZipFile(f)
+            except zipfile.BadZipFile:
+                raise ValueError(f"{f.name}: no es un ZIP válido")
+            with z:
+                total = 0
+                for info in z.infolist():
+                    if info.is_dir():
+                        continue
+                    nombre = os.path.basename(info.filename)
+                    if nombre.startswith(".") or info.filename.startswith("__MACOSX"):
+                        continue          # restos del compresor de macOS
+                    if nombre not in permitidos:
+                        raise ValueError(f"{info.filename}: no es un fichero interno conocido")
+                    total += info.file_size
+                    if total > SUBIDA_MAX:
+                        raise ValueError(f"{f.name}: demasiado grande una vez descomprimido")
+                    out[nombre] = z.read(info)
+        elif f.name in permitidos:
+            out[f.name] = f.read()
+        else:
+            raise ValueError(f"{f.name}: no es un fichero interno conocido")
+    if not out:
+        raise ValueError("No se ha recibido ningún fichero")
+    for nombre, data in out.items():
+        try:
+            json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise ValueError(f"{nombre}: no es un JSON válido")
+    return out
+
+
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+@auth.requiere_sesion
+def subir_datos(request):
+    """Sube los ficheros internos (ZIP o JSON) al directorio de datos internos (el volumen en Railway)."""
+    base = analisis.internal_dir()
+    ctx = {"usuario": request.interno_usuario, "base": base, "error": None, "escritos": None,
+           "permitidos": sorted(list(analisis.INTERNOS) + ["manifest"])}
+    status = 200
+    if request.method == "POST":
+        try:
+            datos = _ficheros_subidos(request.FILES.getlist("ficheros"))
+            os.makedirs(base, exist_ok=True)
+            for nombre, data in datos.items():
+                fd, tmp = tempfile.mkstemp(dir=base, prefix=".subida-")
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(data)
+                os.replace(tmp, os.path.join(base, nombre))   # atómico: nunca queda un fichero a medias
+            analisis.clear_cache()
+            ctx["escritos"] = sorted(datos)
+            logger.info("Zona interna: %s sube %s", request.interno_usuario, ", ".join(sorted(datos)))
+        except ValueError as e:
+            ctx["error"], status = str(e), 400
+        except OSError as e:
+            ctx["error"], status = f"No se puede escribir en {base}: {e.strerror}", 500
+            logger.error("Zona interna: fallo al escribir en %s: %s", base, e)
+    ctx["disponibles"] = analisis.internos_disponibles()
+    return render(request, "interno/subir.html", ctx, status=status)

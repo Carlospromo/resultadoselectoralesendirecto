@@ -238,7 +238,10 @@ hay ningún bloque interno en lo público. Las de los datos internos se saltan s
 
 `/interno/` exige usuario y contraseña. Los usuarios se definen en `INTERNAL_USERS` con la contraseña ya
 cifrada; cada entrada se genera con `python manage.py clave_interna <usuario>` (pide la contraseña por
-teclado, mínimo 12 caracteres). En un fichero `.env`, pon el valor entre comillas simples por los `$`.
+teclado, mínimo 12 caracteres). En un fichero `.env`, pon el valor entre comillas simples por los `$`. Sin consola, `/interno/clave/` genera la
+misma entrada en el navegador (PBKDF2-SHA256 con WebCrypto; la contraseña no se envía al servidor).
+Los datos internos se suben, con sesión iniciada, en `/interno/datos/`: un ZIP o los JSON sueltos, solo con los
+nombres conocidos y JSON válido, escritos de forma atómica en `INTERNAL_DATA_DIR` (en Railway, el volumen).
 La sesión va en una cookie firmada, `HttpOnly`, `Secure` y `SameSite=Lax`, y caduca a las 8 horas
 (`INTERNAL_SESSION_HOURS`). Tras 5 fallos desde una IP, o 10 contra un mismo usuario, la entrada se bloquea
 15 minutos. Todas las respuestas llevan `Cache-Control: private, no-store` y `X-Robots-Tag: noindex`.

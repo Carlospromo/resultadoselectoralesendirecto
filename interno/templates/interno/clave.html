@@ -1,0 +1,63 @@
+{% extends "interno/base.html" %}
+{% block title %}Crear usuario{% endblock %}
+{% block content %}
+<div class="box" style="max-width:560px;margin:40px auto">
+  <h1>Crear un usuario de la zona interna</h1>
+  <p class="mut">La contraseña se cifra en este navegador y no se envía a ningún sitio. El resultado es la línea que
+  hay que pegar en la variable <b>INTERNAL_USERS</b> de Railway; si ya hay usuarios, añádela al final separada por una coma.</p>
+  <form id="f" autocomplete="off">
+    <label for="u">Usuario</label>
+    <input id="u" required maxlength="32" autocapitalize="none" autocomplete="off" placeholder="minúsculas, números, punto o guion">
+    <label for="c">Contraseña (mínimo 12 caracteres)</label>
+    <input id="c" type="password" required autocomplete="new-password">
+    <label for="r">Repite la contraseña</label>
+    <input id="r" type="password" required autocomplete="new-password">
+    <button class="btn" type="submit">Generar la línea</button>
+  </form>
+  <div id="err" class="aviso" role="alert" hidden></div>
+  <div id="ok" hidden>
+    <label for="out">Valor para INTERNAL_USERS</label>
+    <input id="out" readonly>
+    <button class="btn" type="button" id="copiar">Copiar</button>
+    <p class="mut">Después de guardar la variable, Railway redespliega solo. Entra en <a href="{% url 'interno:entrar' %}">/interno/entrar/</a>
+    con ese usuario y la contraseña.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var ITER = {{ iteraciones }};
+  var $ = function (id) { return document.getElementById(id); };
+  function fallo(t) { $("err").textContent = t; $("err").hidden = false; $("ok").hidden = true; }
+  function sal() {
+    var abc = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", b = new Uint8Array(22), s = "";
+    crypto.getRandomValues(b);
+    for (var i = 0; i < b.length; i++) s += abc[b[i] % abc.length];
+    return s;
+  }
+  $("f").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    $("err").hidden = true;
+    var u = $("u").value.trim().toLowerCase(), c = $("c").value;
+    if (!/^[a-z0-9._-]{2,32}$/.test(u)) return fallo("Usuario: de 2 a 32 caracteres en minúscula, números, punto, guion o guion bajo.");
+    if (c.length < 12) return fallo("La contraseña debe tener al menos 12 caracteres.");
+    if (c !== $("r").value) return fallo("Las contraseñas no coinciden.");
+    if (!window.crypto || !crypto.subtle) return fallo("Este navegador no permite cifrar aquí (hace falta HTTPS).");
+    $("f").querySelector("button").disabled = true;
+    try {
+      var s = sal(), enc = new TextEncoder();
+      var key = await crypto.subtle.importKey("raw", enc.encode(c), "PBKDF2", false, ["deriveBits"]);
+      var bits = await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: enc.encode(s), iterations: ITER}, key, 256);
+      var h = btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
+      $("out").value = u + ":pbkdf2_sha256$" + ITER + "$" + s + "$" + h;
+      $("ok").hidden = false;
+      $("c").value = ""; $("r").value = "";
+    } catch (e) { fallo("No se ha podido generar: " + e); }
+    $("f").querySelector("button").disabled = false;
+  });
+  $("copiar").addEventListener("click", function () {
+    $("out").select();
+    if (navigator.clipboard) navigator.clipboard.writeText($("out").value); else document.execCommand("copy");
+  });
+})();
+</script>
+{% endblock %}

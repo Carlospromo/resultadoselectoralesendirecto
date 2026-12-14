@@ -238,7 +238,10 @@ hay ningún bloque interno en lo público. Las de los datos internos se saltan s
 
 `/interno/` exige usuario y contraseña. Los usuarios se definen en `INTERNAL_USERS` con la contraseña ya
 cifrada; cada entrada se genera con `python manage.py clave_interna <usuario>` (pide la contraseña por
-teclado, mínimo 12 caracteres). En un fichero `.env`, pon el valor entre comillas simples por los `$`.
+teclado, mínimo 12 caracteres). En un fichero `.env`, pon el valor entre comillas simples por los `$`. Sin consola, `/interno/clave/` genera la
+misma entrada en el navegador (PBKDF2-SHA256 con WebCrypto; la contraseña no se envía al servidor).
+Los datos internos se suben, con sesión iniciada, en `/interno/datos/`: un ZIP o los JSON sueltos, solo con los
+nombres conocidos y JSON válido, escritos de forma atómica en `INTERNAL_DATA_DIR` (en Railway, el volumen).
 La sesión va en una cookie firmada, `HttpOnly`, `Secure` y `SameSite=Lax`, y caduca a las 8 horas
 (`INTERNAL_SESSION_HOURS`). Tras 5 fallos desde una IP, o 10 contra un mismo usuario, la entrada se bloquea
 15 minutos. Todas las respuestas llevan `Cache-Control: private, no-store` y `X-Robots-Tag: noindex`.
@@ -378,6 +381,29 @@ y, en julio de 2023, Toledo y Cantabria, donde el total provincial de Interior n
 Cantabria: +4 blancos y +12 nulos). Ninguna mesa ni pareja de mesas explica esas diferencias, que apuntan a
 correcciones del escrutinio general que no se trasladaron al fichero por mesa; se carga con `--forzar`.
 
+### Municipales y europeas por mesa (y autonómicas)
+
+El mismo importador admite los ZIP de Infoelectoral de municipales (tipo 04) y Parlamento Europeo
+(tipo 07); el tipo sale del nombre de los ficheros. Se dejan en `elecciones/data/raw/`
+(p. ej. `04202305_MESA.zip`, `07202406_MESA.zip`) y se cargan igual:
+
+```bash
+python tools/mesas/importar_historico.py elecciones/data/raw/07202406_MESA.zip elecciones/data/raw/04202305_MESA.zip
+```
+
+Las comprobaciones de estructura, aritmética y cuadre son las mismas; cambian los escaños. En europeas,
+D'Hondt sin barrera sobre el total nacional (circunscripción única). En municipales, los concejales del
+fichero 06 por municipio, con D'Hondt y barrera del 5 % donde se reparten 7 o más. Esta comprobación es un
+aviso, no un fallo grave: en los municipios de 3 y 5 concejales hay listas abiertas, y los empates se
+resuelven por sorteo. Las salidas son `europeas_AAAAMM.json` y `municipales_AAAAMM.json`; las de
+municipales llevan además `concejales` por municipio. En `revision.json` sus claves son
+`europeas_AAAAMM` y `municipales_AAAAMM`, y el Congreso conserva `AAAAMM`. `elecciones/tests_tipos_mesa.py`
+lo prueba con ZIP sintéticos. Las posiciones de los escaños (07, 08 y 06) hay que confirmarlas con el
+primer fichero real de cada tipo.
+
+Las autonómicas no se publican en Infoelectoral: cada comunidad difunde sus propios ficheros. Se añadirán con
+un adaptador por comunidad que produzca el mismo formato por sección, a medida que lleguen.
+
 ### Distritos y barrios
 
 Los distritos censales del INE solo tienen número. Para las 52 capitales de provincia, el nombre del
@@ -388,4 +414,4 @@ Donde OSM tiene el límite del barrio la asignación es exacta; donde solo tiene
 Se descartan los niveles poco fiables (menos de 4 nombres, menos del 60 % de las secciones o
 más de 25 «distritos»): quedan barrios en 36 capitales y distritos en 15.
 
-No implementado: Senado.
+No implementado: Senado. Desarrollos pendientes: `docs/pendientes.md`.

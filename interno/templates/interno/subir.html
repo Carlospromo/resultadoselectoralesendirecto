@@ -1,0 +1,22 @@
+{% extends "interno/base.html" %}
+{% load humanize_es %}
+{% block title %}Subir datos internos{% endblock %}
+{% block user %}<form method="post" action="{% url 'interno:salir' %}">{% csrf_token %}<a href="{% url 'interno:inicio' %}" style="color:#fff">Inicio</a> · <span>{{ usuario }}</span> <button type="submit">Salir</button></form>{% endblock %}
+{% block content %}
+<h1>Subir datos internos</h1>
+<p class="mut">Sube el ZIP de datos internos (o los JSON sueltos). Se guardan en <b>{{ base }}</b>, que en Railway debe ser el volumen
+(variable INTERNAL_DATA_DIR=/data/interno); si no, se pierden en el siguiente despliegue. Los ficheros con el mismo nombre se sustituyen.
+Admitidos: {% for p in permitidos %}{{ p }}.json{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+{% if base != "/data/interno" %}<div class="aviso">INTERNAL_DATA_DIR no es /data/interno: comprueba en Railway que apunta al volumen.</div>{% endif %}
+{% if error %}<div class="aviso" role="alert">{{ error }}</div>{% endif %}
+{% if escritos %}<p class="ok">Guardados: {{ escritos|join:", " }}.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="box">
+  {% csrf_token %}
+  <label for="f">ZIP o ficheros JSON</label>
+  <input id="f" type="file" name="ficheros" accept=".zip,.json" multiple required>
+  <button class="btn" type="submit" style="max-width:240px">Subir</button>
+</form>
+<h2>En el servidor ahora</h2>
+<table>{% for n, b in disponibles.items %}<tr><td>{{ n }}.json</td><td class="n">{{ b|es_num }} bytes</td></tr>{% empty %}<tr><td class="mut">Ningún fichero interno</td></tr>{% endfor %}</table>
+<p><a href="{% url 'interno:inicio' %}">Volver al inicio</a></p>
+{% endblock %}

@@ -4,7 +4,7 @@
 <div class="box" style="max-width:380px;margin:40px auto">
   <h1>Entrar</h1>
   <p class="mut">Documentación de uso interno. El acceso queda registrado.</p>
-  {% if not configurada %}<div class="aviso">La zona interna no tiene usuarios configurados en este servidor.</div>{% endif %}
+  {% if not configurada %}<div class="aviso">La zona interna no tiene usuarios configurados en este servidor. <a href="{% url 'interno:clave' %}">Crear un usuario</a>.</div>{% endif %}
   {% if error %}<div class="aviso" role="alert">{{ error }}</div>{% endif %}
   <form method="post" action="{% url 'interno:entrar' %}" autocomplete="on">
     {% csrf_token %}
@@ -15,5 +15,6 @@
     <input id="c" name="clave" type="password" autocomplete="current-password" required>
     <button class="btn" type="submit">Entrar</button>
   </form>
+  <p class="mut" style="margin-top:14px"><a href="{% url 'interno:clave' %}">Crear otro usuario o cambiar una contraseña</a></p>
 </div>
 {% endblock %}

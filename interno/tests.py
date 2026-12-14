@@ -173,6 +173,51 @@ class AccesoTests(SimpleTestCase):
         self.assertContains(r, "correcta")
         self.assertContains(r, "1 avisos")
         self.assertPrivado(r)
+        m = {**e, "eleccion": "municipales", "titulo": "Municipales", "fichero": "04202305_MESA.zip", "fecha": "2023-05-28",
+             "concejales": {"total": 16, "municipios_dhondt": 2, "municipios_sin_concejales": 0}}
+        with mock.patch("interno.views._revision_mesas", return_value={"elecciones": {"201911": e, "municipales_202305": m}}):
+            r = self.client.get(url)
+        self.assertContains(r, "Municipales · 2023-05-28")
+        self.assertContains(r, "Concejales (cabecera nacional)")
+        self.assertContains(r, "Congreso · 2019-11-10")
+
+    def test_pagina_crear_usuario(self):
+        r = self.client.get(reverse("interno:clave"))
+        self.assertEqual(r.status_code, 200)
+        self.assertPrivado(r)
+        self.assertContains(r, "crypto.subtle.deriveBits")
+        self.assertNotContains(r, "<form method=\"post\"")     # la contraseña no se envía al servidor
+
+    def _zip(self, ficheros):
+        import io
+        import zipfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for n, d in ficheros.items():
+                z.writestr(n, d)
+        return SimpleUploadedFile("datos_internos.zip", buf.getvalue(), content_type="application/zip")
+
+    def test_subir_datos_internos(self):
+        url = reverse("interno:subir-datos")
+        r = self.client.post(url, {"ficheros": self._zip({"melilla.json": "{}"})})
+        self.assertEqual(r.status_code, 302)                     # sin sesión no se sube nada
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "melilla.json")))
+        self.entrar()
+        self.assertContains(self.client.get(url), "pp_estrategia.json")
+        r = self.client.post(url, {"ficheros": self._zip({"datos/melilla.json": '{"a": 1}', "__MACOSX/._melilla.json": "x",
+                                                          "manifest.json": '{"envio": "z"}'})})
+        self.assertContains(r, "Guardados: manifest.json, melilla.json")
+        self.assertPrivado(r)
+        with open(os.path.join(self.tmp, "melilla.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"a": 1})
+        self.assertEqual(self.client.get(reverse("interno:api-datos", args=["melilla"])).json(), {"a": 1})
+        for malo, motivo in (({"otro.json": "{}"}, "no es un fichero interno"), ({"atipicas.json": "{roto"}, "no es un JSON"),
+                             ({"../../atipicas.py": "x"}, "no es un fichero interno")):
+            r = self.client.post(url, {"ficheros": self._zip(malo)})
+            self.assertContains(r, motivo, status_code=400)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "atipicas.json")))
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["manifest.json", "melilla.json", "pp_estrategia.json"])
 
     def test_limite_de_intentos(self):
         for _ in range(5):

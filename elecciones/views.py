@@ -155,5 +155,7 @@ def api_mesas_municipality(request, prov_code, muni_code):
 
 @require_GET
 def healthz(request):
-    """Comprobación de vida: no sale a la API."""
-    return JsonResponse({"ok": True, "api": api_client.status(), "data": store.diagnostics()})
+    """Comprobación de vida (la usa Railway): no sale a la API ni da detalles del servicio.
+
+    El estado de la API y de los datos se ve en la zona interna, con sesión."""
+    return JsonResponse({"ok": True})

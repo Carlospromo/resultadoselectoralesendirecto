@@ -81,7 +81,7 @@ Recomendadas: `DJANGO_SECRET_KEY`. El dominio público (`SITE_DOMAIN`, por defec
 `MAPBOX_TOKEN`, `REFRESH_INTERVAL`, `ENVIO_POLL_SECONDS`.
 
 El arranque (`Procfile` / `railway.json`) ejecuta `collectstatic` y gunicorn con 2 procesos y
-8 hilos; los estáticos los sirve WhiteNoise. Comprobación de vida en `/healthz` (no sale a la API).
+8 hilos; los estáticos los sirve WhiteNoise. Comprobación de vida en `/healthz` (no sale a la API y solo responde `{"ok": true}`; el estado de la API y del recuento está en la portada de `/interno/`). HSTS activo fuera de DEBUG (`SECURE_HSTS_SECONDS`, por defecto 3600). No hay administrador de Django.
 El manual de la API desaconseja desplegar sobre planes gratuitos.
 
 Para la zona interna: `INTERNAL_USERS` (usuarios con la contraseña cifrada) e `INTERNAL_DATA_DIR`
@@ -102,7 +102,7 @@ todas las sesiones.
 | `…/api/mesas/{prov}` | Municipios con mesas publicadas en el fichero de mesas de la provincia |
 | `…/api/mesas/{prov}/secciones` | Todas las secciones de la provincia con sus indicadores del INE (correlaciones) |
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
-| `/healthz` | Estado del servicio y del cortacircuitos |
+| `/healthz` | Comprobación de vida (`{"ok": true}`) |
 | `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
 | `/interno/mesas/` | Resultados por mesa del Congreso 2016-2023 y su revisión técnica |
 | `/interno/espacial/` | Malla común de secciones y equivalencias entre años (ver «Modelo espacial») |

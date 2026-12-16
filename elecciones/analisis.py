@@ -55,6 +55,24 @@ def secciones(prov):
     return _read(os.path.join(PUBLIC_DIR, "secciones", f"{prov}.json"))
 
 
+# Tipología de barrios del análisis (tools/informe/analisis_secciones.py)
+TIPOS = {"rural_env": "Rural envejecido", "rural": "Rural y pueblos", "acomodado": "Urbano acomodado",
+         "medio_alto": "Urbano medio-alto", "joven": "Barrio joven y familiar", "medio": "Urbano medio",
+         "inmigracion": "Barrio de inmigración", "popular": "Periferia popular"}
+
+
+@functools.lru_cache(maxsize=64)
+def por_seccion(prov):
+    """{cusec: {"typ", "dec", "pred", "res"}} del análisis público: tipo de barrio, decil de renta, % PP
+    esperado por el perfil de la sección (modelo con efectos de provincia) y desvío (real − esperado)."""
+    out = {}
+    for r in filas(prov):
+        d = {k: r.get(k) for k in ("typ", "dec", "pred", "res")}
+        if any(v is not None for v in d.values()):
+            out[r["id"]] = d
+    return out
+
+
 def filas(prov):
     data = secciones(prov)
     if not data:
@@ -98,5 +116,5 @@ def internos_disponibles():
 
 
 def clear_cache():
-    for f in (_publico, secciones, _interno):
+    for f in (_publico, secciones, por_seccion, _interno):
         f.cache_clear()

@@ -1114,6 +1114,8 @@ section[id], #kpis { scroll-margin-top: var(--anchor-offset, 120px); }
     max-width: 320px; }
 .sc-h4 select { padding: 3px 6px; font-size: 12px; max-width: 240px; }
 .sc-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.sc-aviso { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid #F2C200; background: rgba(242, 194, 0, 0.08); font-size: 13px; line-height: 1.45; }
+.sc-nc { color: #F2C200; cursor: help; }
 .sc-kpi { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; }
 .sc-kpi span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
 .sc-kpi strong { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 16px; color: var(--text-primary); }

@@ -45,7 +45,7 @@ navegador ──(cada 30 s)──► Django ──(solo si cambia el envío)─�
 | `tools/build_districts_geojson.py` | Genera los distritos de las siete grandes ciudades a partir de las secciones censales del INE |
 | `elecciones/mesas.py` | Ficheros de mesas (`/mesas/getEscrutinio` y `/mesas/getAvances`) → secciones censales |
 | `elecciones/ine.py` | Indicadores del INE por sección y municipio (ficheros de `elecciones/data/ine/`) |
-| `tools/build_sections_geojson.py` | Genera las secciones censales de toda España (INE, seccionado 2025), una por provincia |
+| `tools/build_sections_geojson.py` | Genera las secciones censales de toda España (INE, seccionado 2026, desde `.espacial/geom/2026.parquet`), una por provincia |
 | `tools/build_ine_data.py` | Descarga del INE el Atlas de Distribución de Renta de los Hogares por sección y municipio |
 | `tools/build_barrios.py` | Asigna distrito y barrio (OpenStreetMap, vía Nominatim) a las secciones de las 52 capitales |
 | `.mcp.json` | Registra el servidor MCP oficial del INE para los asistentes que trabajan en este repositorio |

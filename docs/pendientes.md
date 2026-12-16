@@ -26,10 +26,10 @@ circunscripción o por comunidad, según la comunidad).
 
 ## 2. Web pública
 
-- **Fase 1, sin empezar y lo siguiente.** Pasar el mapa de secciones a los contornos de 2026; con los de 2025
-  faltan 272 secciones. Añadir:
-  - columnas y modos de mapa: tipo de barrio, voto esperado, desvío y margen del ganador;
-  - avisos de comparabilidad, como Tenerife y las secciones no comparables, marcadas con †.
+- **Fase 1, hecha.** Mapa de secciones con los contornos de 2026 (faltan 124 secciones nuevas, frente a 272
+  con los de 2025); tipo de barrio, PP esperado, desvío y margen del ganador como columnas y modos del mapa;
+  avisos de comparabilidad (grupos sin votos en 2023 en la provincia, como VOX en Santa Cruz de Tenerife;
+  secciones no comparables marcadas con †; secciones sin contorno).
 - **Fase 2.** Página «Análisis» con los gráficos nacionales (deciles, edad, tipos de barrio, urbano/rural y
   comunidades), filtrable por comunidad y provincia.
 - **Fase 3.** Fichas territoriales, una página por capital.

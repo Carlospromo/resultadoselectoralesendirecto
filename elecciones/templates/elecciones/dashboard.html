@@ -332,6 +332,7 @@
                 </div>
                 <p id="sc-summary" class="an-summary">Elige una provincia y un municipio para ver el recuento mesa a mesa.</p>
                 <div id="sc-kpis" class="sc-kpis"></div>
+                <p id="sc-aviso" class="sc-aviso" hidden></p>
             </div>
             <div class="sc-mapbar">
                 <label>Colorear por
@@ -340,11 +341,17 @@
                             <option value="winner">Partido ganador y ventaja</option>
                             <option value="party">% voto a un partido</option>
                             <option value="participation">Participaci&oacute;n</option>
+                            <option value="margin">Margen del ganador</option>
                         </optgroup>
                         <optgroup label="Cambio frente a julio de 2023">
                             <option value="dparty">Variaci&oacute;n del voto a un partido</option>
                             <option value="dpart">Variaci&oacute;n de la participaci&oacute;n</option>
                             <option value="flip">Cambio de primera fuerza</option>
+                        </optgroup>
+                        <optgroup label="Perfil de la secci&oacute;n (an&aacute;lisis del 29N)">
+                            <option value="typ">Tipo de barrio</option>
+                            <option value="pred">Voto al PP esperado por el perfil</option>
+                            <option value="res">Desv&iacute;o del PP sobre lo esperado</option>
                         </optgroup>
                         <optgroup label="INE &middot; Atlas de renta de los hogares (2024)">
                             <option value="renta_persona">Renta neta media por persona</option>
@@ -430,7 +437,7 @@
                     comparados solo en las secciones que conservan c&oacute;digo y cuyo censo var&iacute;a entre un &minus;15 % y un +20 %; PSOE incluye sus federaciones, PP incluye UPN y Sumar/FA agrupa sus confluencias. Las mesas se suman por secci&oacute;n censal (provincia + municipio + distrito + secci&oacute;n),
                     el mismo c&oacute;digo que usa el INE. Los porcentajes de voto son sobre voto v&aacute;lido; la participaci&oacute;n, sobre el censo de residentes de la mesa.
                     Indicadores socioecon&oacute;micos: <span id="sc-ine-src">INE, Atlas de Distribuci&oacute;n de Renta de los Hogares</span>; una secci&oacute;n sin dato puede ser nueva o haber cambiado de l&iacute;mites
-                    desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2025.
+                    desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2026 (las secciones creadas despu&eacute;s no tienen contorno hasta el seccionado 2027). Tipo de barrio, voto al PP esperado y desv&iacute;o: an&aacute;lisis del 29N con los indicadores del INE; el modelo explica el % PP de cada secci&oacute;n por renta, edad, origen, hogares y tama&ntilde;o del municipio, dentro de su provincia. &dagger;: secci&oacute;n nueva o con un censo muy distinto al de julio de 2023, que no se compara.
                     <span id="sc-barrios-src"></span>
                 </p>
             </div>

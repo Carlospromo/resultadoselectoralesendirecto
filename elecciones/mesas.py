@@ -16,12 +16,13 @@ Son dos peticiones por provincia y solo cuando alguien consulta esa provincia;
 el resultado se guarda en la caché de Django.
 """
 
+import functools
 import logging
 
 from django.core.cache import cache
 
 import config
-from elecciones import api_client, ine
+from elecciones import analisis, api_client, ine
 from elecciones.parties import group_of
 
 logger = logging.getLogger(__name__)
@@ -210,8 +211,11 @@ def municipality(prov, muni_code):
     ine22 = ine.sections_ine(prov, 2022)
     named = names.get("sections", {})
     sections = []
+    an = analisis.por_seccion(prov)
     for s in mu["sections"]:
         row = dict(s)
+        if s["cusec"] in an:
+            row["an"] = an[s["cusec"]]
         row["ine"] = ine_secs.get(s["cusec"])
         if s["cusec"] in named:
             row["dname"], row["barrio"] = named[s["cusec"]]
@@ -237,7 +241,21 @@ def municipality(prov, muni_code):
         "ine": ine.metadata(prov),
         "ine_municipality": ine.municipality(prov, muni_code),
         "barrios_source": names.get("source"),
+        "tipos": analisis.TIPOS,
+        # grupos sin votos en julio de 2023 en la provincia (p. ej. VOX en Santa Cruz de Tenerife, cuya lista
+        # no concurrió): su variación frente a 2023 no es comparable
+        "sin_2023": _sin_2023(prov),
     }
+
+
+@functools.lru_cache(maxsize=64)
+def _sin_2023(prov):
+    tot = {}
+    for s in ine.mesas_2023(prov)["sections"].values():
+        for g, v in s["g"].items():
+            tot[g] = tot.get(g, 0) + v
+    principales = ("PP", "PSOE", "VOX", "SUMAR")
+    return [g for g in principales if not tot.get(g)] if tot else []
 
 
 def province_sections(prov):

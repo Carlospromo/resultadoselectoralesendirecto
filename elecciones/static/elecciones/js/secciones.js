@@ -160,6 +160,7 @@
             winner: w.i, winnerName: w.i != null ? st.data.parties[w.i].siglas : null,
             margin: w.i != null ? pctOf(w.first - w.second, valid) : null,
             ine: s.ine || {},
+            typ: s.an ? s.an.typ : null, pred: s.an ? s.an.pred : null, res: s.an ? s.an.res : null,
         };
         IND_KEYS.forEach(function (k) { r[k] = s.ine ? s.ine[k] : null; });
         st.top.forEach(function (p) { r["p" + p.i] = pctOf(s.votes[p.i] || 0, valid); });
@@ -180,10 +181,19 @@
             r.flip = w23.i != null && w26g != null && w23.i !== w26g ? w26g : null;
             st.top.forEach(function (p) {
                 var g = st.data.parties[p.i].group || "OTROS";
-                r["d" + p.i] = pctOf(r.g26[g] || 0, valid) - pctOf(pv.groups[g] || 0, valid23);
+                r["d" + p.i] = sin2023(g) ? null : pctOf(r.g26[g] || 0, valid) - pctOf(pv.groups[g] || 0, valid23);
             });
         }
         return r;
+    }
+
+    /** Grupos sin votos en julio de 2023 en la provincia: su variación no es comparable. */
+    function sin2023(g) { return !!(st.data && st.data.sin_2023 && st.data.sin_2023.indexOf(g) >= 0); }
+
+    function showAvisos(extra) {
+        var all = (st.avisos || []).concat(extra);
+        $("#sc-aviso").innerHTML = all.map(esc).join("<br>");
+        $("#sc-aviso").hidden = !all.length;
     }
 
     function filters() {
@@ -264,13 +274,16 @@
     function dot(color) { return '<span class="party-dot" style="background:' + esc(color) + '"></span>'; }
     function p2(v) { return num(v, 2); }
     function delta(v) { return v == null ? "—" : '<span style="color:' + (v > 0.05 ? "var(--positive)" : v < -0.05 ? "var(--negative)" : "inherit") + '">' + (v > 0 ? "+" : "") + num(v, 2) + "</span>"; }
+    function delta1(v) { return '<span style="color:' + (v >= 2 ? "var(--positive)" : v <= -2 ? "var(--negative)" : "inherit") + '">' + (v > 0 ? "+" : "") + num(v, 1) + "</span>"; }
     function short(s) { return s.length > 14 ? s.slice(0, 13) + "…" : s; }
 
     function renderSections() {
         var d = st.data, top = st.top.slice(0, 6), rows = st.filtered.slice();
         var named = rows.some(function (r) { return r.barrio || r.dname; });
         var cols = [
-            { id: "code", label: "Sección", title: "Distrito censal - sección", left: true, html: function (r) { return td(esc(r.code), "text-align:left"); } },
+            { id: "code", label: "Sección", title: "Distrito censal - sección († no comparable con julio de 2023)", left: true, html: function (r) {
+                return td(esc(r.code) + (r.cmp ? "" : ' <span class="sc-nc" title="' + (r.hasPrev ? "Sección modificada desde 2023 (censo muy distinto): no se compara" : "Sección nueva: sin datos de 2023") + '">†</span>'), "text-align:left;white-space:nowrap");
+            } },
         ];
         if (named) {
             cols.push({ id: "barrio", label: "Barrio", left: true, title: "Barrio según OpenStreetMap",
@@ -304,6 +317,12 @@
             cols.push({ id: k, label: esc(IND[k].short), title: IND[k].label + " (INE 2024)",
                 html: function (r) { return td(r[k] == null ? "—" : indFmt(r[k], k)); } });
         });
+        cols.push({ id: "typ", label: "Tipo de barrio", left: true, title: "Tipología del análisis: renta, edad, origen y tamaño del municipio",
+            html: function (r) { return td(r.typ ? esc((d.tipos || {})[r.typ] || r.typ) : "—", "text-align:left;white-space:nowrap"); } });
+        cols.push({ id: "pred", label: "PP esperado", title: "% de voto al PP esperado por el perfil de la sección (modelo con efectos de provincia)",
+            html: function (r) { return td(r.pred == null ? "—" : num(r.pred, 1)); } });
+        cols.push({ id: "res", label: "Desvío PP", title: "% PP real menos el esperado (puntos)",
+            html: function (r) { return td(r.res == null ? "—" : delta1(r.res)); } });
         if (!rows.length) { message("#sc-table", "Ninguna sección cumple los filtros"); }
         else drawTable("#sc-table", cols, rows, st.sort, function (r) {
             return ' data-key="' + r.key + '"' + (r.key === st.selected ? ' class="an-selected"' : "");
@@ -397,18 +416,23 @@
         if (metric === "dparty") {
             if (!r.cmp) return null;
             var g = st.data.parties[+$("#sc-party").value].group || "OTROS";
+            if (sin2023(g)) return null;
             return pctOf(r.g26[g] || 0, r.valid) - pctOf(r.g23[g] || 0, r.valid23);
         }
+        if (metric === "typ") return r.typ;
         return r[metric];
     }
 
     var CHANGE = ["#B2182B", "#E07B67", "#F4C5B5", "#5b6573", "#B5D9E6", "#5AA7C9", "#1F5F8B"];
     var CHANGE_CUTS = [-5, -2, -0.5, 0.5, 2, 5];
-    function changeScale(values) {
+    var RES_CUTS = [-10, -5, -2, 2, 5, 10];
+    var RES_NAMES = ["más de 10 pts por debajo", "5-10 pts por debajo", "2-5 pts por debajo", "lo esperado (±2)", "2-5 pts por encima", "5-10 pts por encima", "más de 10 pts por encima"];
+    function changeScale(values, cuts, names) {
         var v = values.filter(function (x) { return x != null && isFinite(x); });
         if (!v.length) return null;
-        var lo = [-Infinity].concat(CHANGE_CUTS), hi = CHANGE_CUTS.concat([Infinity]);
-        var names = ["cae más de 5 pts", "cae 2-5 pts", "cae 0,5-2 pts", "estable (±0,5)", "sube 0,5-2 pts", "sube 2-5 pts", "sube más de 5 pts"];
+        cuts = cuts || CHANGE_CUTS;
+        var lo = [-Infinity].concat(cuts), hi = cuts.concat([Infinity]);
+        names = names || ["cae más de 5 pts", "cae 2-5 pts", "cae 0,5-2 pts", "estable (±0,5)", "sube 0,5-2 pts", "sube 2-5 pts", "sube más de 5 pts"];
         return { classes: CHANGE.map(function (c, i) { return { lo: Math.max(lo[i], Math.min.apply(null, v)), hi: Math.min(hi[i], Math.max.apply(null, v)), color: c, name: names[i], fixedHi: hi[i] }; }),
             min: Math.min.apply(null, v), max: Math.max.apply(null, v), change: true };
     }
@@ -416,7 +440,10 @@
     function metricFmt(v, metric) {
         if (v == null) return "—";
         if (metric === "participation" || metric === "party") return num(v, 2) + " %";
-        if (metric === "dpart" || metric === "dparty") return (v > 0 ? "+" : "") + num(v, 2) + " pts";
+        if (metric === "dpart" || metric === "dparty" || metric === "res") return (v > 0 ? "+" : "") + num(v, metric === "res" ? 1 : 2) + " pts";
+        if (metric === "pred") return num(v, 1) + " %";
+        if (metric === "margin") return num(v, 2) + " pts";
+        if (metric === "typ") return (st.data.tipos || {})[v] || v;
         var m = IND[metric];
         return indFmt(v, metric) + (m.unit === "€" ? " €" : m.unit === "%" ? " %" : "");
     }
@@ -500,6 +527,9 @@
             if (r.flip == null) return Object.assign(base, { fillColor: "#8A98A8", fillOpacity: 0.22 });
             return Object.assign(base, { fillColor: GROUP_COLORS[r.flip] || NODATA, fillOpacity: 0.9 });
         }
+        if (st.metric === "typ") {
+            return Object.assign(base, { fillColor: r.typ ? TIPO_COLORS[r.typ] : NODATA, fillOpacity: r.typ ? 0.85 : 0.2 });
+        }
         var c = classOf(metricValue(r, st.metric), st.scale);
         return Object.assign(base, { fillColor: c == null ? NODATA : st.scale.classes[c].color, fillOpacity: c == null ? 0.35 : 0.88 });
     }
@@ -523,9 +553,11 @@
         } else {
             lines.push("<em>Sección nueva: sin datos de 2023</em>");
         }
-        if (st.metric !== "winner" && st.metric !== "participation" && st.metric !== "flip") {
+        if (["winner", "participation", "flip", "typ", "pred", "res"].indexOf(st.metric) < 0) {
             lines.push("<strong>" + esc(metricLabel()) + ": " + metricFmt(metricValue(r, st.metric), st.metric) + "</strong>");
         }
+        if (r.typ) lines.push("Tipo de barrio: " + esc((d.tipos || {})[r.typ] || r.typ));
+        if (r.pred != null) lines.push("PP esperado por el perfil: " + num(r.pred, 1) + " % · desvío " + (r.res > 0 ? "+" : "") + num(r.res, 1) + " pts");
         if (r.renta_persona != null && st.metric.indexOf("renta") !== 0) lines.push("Renta/persona: " + indFmt(r.renta_persona, "renta_persona") + " € · Edad media: " + num(r.edad_media, 1));
         return lines.join("<br>");
     }
@@ -534,6 +566,9 @@
         ADELANTE: "Adelante Andalucía", SALF: "SALF", PODEMOS: "Podemos", OTROS: "Otros" };
     var GROUP_COLORS = { PP: "#1F6FB2", PSOE: "#E3001B", VOX: "#5AB52B", SUMAR: "#C2185B", ERC: "#F5A623", JUNTS: "#00B3A4", BILDU: "#00A19A", PNV: "#2E8B57",
         BNG: "#7EC8E3", CC: "#F2C200", ADELANTE: "#3BA55C", SALF: "#6D4C41", PODEMOS: "#7B3FA0", OTROS: "#9AA5B1" };
+    var TIPO_COLORS = { rural_env: "#8C6D46", rural: "#C9A66B", acomodado: "#1F5F8B", medio_alto: "#5AA7C9", joven: "#4AC16D",
+        medio: "#B5C2CF", inmigracion: "#E07B67", popular: "#B2182B" };
+    var TIPO_ORDEN = ["acomodado", "medio_alto", "medio", "joven", "popular", "inmigracion", "rural", "rural_env"];
     function groupLabel(p) { return GROUP_NAMES[p.group] || p.siglas; }
 
     function metricLabel() {
@@ -542,6 +577,10 @@
         if (m === "participation") return "Participación";
         if (m === "winner") return "Partido ganador";
         if (m === "flip") return "Cambio de primera fuerza frente a 2023";
+        if (m === "margin") return "Margen del ganador sobre el segundo";
+        if (m === "typ") return "Tipo de barrio";
+        if (m === "pred") return "Voto al PP esperado por el perfil de la sección";
+        if (m === "res") return "Desvío del PP sobre lo esperado";
         if (m === "dpart") return "Variación de la participación frente a 2023";
         if (m === "dparty") return "Variación del voto a " + groupLabel(st.data.parties[+$("#sc-party").value]) + " frente a 2023";
         return IND[m].label;
@@ -554,12 +593,19 @@
         st.inFilter = {};
         st.filtered.forEach(function (r) { st.inFilter[r.key] = true; });
         var feats = geo.features.filter(function (f) { return f.properties.c.slice(0, 5) === st.muni; });
+        var conGeo = {};
+        feats.forEach(function (f) { conGeo[f.properties.c] = true; });
+        var sinGeo = Object.keys(st.rows).filter(function (k) { return !conGeo[k]; }).length;
+        showAvisos(sinGeo ? [fmt(sinGeo) + (sinGeo === 1 ? " sección nueva no tiene" : " secciones nuevas no tienen") +
+            " contorno en la cartografía del INE de 2026: está" + (sinGeo === 1 ? "" : "n") + " en la tabla pero no en el mapa."] : []);
         st.scale = null;
         if (st.metric !== "winner") {
             var method = $("#sc-class").value;
             var palette = st.metric === "party" ? partyRamp(d.parties[+$("#sc-party").value].color) : SEQ;
             var vals = st.filtered.map(function (r) { return metricValue(r, st.metric); });
-            st.scale = st.metric === "flip" ? null : (st.metric === "dpart" || st.metric === "dparty") ? changeScale(vals) : classify(vals, method, palette);
+            st.scale = st.metric === "flip" || st.metric === "typ" ? null
+                : st.metric === "res" ? changeScale(vals, RES_CUTS, RES_NAMES)
+                : (st.metric === "dpart" || st.metric === "dparty") ? changeScale(vals) : classify(vals, method, palette);
         }
         if (st.layer) st.map.removeLayer(st.layer);
         st.layer = L.geoJSON({ type: "FeatureCollection", features: feats }, {
@@ -612,19 +658,27 @@
                     return legendRow(GROUP_COLORS[g], "Pasa a " + esc(GROUP_NAMES[g]), fc[g], rows.length, 0.9);
                 }).join("") + legendRow("#8A98A8", "Mismo ganador que en 2023", same, rows.length, 0.5) +
                 (nc ? legendRow(NODATA, "No comparable con 2023", nc, rows.length, 0.6) : "") + "</div>";
+        } else if (st.metric === "typ") {
+            var tc = {}, sinTipo = 0;
+            rows.forEach(function (r) { if (r.typ) tc[r.typ] = (tc[r.typ] || 0) + 1; else sinTipo++; });
+            html = '<div class="sc-leg-title">Tipo de barrio <small>según renta, edad, origen y tamaño del municipio (INE)</small></div><div class="sc-leg-rows">' +
+                TIPO_ORDEN.filter(function (k) { return tc[k]; }).map(function (k) {
+                    return legendRow(TIPO_COLORS[k], esc((d.tipos || {})[k] || k), tc[k], rows.length, 0.85);
+                }).join("") + (sinTipo ? legendRow(NODATA, "Sin datos del INE", sinTipo, rows.length, 0.6) : "") + "</div>";
         } else if (!st.scale) {
             html = '<div class="sc-leg-title">' + esc(metricLabel()) + "</div><p class=\"sc-leg-empty\">Sin datos para esta magnitud en las secciones visibles.</p>";
         } else {
             var counts = st.scale.classes.map(function () { return 0; }), nodata = 0;
             rows.forEach(function (r) { var c = classOf(metricValue(r, st.metric), st.scale); if (c == null) nodata++; else counts[c]++; });
             var method = $("#sc-class").value;
-            var sub = st.scale.change ? "puntos; solo secciones comparables (mismo código y censo parecido)" : method === "diverging" ? "media de las secciones " + metricFmt(st.scale.mean, st.metric) + " · cortes a ±0,5 y ±1,5 desviaciones típicas (σ = " + metricFmt(st.scale.sd, st.metric) + ")"
+            var sub = st.metric === "res" ? "% PP real menos el esperado por renta, edad, origen, hogares y tamaño del municipio, dentro de su provincia"
+                : st.scale.change ? "puntos; solo secciones comparables (mismo código y censo parecido)" : method === "diverging" ? "media de las secciones " + metricFmt(st.scale.mean, st.metric) + " · cortes a ±0,5 y ±1,5 desviaciones típicas (σ = " + metricFmt(st.scale.sd, st.metric) + ")"
                 : method === "equal" ? "intervalos iguales" : "septiles: cada color agrupa ~1/7 de las secciones";
             html = '<div class="sc-leg-title">' + esc(metricLabel()) + " <small>" + esc(sub) + "</small></div>" +
                 '<div class="sc-leg-rows">' + st.scale.classes.map(function (c, i) {
                     var label = st.scale.change ? c.name : metricFmt(c.lo, st.metric) + " – " + metricFmt(c.hi, st.metric) + (c.name ? " · " + c.name : "");
                     return legendRow(c.color, esc(label), counts[i], rows.length, 0.88);
-                }).join("") + (nodata ? legendRow(NODATA, st.scale.change ? "No comparable con 2023" : "Sin dato", nodata, rows.length, 0.6) : "") + "</div>" +
+                }).join("") + (nodata ? legendRow(NODATA, st.scale.change && st.metric !== "res" ? "No comparable con 2023" : "Sin dato", nodata, rows.length, 0.6) : "") + "</div>" +
                 '<div class="sc-leg-range">Mínimo ' + metricFmt(st.scale.min, st.metric) + " · máximo " + metricFmt(st.scale.max, st.metric) + "</div>";
         }
         $("#sc-legend").innerHTML = html;
@@ -891,6 +945,13 @@
                 message("#sc-table", "Sin secciones");
                 return;
             }
+            var sin = (st.data.sin_2023 || []).map(function (g) { return GROUP_NAMES[g] || g; });
+            var nc = st.data.sections.filter(function (x) { return !(x.prev && x.prev.stable); }).length;
+            var avisos = [];
+            if (sin.length) avisos.push(sin.join(", ") + " no tuvo votos en esta provincia en julio de 2023 (su candidatura no concurrió): su variación frente a 2023 no se calcula.");
+            if (nc) avisos.push(fmt(nc) + " secciones (†) son nuevas o cambiaron mucho de censo desde 2023 y no se comparan.");
+            st.avisos = avisos;
+            showAvisos([]);
             st.top = partyOrder(st.data.parties, st.data.sections);
             st.rows = {};
             st.data.sections.forEach(function (s) { var r = rowFor(s); st.rows[r.key] = r; });
@@ -929,7 +990,7 @@
     function syncMapControls() {
         var m = $("#sc-metric").value;
         $("#sc-party-wrap").hidden = m !== "party" && m !== "dparty";
-        $("#sc-class-wrap").hidden = ["winner", "flip", "dpart", "dparty"].indexOf(m) >= 0;
+        $("#sc-class-wrap").hidden = ["winner", "flip", "dpart", "dparty", "typ", "res"].indexOf(m) >= 0;
     }
 
     $("#sc-province").addEventListener("change", function () { changeProvince(this.value); });

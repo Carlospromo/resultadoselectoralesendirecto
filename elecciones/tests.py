@@ -270,6 +270,51 @@ class MesasTests(SimpleTestCase):
         self.assertEqual(sec["avances"], [round((621 * 5104 + 646 * 5000) / 1267), 7069])
 
 
+    def test_municipio_con_analisis_y_comparabilidad(self):
+        """La respuesta del municipio lleva tipo de barrio, PP esperado y desvío, y los grupos sin 2023."""
+        from unittest import mock
+        from elecciones import analisis, mesas
+        esc = mesas.parse_escrutinio(self.ESCRUTINIO)
+        data = mesas.build_province("42", esc, mesas.parse_avances(self.AVANCES), Catalog([]))
+        an = {"4217301001": {"typ": "rural", "dec": 6, "pred": 41.2, "res": -3.5}}
+        with mock.patch.object(mesas, "get_province", return_value=data), \
+                mock.patch.object(analisis, "por_seccion", return_value=an):
+            r = mesas.municipality("42", "42173")
+        self.assertEqual(r["sections"][0]["an"], an["4217301001"])
+        self.assertEqual(r["tipos"]["rural"], "Rural y pueblos")
+        self.assertIn("sin_2023", r)
+        mesas._sin_2023.cache_clear()
+        self.assertEqual(mesas._sin_2023("38"), ["VOX"])     # la lista de VOX no concurrió en julio de 2023
+        self.assertEqual(mesas._sin_2023("28"), [])
+
+    def test_por_seccion_del_analisis_publico(self):
+        from elecciones import analisis
+        analisis.clear_cache()
+        d = analisis.por_seccion("28")
+        self.assertGreater(len(d), 4000)
+        x = next(iter(d.values()))
+        self.assertEqual(set(x), {"typ", "dec", "pred", "res"})
+        self.assertTrue(set(v["typ"] for v in d.values() if v["typ"]) <= set(analisis.TIPOS))
+
+
+class GeometriasSeccionesTests(SimpleTestCase):
+    """GeoJSON públicos de secciones: seccionado 2026 (tools/build_sections_geojson.py)."""
+
+    def test_cubren_el_recuento(self):
+        import glob
+        import json
+        import os
+        base = os.path.join(os.path.dirname(__file__), "static", "elecciones", "data", "sections")
+        geo = set()
+        for f in glob.glob(os.path.join(base, "*.geojson")):
+            with open(f, encoding="utf-8") as fh:
+                geo |= {x["properties"]["c"] for x in json.load(fh)["features"]}
+        from elecciones import analisis
+        ids = {r["id"] for p in range(1, 53) for r in analisis.filas(f"{p:02d}")}
+        self.assertEqual(len(geo), 36669)
+        self.assertLessEqual(len(ids - geo), 124)     # secciones nuevas sin contorno hasta el seccionado 2027
+
+
 class BarriosTests(SimpleTestCase):
     def test_nombres_de_nominatim(self):
         import importlib.util

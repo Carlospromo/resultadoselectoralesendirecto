@@ -1177,3 +1177,82 @@ section[id], #kpis { scroll-margin-top: var(--anchor-offset, 120px); }
     .sc-leg-rows { grid-template-columns: 1fr; }
     .sc-scatter { height: 300px; }
 }
+
+/* Tabla de secciones en móvil: se ocultan las columnas secundarias (mesas, avances, indicadores, decil y PP esperado) */
+@media (max-width: 760px) { #sc-table .sc-hm, #sc-mesas .sc-hm { display: none; } }
+
+/* ============================================================
+   PÁGINA «ANÁLISIS» (prefijo ap-)
+   ============================================================ */
+.ap-controles { position: sticky; top: 107px; z-index: 998; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
+    padding: 10px 24px; background: rgba(17,25,32,0.96); border-bottom: 1px solid var(--border-subtle); }
+.ap-ctl { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.ap-ctl select { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-medium); border-radius: 6px;
+    padding: 7px 10px; font-size: 13px; font-family: inherit; max-width: 300px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; text-transform: none; letter-spacing: 0; }
+.ap-chips button { --c: #4DC9E6; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-medium);
+    border-radius: 999px; padding: 5px 12px; font: 500 12px var(--font-main); cursor: pointer; }
+.ap-chips button:hover { color: var(--text-primary); border-color: var(--c); }
+.ap-chips button.on { color: #fff; background: var(--c); border-color: var(--c); }
+.ap-chips-sm button { padding: 3px 10px; font-size: 11px; }
+.ap-chips-sm button.on { --c: var(--brand-primary-light); }
+.ap-main { max-width: 1280px; margin: 0 auto; padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 16px; }
+.ap-main section[id] { scroll-margin-top: 170px; }
+.ap-intro { font-size: 13px; color: var(--text-secondary); line-height: 1.6; max-width: 900px; }
+.ap-panel { padding-bottom: 14px; }
+.ap-panel > .ap-chart, .ap-panel > .ap-two, .ap-panel > .ap-grid3, .ap-panel > .ap-kpis, .ap-panel > .ap-matriz-wrap,
+.ap-panel > .comparison-table-wrap, .ap-panel > .ap-nota { margin: 14px 18px 0; }
+.ap-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.ap-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; }
+.ap-panel figure { margin: 0; min-width: 0; }
+.ap-panel figcaption { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; min-height: 2.6em; }
+.ap-chart { width: 100%; min-width: 0; }
+.ap-chart svg { display: block; overflow: visible; }
+.ap-lbl { fill: var(--text-secondary); font: 11px var(--font-main); }
+.ap-val { fill: var(--text-primary); font: 500 10.5px var(--font-mono); }
+.ap-sub { fill: var(--text-muted); font: 10px var(--font-mono); }
+.ap-sub.pos { fill: var(--positive); } .ap-sub.neg { fill: var(--negative); }
+.ap-axis { stroke: var(--border-medium); }
+.ap-vacio { color: var(--text-muted); font-size: 12px; padding: 12px 0; }
+.ap-nota { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+.ap-nota a, .ap-pie a { color: #4DC9E6; }
+.ap-pie { padding: 0 4px; }
+.ap-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.ap-kpi { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; }
+.ap-kpi-l { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ap-kpi-v { font: 600 20px var(--font-mono); color: var(--text-primary); }
+.ap-kpi-s { font-size: 11px; color: var(--text-secondary); }
+.ap-mx { border-collapse: separate; border-spacing: 4px; width: 100%; max-width: 760px; table-layout: fixed; }
+.ap-mx th { font-size: 11px; color: var(--text-secondary); font-weight: 500; text-align: center; padding: 4px; }
+.ap-mx th small, .ap-mx td small { display: block; font-size: 10px; color: var(--text-muted); font-weight: 400; }
+.ap-mx tbody th { text-align: right; width: 22%; }
+.ap-mx td { text-align: center; padding: 12px 6px; border-radius: 6px; color: #fff; font-family: var(--font-mono); }
+.ap-mx td b { display: block; font-size: 16px; }
+.ap-mx td span { font-size: 11px; opacity: 0.9; }
+.ap-mx td small { color: rgba(255,255,255,0.75); }
+.ap-mx td.vacia { background: var(--bg-elevated); color: var(--text-muted); }
+.ap-tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ap-tabla th { text-align: right; padding: 7px 8px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.ap-tabla td { text-align: right; padding: 6px 8px; font-family: var(--font-mono); border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.ap-tabla th:first-child, .ap-tabla td:first-child { text-align: left; font-family: var(--font-main); }
+.ap-tabla td.on { color: #4DC9E6; font-weight: 600; }
+.ap-tabla td.pos { color: var(--positive); } .ap-tabla td.neg { color: var(--negative); }
+.ap-tabla tr.ap-pocas td { opacity: 0.45; }
+.ap-tabla tr.ap-link { cursor: pointer; }
+.ap-tabla tr.ap-link:hover td, .ap-tabla tr.ap-link:focus td { background: rgba(77,201,230,0.08); }
+.ap-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+body.ap-cargando .ap-main { opacity: 0.55; transition: opacity .2s; }
+@media (max-width: 1024px) { .ap-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+    .ap-controles { position: static; padding: 10px 14px; }
+    .ap-ctl { flex-wrap: wrap; width: 100%; }
+    .ap-ctl select { max-width: none; width: 100%; font-size: 15px; }
+    .ap-main { padding: 12px 12px 24px; }
+    .ap-two, .ap-grid3 { grid-template-columns: minmax(0, 1fr); }
+    .ap-panel > .ap-chart, .ap-panel > .ap-two, .ap-panel > .ap-grid3, .ap-panel > .ap-kpis, .ap-panel > .ap-matriz-wrap,
+    .ap-panel > .comparison-table-wrap, .ap-panel > .ap-nota { margin: 12px 12px 0; }
+    .ap-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ap-mx td { padding: 8px 2px; } .ap-mx td b { font-size: 13px; }
+    .ap-figcaption { min-height: 0; }
+}

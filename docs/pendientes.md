@@ -30,8 +30,10 @@ circunscripción o por comunidad, según la comunidad).
   con los de 2025); tipo de barrio, PP esperado, desvío y margen del ganador como columnas y modos del mapa;
   avisos de comparabilidad (grupos sin votos en 2023 en la provincia, como VOX en Santa Cruz de Tenerife;
   secciones no comparables marcadas con †; secciones sin contorno).
-- **Fase 2.** Página «Análisis» con los gráficos nacionales (deciles, edad, tipos de barrio, urbano/rural y
-  comunidades), filtrable por comunidad y provincia.
+- **Fase 2, hecha.** Página «Análisis» (`/elecciones/generales-2026/analisis/`) con renta, matriz renta × edad,
+  edad y hogares, tipos de barrio, urbano/rural y desglose territorial, filtrable por comunidad, provincia y
+  partido. Mejoras de la fase 1: color del tipo «muy acomodado» más legible, columnas secundarias de la tabla
+  de secciones ocultas en móvil, informe PDF regenerado con la tipología nueva.
 - **Fase 3.** Fichas territoriales, una página por capital.
 - **Fase 4.** Matriz de transferencias con filtros y simulador de escaños.
 - **Fase 6.**

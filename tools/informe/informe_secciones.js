@@ -234,7 +234,7 @@ function fillOpen() {
   set("El voto según el origen de la población", 3, "c3", `VOX sube ${ppa(dsh(q("q_pct_espanola")[0].cmp, "VOX"))} en los barrios con más población extranjera y ${ppa(dsh(q("q_pct_espanola")[4].cmp, "VOX"))} en los que menos tienen. Su avance no depende de cuánta inmigración hay en el barrio.`);
   set("La participación: quién se movilizó", 4, "c4", `La participación pasa del ${pct(CMP.part23)} al ${pct(CMP.part)}. La distancia entre los barrios más ricos y los más pobres se estrecha de ${dec(D10.cmp.part23 - D1.cmp.part23, 1)} a ${dec(D10.cmp.part - D1.cmp.part, 1)} puntos.`);
   set("Qué ha cambiado en los barrios", 5, "c5", `Entre 2022 y 2024 cambian la renta, la edad y el origen de la población de casi todas las secciones. Este capítulo comprueba si el voto se mueve con ellas.`);
-  set("Ocho tipos de barrio", 6, "c6", `El PP es más fuerte en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y en el urbano acomodado (${pct(sh(typ("acomodado").all, "PP"))}). El PSOE cede sobre todo en la periferia popular: ${ppu(dsh(typ("popular").cmp, "PSOE"))}.`);
+  set("Nueve tipos de barrio", 6, "c6", `El PP es más fuerte en el urbano muy acomodado (${pct(sh(typ("muy_acomodado").all, "PP"))}) y en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}). El PSOE cede sobre todo en la periferia popular: ${ppu(dsh(typ("popular").cmp, "PSOE"))}.`);
   set("Voto urbano y voto rural", 7, "c7", `El PP gana ${ppa(dsh(urb[4].cmp, "PP"))} en las ciudades de más de 250.000 habitantes y pierde ${ppa(dsh(urb[0].cmp, "PP"))} en los municipios de menos de 2.000.`);
   set("Comunidades y provincias comparadas", 8, "c8", `Las mismas pautas, comunidad a comunidad y provincia a provincia: dónde la renta ordena más el voto y dónde gana o pierde secciones el PP.`);
   set("El Partido Popular a fondo", 9, "c9", `El perfil del barrio y la provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% del voto al PP; la provincia sola, el ${Math.round(P.model.r2_prov_only * 100)}${NB}%. Hay ${fmt(P.swing.n)} secciones donde queda segundo a menos de 5 puntos y ${fmt(P.fragile.n)} donde gana por menos de 5.`);
@@ -287,7 +287,7 @@ function resumen() {
     body: `<p class="key">El PP tiene el electorado más fiel y un techo claro: gana donde hay renta y edad, y no llega a los barrios que más han cambiado su voto. Con la participación en máximos, cada voto nuevo hay que ganárselo a otro partido.</p>
     <div class="rs">
     <h3>Lo que el PP tiene</h3>
-    <p>Un votante que repite${N ? ` (${pct(f("PP", "PP"))})` : ""} y una base sólida en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y en el urbano acomodado (${pct(sh(typ("acomodado").all, "PP"))}). Perfil del barrio y provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% de su voto (la provincia sola, el ${Math.round(P.model.r2_prov_only * 100)}${NB}%): se sabe con bastante precisión dónde debería estar más alto y no lo está.</p>
+    <p>Un votante que repite${N ? ` (${pct(f("PP", "PP"))})` : ""} y una base sólida en el urbano muy acomodado (${pct(sh(typ("muy_acomodado").all, "PP"))}) y en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}). Perfil del barrio y provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% de su voto (la provincia sola, el ${Math.round(P.model.r2_prov_only * 100)}${NB}%): se sabe con bastante precisión dónde debería estar más alto y no lo está.</p>
     <h3>Lo que le falta</h3>
     <p>Barrios populares, jóvenes y pueblos. En el decil más pobre se queda en el ${pct(sh(D1.all, "PP"))} y baja; en la periferia popular, en el ${pct(sh(typ("popular").all, "PP"))}. En los barrios más jóvenes VOX ya alcanza el ${pct(sh(qe[0].all, "VOX"))}. Y en los municipios pequeños pierde voto frente a 2023.</p>
     <h3>De dónde puede venir el crecimiento</h3>
@@ -438,7 +438,7 @@ function chCambio() {
 // ═════════ 6 · Tipología ═════════
 function chTipos() {
   const T = R.types;
-  page({ anchor: "tipos", label: "6 · Tipología de secciones", region: "6 · Tipología", chapter: "Ocho tipos de barrio", chapterSmall: "Capítulo 6",
+  page({ anchor: "tipos", label: "6 · Tipología de secciones", region: "6 · Tipología", chapter: "Nueve tipos de barrio", chapterSmall: "Capítulo 6",
     kicker: "Clasificación de todas las secciones por su perfil", title: "Dónde está cada voto",
     lead: "Cada sección se asigna a un tipo según el tamaño de su municipio, su decil de renta, su edad media, el peso de los menores y el de la población extranjera. Las reglas están en la metodología.",
     body: `<table class="dense"><thead><tr><th class="l">Tipo</th><th>% censo</th><th>Renta</th><th>Edad</th><th>% esp.</th>${MAIN.map(k => `<th>${dot(GC[k])}${GL[k]}</th><th>Δ</th>`).join("")}<th class="sep">Partic.</th></tr></thead><tbody>
@@ -446,7 +446,7 @@ function chTipos() {
     <div class="two" style="margin-top:5mm"><div><h3>De dónde salen los votos del PP</h3>${hbars(T.map(t => ({ label: t.label, value: t.pp_share_of_votes, color: GC.PP })), { fmt: v => pct(v), lab: 110 })}</div>
       <div><h3>Variación del PP por tipo (pts)</h3>${hbars(T.map(t => ({ label: t.label, value: dsh(t.cmp, "PP"), color: dsh(t.cmp, "PP") >= 0 ? GC.PP : C.coral })), { fmt: v => pp(v), lab: 110 })}</div></div>
     ${list([
-      `Los barrios acomodados aportan casi uno de cada cuatro votos del PP (${pct(T.find(t => t.k === "acomodado").pp_share_of_votes)}) con el ${pct(T.find(t => t.k === "acomodado").pc)} del censo, y es donde más crece.`,
+      (() => { const ma = T.find(t => t.k === "muy_acomodado"), ac = T.find(t => t.k === "acomodado"); return `Los barrios acomodados y muy acomodados (deciles de renta 9 y 10) aportan el ${pct(ma.pp_share_of_votes + ac.pp_share_of_votes)} de los votos del PP con el ${pct(ma.pc + ac.pc)} del censo, y es donde más crece (${pp(dsh(ma.cmp, "PP"))} y ${pp(dsh(ac.cmp, "PP"))}).`; })(),
       `La periferia popular es el tipo más disputado: el PSOE cae ${ppa(dsh(T.find(t => t.k === "popular").cmp, "PSOE"))} y VOX sube ${ppa(dsh(T.find(t => t.k === "popular").cmp, "VOX"))}, hasta el ${pct(sh(T.find(t => t.k === "popular").all, "VOX"))}.`,
       `El rural envejecido sigue siendo del PP (${pct(sh(T.find(t => t.k === "rural_env").all, "PP"))}), pero es donde más retrocede junto a los barrios populares y de inmigración.`])}` });
 }
@@ -1510,11 +1510,11 @@ function chEjecutivo() {
         `<b>Más voto donde hay más edad.</b> ${pct(sh(qe[4].all, "PP"))} en el quinto de barrios más envejecidos; ${pct(sh(qe[0].all, "PP"))} en el más joven, donde VOX alcanza el ${pct(sh(qe[0].all, "VOX"))}.`,
         `<b>Mejora donde ya era fuerte.</b> Sube ${ppa(dsh(D10.cmp, "PP"))} en el decil más rico y baja ${ppa(dsh(D1.cmp, "PP"))} en el más pobre.`,
         `<b>Ciudad frente a pueblo.</b> Gana ${ppa(dsh(urb[4].cmp, "PP"))} en las ciudades de más de 250.000 habitantes y pierde ${ppa(dsh(urb[0].cmp, "PP"))} en los municipios de menos de 2.000.`])}</div></div>
-    <h3 style="margin-top:4mm">Ocho tipos de barrio</h3>
+    <h3 style="margin-top:4mm">Nueve tipos de barrio</h3>
     ${catTable(R.types.map(t => ({ ...t, hl: t.k === "popular" })), { first: "Tipo de barrio", parties: ["PP", "VOX", "PSOE"], extra: [["% censo", r => pct(r.pc)]] })}
     ${rf(6, 7)}
     <div class="two" style="margin-top:3mm"><div><h3 style="color:${BLUE}">Dónde es más fuerte</h3>${list([
-        `<b>Rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y urbano acomodado (${pct(sh(typ("acomodado").all, "PP"))}):</b> sus dos bases. En la primera, sin embargo, pierde ${ppa(dsh(typ("rural_env").cmp, "PP"))}.`,
+        `<b>Rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y urbano muy acomodado (${pct(sh(typ("muy_acomodado").all, "PP"))}):</b> sus dos bases. En la primera, sin embargo, pierde ${ppa(dsh(typ("rural_env").cmp, "PP"))}.`,
         `<b>Un voto previsible.</b> El perfil del barrio y la provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% del voto al PP: se sabe dónde debería estar más alto y no lo está.`])}</div>
       <div><h3 style="color:${C.coral}">Dónde no llega</h3>${list([
         `<b>Periferia popular (${pct(sh(typ("popular").all, "PP"))}):</b> el PSOE pierde ${ppa(dsh(typ("popular").cmp, "PSOE"))} y ese voto lo recoge VOX (${ppu(dsh(typ("popular").cmp, "VOX"))}), no el PP (${ppu(dsh(typ("popular").cmp, "PP"))}).`,

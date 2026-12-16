@@ -16,6 +16,10 @@ import numpy as np
 
 G = ["PP", "PSOE", "VOX", "SUMAR", "SALF", "NAC", "OTROS"]
 NAC = {"ERC", "JUNTS", "BILDU", "PNV", "BNG", "CC", "ADELANTE"}
+# columna exportada con el quintil nacional de cada indicador
+QCOL = {"edad_media": "qedad", "pct_65mas": "q65", "pct_menores18": "qmen", "pct_unipersonales": "quni",
+        "tam_hogar": "qhog", "pct_espanola": "qesp"}
+
 URB = [("rural", "Rural (< 2.000 hab.)", 0, 2000), ("semi", "Intermedio (2.000-10.000)", 2000, 10000),
        ("urb_peq", "Urbano (10.000-50.000)", 10000, 50000), ("urb_med", "Ciudad media (50.000-250.000)", 50000, 250000),
        ("urb_gr", "Gran ciudad (> 250.000)", 250000, 10 ** 9)]
@@ -208,7 +212,9 @@ def main(src, dst):
         q = wquant([ind(s, key) for s in rr], [s["c"] for s in rr], [0.2, 0.4, 0.6, 0.8])
         b = [[] for _ in range(5)]
         for s in rr:
-            b[bucket(ind(s, key), q)].append(s)
+            i = bucket(ind(s, key), q)
+            b[i].append(s)
+            s[QCOL[key]] = i + 1  # quintil nacional de la sección (se exporta para filtrar en la web)
         return {"cuts": q, "rows": [{"q": i + 1, "lo": min(ind(s, key) for s in x), "hi": max(ind(s, key) for s in x),
                                      "all": agg(x), "cmp": agg(x, True)} for i, x in enumerate(b)]}
     for key in ("edad_media", "pct_65mas", "pct_menores18", "pct_unipersonales", "tam_hogar", "pct_espanola"):
@@ -219,6 +225,7 @@ def main(src, dst):
     mat = {}
     for s in wa:
         key = f'{bucket(s["i24"]["renta_persona"], t_r)}{bucket(s["i24"]["edad_media"], t_e)}'
+        s["mx"] = key
         mat.setdefault(key, []).append(s)
     tot_c = sum(s["c"] for s in wa)
     R["matrix"] = {"t_renta": t_r, "t_edad": t_e,
@@ -509,7 +516,8 @@ def main(src, dst):
         json.dump(R, fh, ensure_ascii=False, separators=(",", ":"))
     # atributos derivados de cada sección (para transferencias y la lista priorizada)
     der = {s["id"]: {"dec": s.get("dec"), "decp": s.get("decp"), "typ": s.get("typ"), "typ2": s.get("typ2"), "urb": s["urb"],
-                     "pred": s.get("pred"), "res": s.get("res")} for s in S}
+                     "pred": s.get("pred"), "res": s.get("res"),
+                     **{c: s.get(c) for c in (*QCOL.values(), "mx")}} for s in S}
     with open(dst.replace(".json", "_secciones.json"), "w", encoding="utf-8") as fh:
         json.dump(der, fh, separators=(",", ":"))
     print("ok", len(R["capitals"]), "capitales · R² modelo PP", round(PP["model"]["r2"], 3), "· solo provincia", round(PP["model"]["r2_prov_only"], 3))

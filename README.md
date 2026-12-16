@@ -102,6 +102,8 @@ todas las sesiones.
 | `…/api/mesas/{prov}` | Municipios con mesas publicadas en el fichero de mesas de la provincia |
 | `…/api/mesas/{prov}/secciones` | Todas las secciones de la provincia con sus indicadores del INE (correlaciones) |
 | `…/api/mesas/{prov}/{municipio INE}` | Secciones censales y mesas de un municipio, con indicadores del INE y, en las capitales, distrito y barrio |
+| `/elecciones/generales-2026/analisis/` | Página «Análisis»: voto por renta, edad y hogares, tipo de barrio y tamaño de municipio, comparado con 2023. Admite `#ambito=ccaa-08&ver=VOX` |
+| `…/api/analisis?ambito=` | Agregados públicos de esa página: `es`, `ccaa-XX` o `prov-XX` |
 | `/healthz` | Comprobación de vida (`{"ok": true}`) |
 | `/interno/` | Zona interna con usuario y contraseña (ver «Zona interna») |
 | `/interno/mesas/` | Resultados por mesa del Congreso 2016-2023 y su revisión técnica |
@@ -225,7 +227,9 @@ cambiado. Necesita numpy y scipy. No descarga nada ni usa las credenciales de la
   tipos de sección, urbano/rural, perfil del votante del PP), `territorios.json` (comunidades, provincias y
   capitales), `transferencias.json` (matrices agregadas, no por sección), `escenarios.json` (reparto base y
   escenarios generales) y `secciones/XX.json` (cada sección: censo, votos 2026 y, si es comparable, 2023,
-  ganador, decil de renta, tipo, tamaño de municipio, voto del PP esperado por perfil y residuo).
+  ganador, decil de renta nacional y provincial, tipo y tipo alternativo si está en la frontera, tamaño de
+  municipio, voto del PP esperado por perfil y residuo, quintil nacional de edad media, mayores de 65,
+  menores, hogares unipersonales, tamaño del hogar y % de españoles, y casilla de la matriz renta × edad).
   Se leen con `elecciones/analisis.py`.
 - **Interno** — `INTERNAL_DATA_DIR` (por defecto `.interno/`, fuera de git porque el repositorio es público):
   estrategia del PP (bisagra, frágiles, competencia con VOX, bastiones), secciones prioritarias A/B, mesas a
@@ -248,6 +252,20 @@ Las pruebas (`elecciones/tests_analisis.py`) recalculan desde los ficheros las c
 comprueban que todo suma (secciones = provincias = nación, votos = votantes − nulos, 350 escaños, filas de
 transferencias al 100 %), que la comparabilidad y la renta del INE coinciden con las que usa la web y que no
 hay ningún bloque interno en lo público. Las de los datos internos se saltan si el servidor no los tiene.
+
+### Página «Análisis» (fase 2)
+
+`/elecciones/generales-2026/analisis/` explica cómo se reparte el voto según el perfil de las secciones:
+resumen, voto y reparto de votos por decil de renta, matriz renta × edad, quintiles de edad, hogares y
+nacionalidad, tipos de barrio (con secciones en la frontera y PP esperado frente a real), urbano y rural, y
+desglose por comunidades, provincias o municipios. Se filtra por comunidad o provincia y por partido (o
+participación); las barras son 2026 y la marca blanca, 2023 en las secciones comparables.
+
+`elecciones/agregados.py` suma las filas públicas de `secciones/XX.json`: cada provincia se acumula una vez
+y se guarda solo el resultado, y las comunidades y España se obtienen sumando provincias. Los cortes son
+siempre los nacionales (en Madrid se añaden los deciles provinciales), así que España cuadra exactamente con
+`nacional.json`; las pruebas lo comprueban. Las categorías con menos de 20 secciones se muestran atenuadas.
+No usa ningún dato interno.
 
 ### Zona interna
 

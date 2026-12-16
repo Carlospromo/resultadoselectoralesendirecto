@@ -249,10 +249,12 @@
             });
             thead.innerHTML = "<tr>" + cols.map(function (c) {
                 var arrow = sort.col === c.id ? (sort.asc ? " ▲" : " ▼") : "";
-                return '<th data-sort="' + c.id + '" title="' + esc(c.title || "") + '" style="cursor:pointer;' + (c.left ? "text-align:left" : "") + '">' + c.label + arrow + "</th>";
+                return '<th data-sort="' + c.id + '"' + (c.hm ? ' class="sc-hm"' : "") + ' title="' + esc(c.title || "") + '" style="cursor:pointer;' + (c.left ? "text-align:left" : "") + '">' + c.label + arrow + "</th>";
             }).join("") + "</tr>";
             tbody.innerHTML = rows.map(function (r) {
-                return "<tr" + (rowAttrs ? rowAttrs(r) : "") + ">" + cols.map(function (c) { return c.html(r); }).join("") + "</tr>";
+                return "<tr" + (rowAttrs ? rowAttrs(r) : "") + ">" + cols.map(function (c) {
+                    var h = c.html(r); return c.hm ? h.replace("<td", '<td class="sc-hm"') : h;   // sc-hm: se oculta en móvil
+                }).join("") + "</tr>";
             }).join("");
         }
         thead.onclick = function (ev) {
@@ -291,17 +293,17 @@
                 html: function (r) { return td(esc(r.barrio || "—"), "text-align:left;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis"); } });
         }
         cols = cols.concat([
-            { id: "mesas", label: "Mesas", html: function (r) { return td(fmt(r.mesas)); } },
+            { id: "mesas", label: "Mesas", hm: true, html: function (r) { return td(fmt(r.mesas)); } },
             { id: "census", label: "Censo", html: function (r) { return td(fmt(r.census)); } },
             { id: "part", label: "Partic. %", title: "Participación del recuento provisional", html: function (r) { return td(p2(r.part)); } },
-            { id: "a0", label: (CFG.avance_labels || [])[0] || "Av. 1", title: "Participación en el primer avance", html: function (r) { return td(p2(r.a0)); } },
-            { id: "a1", label: (CFG.avance_labels || [])[1] || "Av. 2", title: "Participación en el segundo avance", html: function (r) { return td(p2(r.a1)); } },
+            { id: "a0", hm: true, label: (CFG.avance_labels || [])[0] || "Av. 1", title: "Participación en el primer avance", html: function (r) { return td(p2(r.a0)); } },
+            { id: "a1", hm: true, label: (CFG.avance_labels || [])[1] || "Av. 2", title: "Participación en el segundo avance", html: function (r) { return td(p2(r.a1)); } },
             { id: "winnerName", label: "1.ª fuerza", left: true, html: function (r) {
                 var p = r.winner != null ? d.parties[r.winner] : null;
                 return td(p ? dot(p.color) + esc(p.siglas) : "—", "text-align:left;white-space:nowrap");
             } },
-            { id: "margin", label: "Ventaja", title: "Ventaja sobre la segunda fuerza (puntos)", html: function (r) { return td(p2(r.margin)); } },
-            { id: "part23", label: "Partic. 23", title: "Participación en julio de 2023 (secciones comparables)", html: function (r) { return td(r.cmp ? p2(r.part23) : '<span title="Sección nueva o modificada desde 2023">n. c.</span>'); } },
+            { id: "margin", hm: true, label: "Ventaja", title: "Ventaja sobre la segunda fuerza (puntos)", html: function (r) { return td(p2(r.margin)); } },
+            { id: "part23", hm: true, label: "Partic. 23", title: "Participación en julio de 2023 (secciones comparables)", html: function (r) { return td(r.cmp ? p2(r.part23) : '<span title="Sección nueva o modificada desde 2023">n. c.</span>'); } },
             { id: "dpart", label: "Δ partic.", title: "Variación de la participación frente a 2023 (puntos)", html: function (r) { return td(r.cmp ? delta(r.dpart) : "—"); } },
         ]);
         top.forEach(function (p) {
@@ -315,14 +317,14 @@
                 html: function (r) { return td(r.cmp ? delta(r["d" + p.i]) : "—"); } });
         });
         TABLE_IND.forEach(function (k) {
-            cols.push({ id: k, label: esc(IND[k].short), title: IND[k].label + " (INE 2024)",
+            cols.push({ id: k, hm: true, label: esc(IND[k].short), title: IND[k].label + " (INE 2024)",
                 html: function (r) { return td(r[k] == null ? "—" : indFmt(r[k], k)); } });
         });
         cols.push({ id: "typ", label: "Tipo de barrio", left: true, title: "Tipología del análisis: renta, edad, origen y tamaño del municipio",
             html: function (r) { return td(r.typ ? tipoTxt(r) : "—", "text-align:left;white-space:nowrap"); } });
-        cols.push({ id: "decp", label: "Decil prov.", title: "Decil de renta por persona dentro de la provincia (1 = 10 % de secciones más pobre)",
+        cols.push({ id: "decp", hm: true, label: "Decil prov.", title: "Decil de renta por persona dentro de la provincia (1 = 10 % de secciones más pobre)",
             html: function (r) { return td(r.decp == null ? "—" : String(r.decp)); } });
-        cols.push({ id: "pred", label: "PP esperado", title: "% de voto al PP esperado por el perfil de la sección (modelo con efectos de provincia)",
+        cols.push({ id: "pred", hm: true, label: "PP esperado", title: "% de voto al PP esperado por el perfil de la sección (modelo con efectos de provincia)",
             html: function (r) { return td(r.pred == null ? "—" : num(r.pred, 1)); } });
         cols.push({ id: "res", label: "Desvío PP", title: "% PP real menos el esperado (puntos)",
             html: function (r) { return td(r.res == null ? "—" : delta1(r.res)); } });
@@ -354,8 +356,8 @@
             { id: "census", label: "Censo", html: function (r) { return td(fmt(r.census)); } },
             { id: "voters", label: "Votantes", html: function (r) { return td(fmt(r.voters)); } },
             { id: "part", label: "Partic. %", html: function (r) { return td(p2(r.part)); } },
-            { id: "a0", label: (CFG.avance_labels || [])[0] || "Av. 1", html: function (r) { return td(p2(r.a0)); } },
-            { id: "a1", label: (CFG.avance_labels || [])[1] || "Av. 2", html: function (r) { return td(p2(r.a1)); } },
+            { id: "a0", hm: true, label: (CFG.avance_labels || [])[0] || "Av. 1", html: function (r) { return td(p2(r.a0)); } },
+            { id: "a1", hm: true, label: (CFG.avance_labels || [])[1] || "Av. 2", html: function (r) { return td(p2(r.a1)); } },
             { id: "blank", label: "Blanco %", title: "% de voto en blanco sobre voto válido", html: function (r) { return td(p2(r.blank)); } },
             { id: "nul", label: "Nulo %", title: "% de voto nulo sobre votantes", html: function (r) { return td(p2(r.nul)); } },
         ];
@@ -570,7 +572,7 @@
         ADELANTE: "Adelante Andalucía", SALF: "SALF", PODEMOS: "Podemos", OTROS: "Otros" };
     var GROUP_COLORS = { PP: "#1F6FB2", PSOE: "#E3001B", VOX: "#5AB52B", SUMAR: "#C2185B", ERC: "#F5A623", JUNTS: "#00B3A4", BILDU: "#00A19A", PNV: "#2E8B57",
         BNG: "#7EC8E3", CC: "#F2C200", ADELANTE: "#3BA55C", SALF: "#6D4C41", PODEMOS: "#7B3FA0", OTROS: "#9AA5B1" };
-    var TIPO_COLORS = { rural_env: "#8C6D46", rural: "#C9A66B", muy_acomodado: "#123E63", acomodado: "#2F79B0", medio_alto: "#7FBEDB", joven: "#4AC16D",
+    var TIPO_COLORS = { rural_env: "#8C6D46", rural: "#C9A66B", muy_acomodado: "#2457A6", acomodado: "#4C93D6", medio_alto: "#8FC6E3", joven: "#4AC16D",
         medio: "#B5C2CF", inmigracion: "#E07B67", popular: "#B2182B" };
     var TIPO_ORDEN = ["muy_acomodado", "acomodado", "medio_alto", "medio", "joven", "popular", "inmigracion", "rural", "rural_env"];
     function tipoTxt(r) {

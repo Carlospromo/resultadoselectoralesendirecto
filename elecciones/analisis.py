@@ -120,3 +120,5 @@ def internos_disponibles():
 def clear_cache():
     for f in (_publico, secciones, por_seccion, _interno):
         f.cache_clear()
+    from elecciones import agregados   # import tardío: agregados importa este módulo
+    agregados.clear_cache()

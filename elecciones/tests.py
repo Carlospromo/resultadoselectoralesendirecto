@@ -270,6 +270,68 @@ class MesasTests(SimpleTestCase):
         self.assertEqual(sec["avances"], [round((621 * 5104 + 646 * 5000) / 1267), 7069])
 
 
+    def test_municipio_con_analisis_y_comparabilidad(self):
+        """La respuesta del municipio lleva tipo de barrio, PP esperado y desvío, y los grupos sin 2023."""
+        from unittest import mock
+        from elecciones import analisis, mesas
+        esc = mesas.parse_escrutinio(self.ESCRUTINIO)
+        data = mesas.build_province("42", esc, mesas.parse_avances(self.AVANCES), Catalog([]))
+        an = {"4217301001": {"typ": "rural", "dec": 6, "pred": 41.2, "res": -3.5}}
+        with mock.patch.object(mesas, "get_province", return_value=data), \
+                mock.patch.object(analisis, "por_seccion", return_value=an):
+            r = mesas.municipality("42", "42173")
+        self.assertEqual(r["sections"][0]["an"], an["4217301001"])
+        self.assertEqual(r["tipos"]["rural"], "Rural y pueblos")
+        self.assertIn("sin_2023", r)
+        mesas._sin_2023.cache_clear()
+        self.assertEqual(mesas._sin_2023("38"), ["VOX"])     # la lista de VOX no concurrió en julio de 2023
+        self.assertEqual(mesas._sin_2023("28"), [])
+
+    def test_por_seccion_del_analisis_publico(self):
+        from elecciones import analisis
+        analisis.clear_cache()
+        d = analisis.por_seccion("28")
+        self.assertGreater(len(d), 4000)
+        x = next(iter(d.values()))
+        self.assertEqual(set(x), {"typ", "typ2", "dec", "decp", "pred", "res"})
+        self.assertTrue(set(v["typ"] for v in d.values() if v["typ"]) <= set(analisis.TIPOS))
+        self.assertTrue(set(v["typ2"] for v in d.values() if v["typ2"]) <= set(analisis.TIPOS))
+
+    def test_tipologia(self):
+        """Nueve tipos; Madrid con deciles provinciales; decil 10 «muy acomodado» y 9 «acomodado»."""
+        from elecciones import analisis
+        analisis.clear_cache()
+        for prov in ("28", "41"):
+            filas = [r for r in analisis.filas(prov) if r["typ"]]
+            dec = "decp" if prov == "28" else "dec"
+            urbanas = [r for r in filas if r["typ"] not in ("rural", "rural_env", "inmigracion")]
+            self.assertTrue(all(r[dec] == 10 for r in urbanas if r["typ"] == "muy_acomodado"), prov)
+            self.assertTrue(all(r[dec] == 9 for r in urbanas if r["typ"] == "acomodado"), prov)
+            self.assertTrue(all(r["typ2"] != r["typ"] for r in filas if r["typ2"]), prov)
+        # en Madrid, con deciles provinciales, los dos tipos altos suman alrededor del 20 % del censo urbano
+        f28 = [r for r in analisis.filas("28") if r["typ"] and r["typ"] not in ("rural", "rural_env")]
+        alto = sum(r["c"] for r in f28 if r["typ"] in ("muy_acomodado", "acomodado")) / sum(r["c"] for r in f28)
+        self.assertLess(alto, 0.30)
+
+
+class GeometriasSeccionesTests(SimpleTestCase):
+    """GeoJSON públicos de secciones: seccionado 2026 (tools/build_sections_geojson.py)."""
+
+    def test_cubren_el_recuento(self):
+        import glob
+        import json
+        import os
+        base = os.path.join(os.path.dirname(__file__), "static", "elecciones", "data", "sections")
+        geo = set()
+        for f in glob.glob(os.path.join(base, "*.geojson")):
+            with open(f, encoding="utf-8") as fh:
+                geo |= {x["properties"]["c"] for x in json.load(fh)["features"]}
+        from elecciones import analisis
+        ids = {r["id"] for p in range(1, 53) for r in analisis.filas(f"{p:02d}")}
+        self.assertEqual(len(geo), 36669)
+        self.assertLessEqual(len(ids - geo), 124)     # secciones nuevas sin contorno hasta el seccionado 2027
+
+
 class BarriosTests(SimpleTestCase):
     def test_nombres_de_nominatim(self):
         import importlib.util
@@ -289,3 +351,61 @@ class BarriosTests(SimpleTestCase):
         self.assertEqual(mod.names({"addresstype": "suburb", "name": "Franciscanos",
                                     "address": {"suburb": "Franciscanos", "city": "Albacete"}}), (None, "Franciscanos"))
         self.assertEqual(len(mod.CAPITALS), 52)
+
+
+class PaginaAnalisisTests(SimpleTestCase):
+    """Página pública «Análisis»: agregados por ámbito a partir de las filas por sección."""
+
+    def setUp(self):
+        from elecciones import agregados, analisis
+        analisis.clear_cache()
+        self.ag, self.an = agregados, analisis
+
+    def test_espana_cuadra_con_el_analisis_nacional(self):
+        r, nac = self.ag.resumen("es"), self.an.publico("nacional")
+        self.assertEqual(r["total"]["k"], nac["nat"]["all"]["k"])
+        self.assertEqual(r["total"]["censo"], nac["nat"]["all"]["census"])
+        for g in ("PP", "PSOE", "VOX"):
+            self.assertAlmostEqual(r["total"]["sh"][g], nac["nat"]["all"]["sh"][g], places=1)
+            self.assertAlmostEqual(r["total"]["sh23"][g], nac["nat"]["all"]["sh23"][g], places=1)
+        self.assertEqual([x["k"] for x in r["renta"]["filas"]], [x["all"]["k"] for x in nac["renta_dec"]])
+        self.assertEqual({t["k"]: t["all"]["k"] for t in nac["types"]}, {t["id"]: t["k"] for t in r["tipos"]})
+        self.assertEqual([u["k"] for u in r["urbano"]], [u["all"]["k"] for u in nac["urban"]])
+        # quintiles: cinco tramos, con el mismo número de secciones que el análisis nacional
+        for col, key, *_ in self.ag.QUINTILES:
+            self.assertEqual([x["k"] for x in r["quintiles"][col]["filas"]], [x["all"]["k"] for x in nac["q_" + key]["rows"]], col)
+        self.assertEqual(len(r["matriz"]["celdas"]), 9)
+        # el desglose por comunidades suma España
+        self.assertEqual(sum(f["censo"] for f in r["desglose"]["filas"]), r["total"]["censo"])
+        self.assertEqual(len(r["desglose"]["filas"]), 19)
+        self.assertIn("38", [s["prov"] for s in r["sin_2023"]])
+
+    def test_comunidad_y_provincia(self):
+        cyl = self.ag.resumen("ccaa-08")
+        self.assertEqual(cyl["ambito"]["nombre"], "Castilla y León")
+        self.assertEqual(len(cyl["desglose"]["filas"]), 9)
+        self.assertEqual(sum(f["censo"] for f in cyl["desglose"]["filas"]), cyl["total"]["censo"])
+        mad = self.ag.resumen("prov-28")
+        self.assertEqual(len(mad["renta_provincial"]["filas"]), 10)
+        self.assertEqual(mad["desglose"]["filas"][0]["nombre"], "Madrid")
+        self.assertNotIn("renta_provincial", self.ag.resumen("prov-41"))
+        self.assertIsNone(self.ag.resumen("ccaa-99"))
+        self.assertIsNone(self.ag.resumen("prov-60"))
+
+    def test_api_y_pagina(self):
+        r = self.client.get("/elecciones/generales-2026/api/analisis?ambito=prov-28")
+        self.assertEqual(r.status_code, 200)
+        cuerpo = r.content.decode()
+        for interno in ("prioridad", "tier", "swing", "fragil", "atipic", "review"):
+            self.assertNotIn(interno, cuerpo)
+        self.assertEqual(self.client.get("/elecciones/generales-2026/api/analisis?ambito=../x").status_code, 400)
+        self.assertEqual(self.client.get("/elecciones/generales-2026/api/analisis?ambito=ccaa-99").status_code, 404)
+        p = self.client.get("/elecciones/generales-2026/analisis/")
+        self.assertEqual(p.status_code, 200)
+        html = p.content.decode()
+        self.assertIn("Tipos de barrio", html)
+        self.assertIn('value="prov-28"', html)
+        self.assertIn('value="ccaa-08"', html)
+        self.assertIn("elecciones/js/analisis", html)
+        # enlazada desde el panel
+        self.assertIn("/elecciones/generales-2026/analisis/", self.client.get("/elecciones/generales-2026/").content.decode())

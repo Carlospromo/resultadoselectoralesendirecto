@@ -16,6 +16,10 @@ import numpy as np
 
 G = ["PP", "PSOE", "VOX", "SUMAR", "SALF", "NAC", "OTROS"]
 NAC = {"ERC", "JUNTS", "BILDU", "PNV", "BNG", "CC", "ADELANTE"}
+# columna exportada con el quintil nacional de cada indicador
+QCOL = {"edad_media": "qedad", "pct_65mas": "q65", "pct_menores18": "qmen", "pct_unipersonales": "quni",
+        "tam_hogar": "qhog", "pct_espanola": "qesp"}
+
 URB = [("rural", "Rural (< 2.000 hab.)", 0, 2000), ("semi", "Intermedio (2.000-10.000)", 2000, 10000),
        ("urb_peq", "Urbano (10.000-50.000)", 10000, 50000), ("urb_med", "Ciudad media (50.000-250.000)", 50000, 250000),
        ("urb_gr", "Gran ciudad (> 250.000)", 250000, 10 ** 9)]
@@ -208,7 +212,9 @@ def main(src, dst):
         q = wquant([ind(s, key) for s in rr], [s["c"] for s in rr], [0.2, 0.4, 0.6, 0.8])
         b = [[] for _ in range(5)]
         for s in rr:
-            b[bucket(ind(s, key), q)].append(s)
+            i = bucket(ind(s, key), q)
+            b[i].append(s)
+            s[QCOL[key]] = i + 1  # quintil nacional de la sección (se exporta para filtrar en la web)
         return {"cuts": q, "rows": [{"q": i + 1, "lo": min(ind(s, key) for s in x), "hi": max(ind(s, key) for s in x),
                                      "all": agg(x), "cmp": agg(x, True)} for i, x in enumerate(b)]}
     for key in ("edad_media", "pct_65mas", "pct_menores18", "pct_unipersonales", "tam_hogar", "pct_espanola"):
@@ -219,6 +225,7 @@ def main(src, dst):
     mat = {}
     for s in wa:
         key = f'{bucket(s["i24"]["renta_persona"], t_r)}{bucket(s["i24"]["edad_media"], t_e)}'
+        s["mx"] = key
         mat.setdefault(key, []).append(s)
     tot_c = sum(s["c"] for s in wa)
     R["matrix"] = {"t_renta": t_r, "t_edad": t_e,
@@ -263,20 +270,40 @@ def main(src, dst):
         R["change"]["r_" + key] = {x: pearson([s[key] for s in ch], [s["d" + x] for s in ch]) for x in ("PP", "PSOE", "VOX", "SUMAR")}
 
     # ── 6 · Tipología de secciones ──
-    TYPES = [("rural_env", "Rural envejecido"), ("rural", "Rural y pueblos"), ("acomodado", "Urbano acomodado"),
-             ("medio_alto", "Urbano medio-alto"), ("joven", "Barrio joven y familiar"), ("medio", "Urbano medio"),
-             ("inmigracion", "Barrio de inmigración"), ("popular", "Periferia popular")]
+    # Nueve tipos. Renta en deciles nacionales (comparables entre provincias), salvo en la provincia de
+    # Madrid, que usa los suyos: es la provincia grande con más desigualdad interna (p90/p10 de la renta
+    # urbana 2,47 frente a 2,01 en España) y con deciles nacionales el 41 % de su censo sería «acomodado».
+    # Cada sección guarda además su decil dentro de la provincia («decp») y, si está en la frontera entre
+    # dos tipos, el tipo alternativo («typ2»): el que tendría con una renta un 3 % mayor o menor, 1,5 puntos
+    # más o menos de población española, o un año / un punto más o menos de edad media / menores de 18.
+    TYPES = [("rural_env", "Rural envejecido"), ("rural", "Rural y pueblos"), ("muy_acomodado", "Urbano muy acomodado"),
+             ("acomodado", "Urbano acomodado"), ("medio_alto", "Urbano medio-alto"), ("joven", "Barrio joven y familiar"),
+             ("medio", "Urbano medio"), ("inmigracion", "Barrio de inmigración"), ("popular", "Periferia popular")]
+    DECILES_PROVINCIALES = {"28"}
+    renta_prov = {}
+    for s in withI:
+        renta_prov.setdefault(s["prov"], []).append(s)
+    cuts_prov = {p: wquant([ind(s, "renta_persona") for s in rows], [s["c"] for s in rows], [i / 10 for i in range(1, 10)])
+                 for p, rows in renta_prov.items()}
+    R["renta_cuts_prov"] = {p: cuts_prov[p] for p in sorted(DECILES_PROVINCIALES) if p in cuts_prov}
+    for s in withI:
+        s["decp"] = bucket(s["i24"]["renta_persona"], cuts_prov[s["prov"]])
 
-    def typ(s):
+    def tipo_de(s, renta=1.0, d_esp=0.0, d_edad=0.0, d_men=0.0):
         i = s.get("i24") or {}
         rent, edad, esp, men = i.get("renta_persona"), i.get("edad_media"), i.get("pct_espanola"), i.get("pct_menores18")
         if rent is None:
             return None
+        edad = None if edad is None else edad + d_edad
         if s["urb"] in ("rural", "semi"):
             return "rural_env" if (edad or 0) >= 48 else "rural"
-        d = s["dec"]
+        esp = None if esp is None else esp + d_esp
+        men = None if men is None else men + d_men
+        d = bucket(rent * renta, cuts_prov[s["prov"]] if s["prov"] in DECILES_PROVINCIALES else cuts)
         if esp is not None and esp < 78 and d <= 6:
             return "inmigracion"
+        if d >= 9:
+            return "muy_acomodado"
         if d >= 8:
             return "acomodado"
         if men is not None and men >= 21 and (edad or 99) < 41 and d >= 3:
@@ -286,6 +313,15 @@ def main(src, dst):
         if d >= 3:
             return "medio"
         return "popular"
+
+    PERTURBACIONES = ({"renta": 0.97}, {"renta": 1.03}, {"d_esp": -1.5}, {"d_esp": 1.5},
+                      {"d_edad": -1.0}, {"d_edad": 1.0}, {"d_men": -1.0}, {"d_men": 1.0})
+
+    def typ(s):
+        t = tipo_de(s)
+        alt = [x for x in (tipo_de(s, **k) for k in PERTURBACIONES) if x and x != t]
+        s["typ2"] = max(set(alt), key=alt.count) if alt else None
+        return t
     tt = {}
     for s in withI:
         s["typ"] = typ(s)
@@ -479,7 +515,9 @@ def main(src, dst):
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(R, fh, ensure_ascii=False, separators=(",", ":"))
     # atributos derivados de cada sección (para transferencias y la lista priorizada)
-    der = {s["id"]: {"dec": s.get("dec"), "typ": s.get("typ"), "urb": s["urb"], "pred": s.get("pred"), "res": s.get("res")} for s in S}
+    der = {s["id"]: {"dec": s.get("dec"), "decp": s.get("decp"), "typ": s.get("typ"), "typ2": s.get("typ2"), "urb": s["urb"],
+                     "pred": s.get("pred"), "res": s.get("res"),
+                     **{c: s.get(c) for c in (*QCOL.values(), "mx")}} for s in S}
     with open(dst.replace(".json", "_secciones.json"), "w", encoding="utf-8") as fh:
         json.dump(der, fh, separators=(",", ":"))
     print("ok", len(R["capitals"]), "capitales · R² modelo PP", round(PP["model"]["r2"], 3), "· solo provincia", round(PP["model"]["r2_prov_only"], 3))

@@ -234,7 +234,7 @@ function fillOpen() {
   set("El voto según el origen de la población", 3, "c3", `VOX sube ${ppa(dsh(q("q_pct_espanola")[0].cmp, "VOX"))} en los barrios con más población extranjera y ${ppa(dsh(q("q_pct_espanola")[4].cmp, "VOX"))} en los que menos tienen. Su avance no depende de cuánta inmigración hay en el barrio.`);
   set("La participación: quién se movilizó", 4, "c4", `La participación pasa del ${pct(CMP.part23)} al ${pct(CMP.part)}. La distancia entre los barrios más ricos y los más pobres se estrecha de ${dec(D10.cmp.part23 - D1.cmp.part23, 1)} a ${dec(D10.cmp.part - D1.cmp.part, 1)} puntos.`);
   set("Qué ha cambiado en los barrios", 5, "c5", `Entre 2022 y 2024 cambian la renta, la edad y el origen de la población de casi todas las secciones. Este capítulo comprueba si el voto se mueve con ellas.`);
-  set("Ocho tipos de barrio", 6, "c6", `El PP es más fuerte en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y en el urbano acomodado (${pct(sh(typ("acomodado").all, "PP"))}). El PSOE cede sobre todo en la periferia popular: ${ppu(dsh(typ("popular").cmp, "PSOE"))}.`);
+  set("Nueve tipos de barrio", 6, "c6", `El PP es más fuerte en el urbano muy acomodado (${pct(sh(typ("muy_acomodado").all, "PP"))}) y en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}). El PSOE cede sobre todo en la periferia popular: ${ppu(dsh(typ("popular").cmp, "PSOE"))}.`);
   set("Voto urbano y voto rural", 7, "c7", `El PP gana ${ppa(dsh(urb[4].cmp, "PP"))} en las ciudades de más de 250.000 habitantes y pierde ${ppa(dsh(urb[0].cmp, "PP"))} en los municipios de menos de 2.000.`);
   set("Comunidades y provincias comparadas", 8, "c8", `Las mismas pautas, comunidad a comunidad y provincia a provincia: dónde la renta ordena más el voto y dónde gana o pierde secciones el PP.`);
   set("El Partido Popular a fondo", 9, "c9", `El perfil del barrio y la provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% del voto al PP; la provincia sola, el ${Math.round(P.model.r2_prov_only * 100)}${NB}%. Hay ${fmt(P.swing.n)} secciones donde queda segundo a menos de 5 puntos y ${fmt(P.fragile.n)} donde gana por menos de 5.`);
@@ -287,7 +287,7 @@ function resumen() {
     body: `<p class="key">El PP tiene el electorado más fiel y un techo claro: gana donde hay renta y edad, y no llega a los barrios que más han cambiado su voto. Con la participación en máximos, cada voto nuevo hay que ganárselo a otro partido.</p>
     <div class="rs">
     <h3>Lo que el PP tiene</h3>
-    <p>Un votante que repite${N ? ` (${pct(f("PP", "PP"))})` : ""} y una base sólida en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y en el urbano acomodado (${pct(sh(typ("acomodado").all, "PP"))}). Perfil del barrio y provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% de su voto (la provincia sola, el ${Math.round(P.model.r2_prov_only * 100)}${NB}%): se sabe con bastante precisión dónde debería estar más alto y no lo está.</p>
+    <p>Un votante que repite${N ? ` (${pct(f("PP", "PP"))})` : ""} y una base sólida en el urbano muy acomodado (${pct(sh(typ("muy_acomodado").all, "PP"))}) y en el rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}). Perfil del barrio y provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% de su voto (la provincia sola, el ${Math.round(P.model.r2_prov_only * 100)}${NB}%): se sabe con bastante precisión dónde debería estar más alto y no lo está.</p>
     <h3>Lo que le falta</h3>
     <p>Barrios populares, jóvenes y pueblos. En el decil más pobre se queda en el ${pct(sh(D1.all, "PP"))} y baja; en la periferia popular, en el ${pct(sh(typ("popular").all, "PP"))}. En los barrios más jóvenes VOX ya alcanza el ${pct(sh(qe[0].all, "VOX"))}. Y en los municipios pequeños pierde voto frente a 2023.</p>
     <h3>De dónde puede venir el crecimiento</h3>
@@ -438,7 +438,7 @@ function chCambio() {
 // ═════════ 6 · Tipología ═════════
 function chTipos() {
   const T = R.types;
-  page({ anchor: "tipos", label: "6 · Tipología de secciones", region: "6 · Tipología", chapter: "Ocho tipos de barrio", chapterSmall: "Capítulo 6",
+  page({ anchor: "tipos", label: "6 · Tipología de secciones", region: "6 · Tipología", chapter: "Nueve tipos de barrio", chapterSmall: "Capítulo 6",
     kicker: "Clasificación de todas las secciones por su perfil", title: "Dónde está cada voto",
     lead: "Cada sección se asigna a un tipo según el tamaño de su municipio, su decil de renta, su edad media, el peso de los menores y el de la población extranjera. Las reglas están en la metodología.",
     body: `<table class="dense"><thead><tr><th class="l">Tipo</th><th>% censo</th><th>Renta</th><th>Edad</th><th>% esp.</th>${MAIN.map(k => `<th>${dot(GC[k])}${GL[k]}</th><th>Δ</th>`).join("")}<th class="sep">Partic.</th></tr></thead><tbody>
@@ -446,7 +446,7 @@ function chTipos() {
     <div class="two" style="margin-top:5mm"><div><h3>De dónde salen los votos del PP</h3>${hbars(T.map(t => ({ label: t.label, value: t.pp_share_of_votes, color: GC.PP })), { fmt: v => pct(v), lab: 110 })}</div>
       <div><h3>Variación del PP por tipo (pts)</h3>${hbars(T.map(t => ({ label: t.label, value: dsh(t.cmp, "PP"), color: dsh(t.cmp, "PP") >= 0 ? GC.PP : C.coral })), { fmt: v => pp(v), lab: 110 })}</div></div>
     ${list([
-      `Los barrios acomodados aportan casi uno de cada cuatro votos del PP (${pct(T.find(t => t.k === "acomodado").pp_share_of_votes)}) con el ${pct(T.find(t => t.k === "acomodado").pc)} del censo, y es donde más crece.`,
+      (() => { const ma = T.find(t => t.k === "muy_acomodado"), ac = T.find(t => t.k === "acomodado"); return `Los barrios acomodados y muy acomodados (deciles de renta 9 y 10) aportan el ${pct(ma.pp_share_of_votes + ac.pp_share_of_votes)} de los votos del PP con el ${pct(ma.pc + ac.pc)} del censo, y es donde más crece (${pp(dsh(ma.cmp, "PP"))} y ${pp(dsh(ac.cmp, "PP"))}).`; })(),
       `La periferia popular es el tipo más disputado: el PSOE cae ${ppa(dsh(T.find(t => t.k === "popular").cmp, "PSOE"))} y VOX sube ${ppa(dsh(T.find(t => t.k === "popular").cmp, "VOX"))}, hasta el ${pct(sh(T.find(t => t.k === "popular").all, "VOX"))}.`,
       `El rural envejecido sigue siendo del PP (${pct(sh(T.find(t => t.k === "rural_env").all, "PP"))}), pero es donde más retrocede junto a los barrios populares y de inmigración.`])}` });
 }
@@ -739,7 +739,7 @@ function chTransfer() {
 
   // por renta, tipo y tamaño
   const G = TR.groups;
-  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
+  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", muy_acomodado: "Urbano muy acomodado", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
   const UL = { rural: "< 2.000 hab.", semi: "2.000-10.000", urb_peq: "10.000-50.000", urb_med: "50.000-250.000", urb_gr: "> 250.000" };
   page({ anchor: "transferencias-perfil", region: "12 · Transferencias", kicker: "Transferencias según el perfil del barrio", title: "Los flujos cambian con la renta y el tipo de barrio",
     lead: "Porcentaje de los electores de cada opción de 2023 que van a cada destino, en los barrios de cada grupo. Por ejemplo, «PSOE→PP» es el % de votantes del PSOE de 2023 que votan al PP en 2026.",
@@ -755,7 +755,7 @@ function chTransfer() {
     ${list([
       `<b>El trasvase PSOE → PP es de clase media y alta:</b> ${pct(f("PSOE", "PP", G.dec["10"]), 1)} en el decil más rico frente a ${pct(f("PSOE", "PP", G.dec["1"]), 1)} en el más pobre; el PSOE → VOX va del ${pct(f("PSOE", "VOX", G.dec["1"]), 1)} en D1 al ${pct(f("PSOE", "VOX", G.dec["10"]), 1)} en D10.`,
       `<b>La abstención de los barrios pobres despierta hacia VOX:</b> ${pct(f("ABST", "VOX", G.dec["1"]), 1)} en D1 frente a ${pct(f("ABST", "VOX", G.dec["10"]), 1)} en D10.`,
-      (() => { const TYN = { rural_env: "el rural envejecido", rural: "el rural y los pueblos", acomodado: "los barrios acomodados", medio_alto: "el urbano medio-alto", joven: "los barrios jóvenes", medio: "el urbano medio", inmigracion: "los barrios de inmigración", popular: "la periferia popular" };
+      (() => { const TYN = { rural_env: "el rural envejecido", rural: "el rural y los pueblos", muy_acomodado: "los barrios muy acomodados", acomodado: "los barrios acomodados", medio_alto: "el urbano medio-alto", joven: "los barrios jóvenes", medio: "el urbano medio", inmigracion: "los barrios de inmigración", popular: "la periferia popular" };
         const a = Object.keys(TYN).filter(k => G.typ[k]).map(k => [k, f("PP", "VOX", G.typ[k])]).sort((x, y) => y[1] - x[1]), l = a[a.length - 1];
         return `<b>Las fugas del PP a VOX son mayores en ${TYN[a[0][0]]}</b> (${pct(a[0][1], 1)}) y en ${TYN[a[1][0]]} (${pct(a[1][1], 1)}); las menores, en ${TYN[l[0]]} (${pct(l[1], 1)}).`; })()])}` });
 
@@ -786,7 +786,7 @@ function chTransfer() {
 function chPriority() {
   if (!PRI) return;
   const T = PRI.totals, A = PRI.actions, rows = PRI.rows;
-  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
+  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", muy_acomodado: "Urbano muy acomodado", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
   const AC = { recuperar_vox: GC.VOX, movilizar: C.teal, disputar_psoe: GC.PSOE, ampliar: GC.PP, defender: C.navy };
   const AS = { recuperar_vox: "Recuperar", movilizar: "Movilizar", disputar_psoe: "Disputar al PSOE", ampliar: "Ampliar", defender: "Defender" };
   const tag = a => `<span class="st" style="color:${AC[a]}">${AS[a]}</span>`;
@@ -1510,11 +1510,11 @@ function chEjecutivo() {
         `<b>Más voto donde hay más edad.</b> ${pct(sh(qe[4].all, "PP"))} en el quinto de barrios más envejecidos; ${pct(sh(qe[0].all, "PP"))} en el más joven, donde VOX alcanza el ${pct(sh(qe[0].all, "VOX"))}.`,
         `<b>Mejora donde ya era fuerte.</b> Sube ${ppa(dsh(D10.cmp, "PP"))} en el decil más rico y baja ${ppa(dsh(D1.cmp, "PP"))} en el más pobre.`,
         `<b>Ciudad frente a pueblo.</b> Gana ${ppa(dsh(urb[4].cmp, "PP"))} en las ciudades de más de 250.000 habitantes y pierde ${ppa(dsh(urb[0].cmp, "PP"))} en los municipios de menos de 2.000.`])}</div></div>
-    <h3 style="margin-top:4mm">Ocho tipos de barrio</h3>
+    <h3 style="margin-top:4mm">Nueve tipos de barrio</h3>
     ${catTable(R.types.map(t => ({ ...t, hl: t.k === "popular" })), { first: "Tipo de barrio", parties: ["PP", "VOX", "PSOE"], extra: [["% censo", r => pct(r.pc)]] })}
     ${rf(6, 7)}
     <div class="two" style="margin-top:3mm"><div><h3 style="color:${BLUE}">Dónde es más fuerte</h3>${list([
-        `<b>Rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y urbano acomodado (${pct(sh(typ("acomodado").all, "PP"))}):</b> sus dos bases. En la primera, sin embargo, pierde ${ppa(dsh(typ("rural_env").cmp, "PP"))}.`,
+        `<b>Rural envejecido (${pct(sh(typ("rural_env").all, "PP"))}) y urbano muy acomodado (${pct(sh(typ("muy_acomodado").all, "PP"))}):</b> sus dos bases. En la primera, sin embargo, pierde ${ppa(dsh(typ("rural_env").cmp, "PP"))}.`,
         `<b>Un voto previsible.</b> El perfil del barrio y la provincia explican el ${Math.round(P.model.r2 * 100)}${NB}% del voto al PP: se sabe dónde debería estar más alto y no lo está.`])}</div>
       <div><h3 style="color:${C.coral}">Dónde no llega</h3>${list([
         `<b>Periferia popular (${pct(sh(typ("popular").all, "PP"))}):</b> el PSOE pierde ${ppa(dsh(typ("popular").cmp, "PSOE"))} y ese voto lo recoge VOX (${ppu(dsh(typ("popular").cmp, "VOX"))}), no el PP (${ppu(dsh(typ("popular").cmp, "PP"))}).`,
@@ -1611,7 +1611,7 @@ function method() {
     <h3>Candidaturas</h3><p>PP incluye UPN (2023) y UPN-PP (2026); PSOE, sus federaciones (PSC, PSdeG, PSE-EE…); Sumar / FA agrupa Sumar y sus confluencias en 2023 y Frente Amplio y las suyas en 2026 (incluido Compromís). «Nacionalistas» suma ERC, Junts, EH Bildu, PNV, BNG, CC y Adelante Andalucía.</p>
     <h3>Indicadores del INE</h3><p>Atlas de Distribución de Renta de los Hogares por sección censal: 2024 para el análisis de 2026 y 2022 para el de 2023, los años más próximos publicados. El INE acota los valores extremos de renta por sección (5.828 € y 40.089 € por persona en 2024): las secciones por debajo o por encima figuran con ese límite, por lo que en los barrios más ricos la renta real puede ser mayor. Deciles, quintiles y tercios se calculan con el mismo número de electores en cada grupo.</p>
     <h3>Tamaño del municipio</h3><p>Padrón municipal a 1 de enero de 2025. Rural: menos de 10.000 habitantes en las comparaciones por comunidad.</p>
-    <h3>Tipología</h3><p>Rural envejecido: municipio de menos de 10.000 habitantes y edad media de 48 años o más; rural y pueblos: el resto de municipios de menos de 10.000. En municipios mayores: barrio de inmigración (menos del 78 % de población española y renta hasta el decil 7), urbano acomodado (deciles 9-10), barrio joven y familiar (21 % o más de menores y edad media menor de 41, decil 4 o superior), urbano medio-alto (deciles 7-8), urbano medio (deciles 4-6) y periferia popular (deciles 1-3).</p>
+    <h3>Tipología</h3><p>Rural envejecido: municipio de menos de 10.000 habitantes y edad media de 48 años o más; rural y pueblos: el resto de municipios de menos de 10.000. En municipios mayores (con deciles de renta nacionales, salvo en la provincia de Madrid, que usa los suyos): barrio de inmigración (menos del 78 % de población española y renta hasta el decil 7), urbano muy acomodado (decil 10), urbano acomodado (decil 9), barrio joven y familiar (21 % o más de menores y edad media menor de 41, decil 4 o superior), urbano medio-alto (deciles 7-8), urbano medio (deciles 4-6) y periferia popular (deciles 1-3).</p>
     <h3>Modelo del voto al PP</h3><p>Mínimos cuadrados ponderados por el censo con los seis indicadores (estandarizados), el tamaño del municipio y efectos fijos de provincia. El «esperado» de cada sección es la predicción del modelo; el desvío, la diferencia con el voto real.</p></div>` });
   page({ anchor: "metodo2", region: "Metodología", kicker: "Metodología y fuentes (cont.)", title: "Cómo se ha hecho este informe (cont.)", body: `<div class="txt">
     <h3>Transferencias de voto</h3><p>Inferencia ecológica con el método lphom (Romero y Pavía): en cada provincia, programación lineal que busca la matriz de transferencias que mejor reproduce, sección a sección, el resultado de 2026 a partir del de 2023, con filas que suman 1 y minimizando el error absoluto; después, ajuste proporcional iterativo de esa matriz a los totales de cada sección para poder agregarla por renta, tipo de barrio o territorio. «Nuevos electores» y «bajas» recogen la variación del censo de cada sección. La precisión se resume más abajo.</p>

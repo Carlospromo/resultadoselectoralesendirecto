@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An&aacute;lisis del voto por secciones &mdash; Elecciones Generales 2026</title>
+    <link rel="canonical" href="{{ CANONICAL_URL }}">
+    <meta name="description" content="C&oacute;mo vot&oacute; cada tipo de barrio el 29N: voto por renta, edad, hogares, tipo de barrio y tama&ntilde;o de municipio, comparado con 2023, por comunidad y provincia.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ CANONICAL_URL }}">
+    <meta property="og:site_name" content="Resultados Electorales en Directo">
+    <meta property="og:title" content="An&aacute;lisis del voto por secciones &mdash; Generales 2026">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'elecciones/css/style.css' %}">
+</head>
+<body class="ap-body">
+    <header id="header">
+        <div class="header-left">
+            <a href="/" class="logo-mark" style="text-decoration:none;color:var(--text-primary);display:flex;align-items:center;justify-content:center;" title="Volver a inicio">
+                <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="14" width="24" height="20" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M12 14V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M22 4L18 11h8L22 4z" fill="#4DC9E6" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+            </a>
+            <div class="header-text">
+                <h1>An&aacute;lisis del voto por secciones &middot; Generales {{ year }}</h1>
+                <p class="subtitle">36.760 secciones censales &middot; comparadas con {{ prev_year }} &middot; datos del INE</p>
+            </div>
+        </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Secciones">
+        <a href="{% url 'elecciones:generales-2026' %}" class="section-nav-home">&larr; Resultados</a>
+        <div class="section-nav-links">
+            <a href="#ap-resumen">Resumen</a>
+            <a href="#ap-renta">Renta</a>
+            <a href="#ap-matriz">Renta y edad</a>
+            <a href="#ap-hogar">Edad y hogares</a>
+            <a href="#ap-tipos">Tipos de barrio</a>
+            <a href="#ap-urbano">Urbano y rural</a>
+            <a href="#ap-desglose">Territorios</a>
+            <a href="{% url 'elecciones:generales-2026' %}#sec-secciones">Mapa de secciones</a>
+        </div>
+    </nav>
+
+    <div class="ap-controles" id="ap-controles">
+        <label class="ap-ctl">
+            <span>Territorio</span>
+            <select id="ap-ambito" class="scope-select" autocomplete="off" aria-label="Territorio">
+                <option value="es">España</option>
+                {% for c in ambitos %}
+                    {% if c.provincias|length > 1 %}
+                    <optgroup label="{{ c.nombre }}">
+                        <option value="ccaa-{{ c.codigo }}">{{ c.nombre }} (comunidad)</option>
+                        {% for p in c.provincias %}<option value="prov-{{ p.codigo }}">&nbsp;&nbsp;{{ p.nombre }}</option>{% endfor %}
+                    </optgroup>
+                    {% else %}
+                    <option value="prov-{{ c.provincias.0.codigo }}">{{ c.nombre }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </label>
+        <div class="ap-ctl">
+            <span>Mostrar</span>
+            <div class="ap-chips" id="ap-partido" role="group" aria-label="Partido o participación"></div>
+        </div>
+    </div>
+
+    <main class="ap-main">
+        <p class="ap-intro">
+            Cada sección censal tiene un perfil (renta, edad, hogares, nacionalidad, tamaño del municipio) que publica el INE.
+            Aquí se agrupan las secciones por ese perfil y se suma su voto, para ver dónde sube o baja cada partido.
+            Las barras son el voto de {{ year }}; la marca blanca, el de {{ prev_year }} en las mismas secciones
+            (solo las comparables, las que no cambiaron mucho de censo). Es una descripción por zonas: no dice cómo votó cada persona.
+        </p>
+        <p id="ap-avisos" class="sc-aviso" hidden></p>
+
+        <section class="panel ap-panel" id="ap-resumen">
+            <div class="panel-header"><h2 id="ap-titulo">España</h2><span class="panel-badge" id="ap-badge"></span></div>
+            <div class="ap-kpis" id="ap-kpis"></div>
+        </section>
+
+        <section class="panel ap-panel" id="ap-renta">
+            <div class="panel-header"><h2>Voto por renta</h2>
+                <div class="ap-chips ap-chips-sm" id="ap-renta-modo" hidden></div>
+            </div>
+            <div class="ap-two">
+                <figure><figcaption>% de voto por decil de renta por persona (1 = el 10 % de secciones con menos renta)</figcaption><div class="ap-chart" id="ap-ch-renta"></div></figure>
+                <figure><figcaption id="ap-cap-reparto">Reparto de los votos del partido entre deciles</figcaption><div class="ap-chart" id="ap-ch-reparto"></div></figure>
+            </div>
+            <p class="ap-nota" id="ap-nota-renta"></p>
+        </section>
+
+        <section class="panel ap-panel" id="ap-matriz">
+            <div class="panel-header"><h2>Renta y edad a la vez</h2></div>
+            <div class="ap-matriz-wrap"><div id="ap-ch-matriz"></div></div>
+            <p class="ap-nota">Las secciones se reparten en tres tramos de renta y tres de edad media, con cortes nacionales que dejan un tercio del censo en cada tramo.
+                Cada casilla da el % de voto, el cambio desde {{ prev_year }} en puntos y el peso de esa casilla en el censo del territorio.</p>
+        </section>
+
+        <section class="panel ap-panel" id="ap-hogar">
+            <div class="panel-header"><h2>Edad, hogares y nacionalidad</h2></div>
+            <div class="ap-grid3" id="ap-ch-quintiles"></div>
+            <p class="ap-nota">Quintiles nacionales: cada barra reúne las secciones donde vive una quinta parte del censo de España, de menos a más.</p>
+        </section>
+
+        <section class="panel ap-panel" id="ap-tipos">
+            <div class="panel-header"><h2>Tipos de barrio</h2></div>
+            <div class="ap-chart" id="ap-ch-tipos"></div>
+            <div class="comparison-table-wrap"><table class="ap-tabla" id="ap-tb-tipos"></table></div>
+            <p class="ap-nota">El tipo describe el perfil de la sección (renta, edad, nacionalidad y tamaño del municipio); en la provincia de Madrid se usan
+                deciles de renta de la propia provincia. «En la frontera» son las secciones que cambiarían de tipo con un cambio pequeño en sus datos.
+                El <b>PP esperado</b> sale de un modelo distinto, que predice el voto del PP con todas las variables a la vez y la provincia; la diferencia
+                con el real indica si ese tipo de barrio vota al PP más o menos de lo que su perfil haría esperar.</p>
+        </section>
+
+        <section class="panel ap-panel" id="ap-urbano">
+            <div class="panel-header"><h2>Urbano y rural</h2></div>
+            <div class="ap-chart" id="ap-ch-urbano"></div>
+            <p class="ap-nota">Por población del municipio (padrón 2025).</p>
+        </section>
+
+        <section class="panel ap-panel" id="ap-desglose">
+            <div class="panel-header"><h2 id="ap-desglose-titulo">Territorios</h2></div>
+            <div class="comparison-table-wrap"><table class="ap-tabla" id="ap-tb-desglose"></table></div>
+            <p class="ap-nota" id="ap-nota-desglose"></p>
+        </section>
+
+        <p class="ap-nota ap-pie">
+            Fuentes: Ministerio del Interior (resultados por mesa, envío {{ envio|default:"—" }}, y julio de {{ prev_year }}) e INE
+            (Atlas de Distribución de Renta de los Hogares y Estadística de Población). Los porcentajes son sobre votos válidos.
+            «Cambio» compara solo secciones comparables entre {{ prev_year }} y {{ year }}.
+            <a href="{% url 'landing:como-se-obtienen-los-datos' %}">Cómo se obtienen los datos</a>.
+        </p>
+    </main>
+
+    <footer>
+        <p>
+            <a href="/" style="color:var(--text-muted);text-decoration:none;">resultadoselectoralesendirecto.es</a>
+            &middot; Elecciones Generales 2026 &middot; An&aacute;lisis por secciones &middot; Fuentes: Ministerio del Interior e INE
+        </p>
+    </footer>
+
+    {{ app_config|json_script:"app-config" }}
+    <script src="{% static 'elecciones/js/analisis.js' %}"></script>
+</body>
+</html>

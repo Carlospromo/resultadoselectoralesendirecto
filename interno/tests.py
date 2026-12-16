@@ -82,6 +82,7 @@ class AccesoTests(SimpleTestCase):
         self.assertPrivado(r)
         self.assertContains(r, "Cifras de control")
         self.assertContains(r, "ana")
+        self.assertContains(r, "Estado del servicio")
         r = self.client.get(reverse("interno:api-datos", args=["pp_estrategia"]))
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json(), {"swing": {"n": 1}})

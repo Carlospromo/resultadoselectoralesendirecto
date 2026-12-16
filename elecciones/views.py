@@ -9,7 +9,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
 import config
-from elecciones import api_client, mesas, prev_avances, store
+from elecciones import agregados, analisis, api_client, mesas, prev_avances, store
 
 logger = logging.getLogger(__name__)
 
@@ -153,7 +153,40 @@ def api_mesas_municipality(request, prov_code, muni_code):
     return JsonResponse(data)
 
 
+_AMBITO_RE = re.compile(r"^(es|ccaa-\d{2}|prov-\d{2})?$")
+
+
+@require_GET
+def analisis_page(request):
+    """Página «Análisis»: cómo se reparte el voto según el perfil de las secciones."""
+    m = analisis.manifest() or {}
+    return render(request, "elecciones/analisis.html", {
+        "app_config": {"api": request.path.rstrip("/").rsplit("/", 1)[0] + "/api/analisis",
+                       "secciones_url": request.path.rstrip("/").rsplit("/", 1)[0] + "/#sec-secciones"},
+        "year": config.ELECTION_YEAR,
+        "prev_year": config.PREV_ELECTION_YEAR,
+        "envio": m.get("envio"),
+        "ambitos": agregados.ambitos(),
+    })
+
+
+@require_GET
+@json_errors
+@cache_control(public=True, max_age=3600)
+def api_analisis(request):
+    """Agregados públicos del análisis para España, una comunidad (ccaa-XX) o una provincia (prov-XX)."""
+    ambito = request.GET.get("ambito", "es")
+    if not _AMBITO_RE.match(ambito):
+        return JsonResponse({"error": "Ámbito no válido"}, status=400)
+    data = agregados.resumen(ambito)
+    if data is None:
+        return JsonResponse({"error": "Sin datos para ese ámbito"}, status=404)
+    return JsonResponse(data)
+
+
 @require_GET
 def healthz(request):
-    """Comprobación de vida: no sale a la API."""
-    return JsonResponse({"ok": True, "api": api_client.status(), "data": store.diagnostics()})
+    """Comprobación de vida (la usa Railway): no sale a la API ni da detalles del servicio.
+
+    El estado de la API y de los datos se ve en la zona interna, con sesión."""
+    return JsonResponse({"ok": True})

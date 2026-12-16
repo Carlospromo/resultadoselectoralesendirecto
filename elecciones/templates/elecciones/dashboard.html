@@ -67,6 +67,7 @@
             <a href="#sec-secciones" data-section="sec-secciones">Secciones</a>
             <a href="#sec-escano" data-section="sec-escano">&Uacute;ltimo esca&ntilde;o</a>
             <a href="#sec-comparativa" data-section="sec-comparativa">Comparativa {{ prev_year }}</a>
+            <a href="{% url 'elecciones:analisis' %}">An&aacute;lisis</a>
             <a href="{% url 'landing:como-se-obtienen-los-datos' %}">Fuentes</a>
         </div>
         <label class="section-nav-scope">
@@ -332,6 +333,7 @@
                 </div>
                 <p id="sc-summary" class="an-summary">Elige una provincia y un municipio para ver el recuento mesa a mesa.</p>
                 <div id="sc-kpis" class="sc-kpis"></div>
+                <p id="sc-aviso" class="sc-aviso" hidden></p>
             </div>
             <div class="sc-mapbar">
                 <label>Colorear por
@@ -340,11 +342,17 @@
                             <option value="winner">Partido ganador y ventaja</option>
                             <option value="party">% voto a un partido</option>
                             <option value="participation">Participaci&oacute;n</option>
+                            <option value="margin">Margen del ganador</option>
                         </optgroup>
                         <optgroup label="Cambio frente a julio de 2023">
                             <option value="dparty">Variaci&oacute;n del voto a un partido</option>
                             <option value="dpart">Variaci&oacute;n de la participaci&oacute;n</option>
                             <option value="flip">Cambio de primera fuerza</option>
+                        </optgroup>
+                        <optgroup label="Perfil de la secci&oacute;n (an&aacute;lisis del 29N)">
+                            <option value="typ">Tipo de barrio</option>
+                            <option value="pred">Voto al PP esperado por el perfil</option>
+                            <option value="res">Desv&iacute;o del PP sobre lo esperado</option>
                         </optgroup>
                         <optgroup label="INE &middot; Atlas de renta de los hogares (2024)">
                             <option value="renta_persona">Renta neta media por persona</option>
@@ -430,7 +438,7 @@
                     comparados solo en las secciones que conservan c&oacute;digo y cuyo censo var&iacute;a entre un &minus;15 % y un +20 %; PSOE incluye sus federaciones, PP incluye UPN y Sumar/FA agrupa sus confluencias. Las mesas se suman por secci&oacute;n censal (provincia + municipio + distrito + secci&oacute;n),
                     el mismo c&oacute;digo que usa el INE. Los porcentajes de voto son sobre voto v&aacute;lido; la participaci&oacute;n, sobre el censo de residentes de la mesa.
                     Indicadores socioecon&oacute;micos: <span id="sc-ine-src">INE, Atlas de Distribuci&oacute;n de Renta de los Hogares</span>; una secci&oacute;n sin dato puede ser nueva o haber cambiado de l&iacute;mites
-                    desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2025.
+                    desde el &uacute;ltimo a&ntilde;o publicado por el INE. Cartograf&iacute;a: INE, seccionado 2026 (las secciones creadas despu&eacute;s no tienen contorno hasta el seccionado 2027). Tipo de barrio: etiqueta descriptiva del perfil de la secci&oacute;n con los indicadores del INE de 2024. En municipios de menos de 10.000 habitantes, rural envejecido (edad media de 48 a&ntilde;os o m&aacute;s) o rural y pueblos; en el resto, barrio de inmigraci&oacute;n (menos del 78 % de poblaci&oacute;n espa&ntilde;ola y renta hasta el decil 7), urbano muy acomodado (decil 10), urbano acomodado (decil 9), barrio joven y familiar (21 % o m&aacute;s de menores, edad media por debajo de 41 a&ntilde;os y decil 4 o superior), urbano medio-alto (deciles 7-8), urbano medio (4-6) y periferia popular (1-3). Los deciles de renta por persona son los de Espa&ntilde;a, salvo en la provincia de Madrid, que usa los suyos por su mayor desigualdad interna. &asymp;: secci&oacute;n en la frontera entre dos tipos (con una renta un 3 % distinta, 1,5 puntos m&aacute;s o menos de poblaci&oacute;n espa&ntilde;ola o un a&ntilde;o de edad media cambiar&iacute;a de tipo). El tipo describe; para estimar el voto se usa el modelo del PP esperado, que explica el % PP de cada secci&oacute;n con esas variables en continuo (renta, edad, % de 65 y m&aacute;s, nacionalidad, tama&ntilde;o del hogar, hogares unipersonales y tama&ntilde;o del municipio) dentro de su provincia, y el desv&iacute;o es el voto real menos el esperado. &dagger;: secci&oacute;n nueva o con un censo muy distinto al de julio de 2023, que no se compara.
                     <span id="sc-barrios-src"></span>
                 </p>
             </div>

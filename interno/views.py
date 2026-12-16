@@ -14,7 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from elecciones import analisis
+from elecciones import analisis, api_client, store
 
 from . import auth
 
@@ -89,6 +89,7 @@ def inicio(request):
         "cifras": [(CIFRAS.get(k, k), v) for k, v in (est["publico"].get("cifras_control") or {}).items()],
         "cifras_int": [(CIFRAS.get(k, k), v) for k, v in (est["interno"].get("cifras_control") or {}).items()],
         "data_dir_ok": bool(est["disponibles"]),
+        "servicio": {"api": api_client.status(), "datos": store.diagnostics()},
     })
 
 

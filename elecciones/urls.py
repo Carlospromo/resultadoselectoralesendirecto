@@ -7,6 +7,8 @@ app_name = "elecciones"
 
 urlpatterns = [
     path("generales-2026/", views.dashboard, name="generales-2026"),
+    path("generales-2026/analisis/", views.analisis_page, name="analisis"),
+    path("generales-2026/api/analisis", views.api_analisis, name="api-analisis"),
     path("generales-2026/api/data", views.api_data, name="api-data"),
     path("generales-2026/api/prev", views.api_prev, name="api-prev"),
     path("generales-2026/api/history", views.api_history, name="api-history"),

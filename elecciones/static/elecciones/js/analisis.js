@@ -5,7 +5,7 @@
     var CFG = JSON.parse(document.getElementById("app-config").textContent);
     var OPCIONES = [
         { k: "PP", n: "PP", c: "#1F6FB2" }, { k: "PSOE", n: "PSOE", c: "#E3001B" }, { k: "VOX", n: "VOX", c: "#5AB52B" },
-        { k: "SUMAR", n: "Sumar", c: "#C2185B" }, { k: "NAC", n: "Nacionalistas", c: "#F5A623" }, { k: "SALF", n: "SALF", c: "#8D6E63" },
+        { k: "SUMAR", n: "Sumar", c: "#C2185B" }, { k: "NAC", n: "Nac. y regionalistas", c: "#F5A623" }, { k: "SALF", n: "SALF", c: "#8D6E63" },
         { k: "part", n: "Participación", c: "#4DC9E6" }
     ];
     var NOMBRE_LARGO = { NAC: "nacionalistas y regionalistas", part: "participación", SUMAR: "Sumar" };
@@ -14,7 +14,14 @@
 
     // ── utilidades ──
     function opc(k) { for (var i = 0; i < OPCIONES.length; i++) if (OPCIONES[i].k === k) return OPCIONES[i]; return OPCIONES[0]; }
-    function num(x, d) { return x == null || isNaN(x) ? "—" : Number(x).toLocaleString("es-ES", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+    // es-ES no agrupa los números de cuatro cifras (4575); se fuerza el punto de miles en todos para que sea coherente
+    function num(x, d) {
+        if (x == null || isNaN(x)) return "—";
+        var f = Math.pow(10, d || 0), r = Math.round((Math.abs(x) + 1e-9) * f) / f;   // redondeo «de toda la vida»: 40,05 → 40,1
+        var s = r.toFixed(d || 0).split("."), ent = s[0];
+        if (r === 0) x = 0;
+        return (x < 0 ? "-" : "") + ent.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (s[1] ? "," + s[1] : "");
+    }
     function signo(x, d) { return x == null || isNaN(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d == null ? 1 : d); }
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function sinPrev(g) {   // grupo sin votos en 2023 en todo el ámbito: no hay comparación
@@ -121,6 +128,10 @@
         $("ap-badge").textContent = d.ambito.tipo === "nacional" ? "España" : d.ambito.tipo === "ccaa" ? "Comunidad" : "Provincia";
         var av = [];
         if (d.sin_2023.length) av.push(d.sin_2023.map(function (s) { return s.grupos.join(", ") + " no se presentó en 2023 en " + s.nombre; }).join("; ") + ": su cambio no se compara allí.");
+        var andalucia = d.ambito.codigo === "01" && d.ambito.tipo === "ccaa" || d.ambito.ccaa === "01";
+        if (andalucia) av.push("En Andalucía, «nacionalistas y regionalistas» es sobre todo Adelante Andalucía: en 2023 este grupo "
+            + ((t.votos23 || {}).NAC ? "tuvo aquí un " + num(t.sh23.NAC, 1) + " %" : "no tuvo voto aquí")
+            + " y su subida coincide con buena parte de la caída de Sumar.");
         if (st.partido === "SALF") av.push("SALF no se presentó en 2023: solo se muestra el voto de 2026.");
         $("ap-avisos").hidden = !av.length;
         $("ap-avisos").textContent = av.join(" ");

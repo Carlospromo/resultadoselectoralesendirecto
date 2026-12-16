@@ -192,6 +192,21 @@ Ninguno de sus avisos prueba una irregularidad.
 - **Versión ejecutiva**: `informe_secciones.js … --ejecutivo` (con todos los datos del informe completo) genera una
   portada a media página y seis páginas de conclusiones, con la página del informe completo de cada capítulo.
 
+### Tipología de barrios
+
+`tools/informe/analisis_secciones.py` asigna a cada sección uno de nueve tipos con los indicadores del INE
+de 2024 y la población del municipio (padrón 2025). En municipios de menos de 10.000 habitantes: rural
+envejecido (edad media ≥ 48) o rural y pueblos. En el resto, por este orden: barrio de inmigración (menos
+del 78 % de españoles y renta hasta el decil 7), urbano muy acomodado (decil 10), urbano acomodado
+(decil 9), barrio joven y familiar (≥ 21 % de menores, edad media < 41 y decil ≥ 4), urbano medio-alto
+(deciles 7-8), urbano medio (4-6) y periferia popular (1-3). Los deciles de renta por persona son
+nacionales y ponderados por censo, salvo en la provincia de Madrid, que usa los suyos: su renta urbana es
+la más desigual de las provincias grandes (p90/p10 2,47 frente a 2,01 en España), y con deciles
+provinciales el tipo explica mejor su voto (R² del PP 0,54 → 0,69). Cada sección lleva también su decil
+provincial (`decp`) y, si está en la frontera entre dos tipos, el alternativo (`typ2`): el que tendría con
+una renta un 3 % mayor o menor, ±1,5 puntos de población española o ±1 año de edad media o punto de menores.
+El tipo describe el perfil; para estimar el voto se usa el modelo continuo del PP esperado (`pred`, `res`).
+
 ### Datos del análisis en la web (fase 0)
 
 La cadena del informe se ejecuta de una vez con `tools/informe/pipeline.py`, que reparte el resultado

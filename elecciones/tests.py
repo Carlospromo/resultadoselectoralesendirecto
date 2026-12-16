@@ -293,8 +293,25 @@ class MesasTests(SimpleTestCase):
         d = analisis.por_seccion("28")
         self.assertGreater(len(d), 4000)
         x = next(iter(d.values()))
-        self.assertEqual(set(x), {"typ", "dec", "pred", "res"})
+        self.assertEqual(set(x), {"typ", "typ2", "dec", "decp", "pred", "res"})
         self.assertTrue(set(v["typ"] for v in d.values() if v["typ"]) <= set(analisis.TIPOS))
+        self.assertTrue(set(v["typ2"] for v in d.values() if v["typ2"]) <= set(analisis.TIPOS))
+
+    def test_tipologia(self):
+        """Nueve tipos; Madrid con deciles provinciales; decil 10 «muy acomodado» y 9 «acomodado»."""
+        from elecciones import analisis
+        analisis.clear_cache()
+        for prov in ("28", "41"):
+            filas = [r for r in analisis.filas(prov) if r["typ"]]
+            dec = "decp" if prov == "28" else "dec"
+            urbanas = [r for r in filas if r["typ"] not in ("rural", "rural_env", "inmigracion")]
+            self.assertTrue(all(r[dec] == 10 for r in urbanas if r["typ"] == "muy_acomodado"), prov)
+            self.assertTrue(all(r[dec] == 9 for r in urbanas if r["typ"] == "acomodado"), prov)
+            self.assertTrue(all(r["typ2"] != r["typ"] for r in filas if r["typ2"]), prov)
+        # en Madrid, con deciles provinciales, los dos tipos altos suman alrededor del 20 % del censo urbano
+        f28 = [r for r in analisis.filas("28") if r["typ"] and r["typ"] not in ("rural", "rural_env")]
+        alto = sum(r["c"] for r in f28 if r["typ"] in ("muy_acomodado", "acomodado")) / sum(r["c"] for r in f28)
+        self.assertLess(alto, 0.30)
 
 
 class GeometriasSeccionesTests(SimpleTestCase):

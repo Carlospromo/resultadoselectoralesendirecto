@@ -46,7 +46,7 @@ ESC_INTERNOS = {"campo", "defensa"}
 # Bloques del análisis del PP que son estrategia (zona privada); el resto es perfil y va a la web.
 PP_INTERNO = ("swing", "fragile", "vox_competition", "bastions", "flips_by_type")
 COLUMNAS = (["id", "muni", "c", "v", "n", "b"] + G + ["cmp", "c23", "v23", "n23", "b23"] + [g + "23" for g in G]
-            + ["w26", "w23", "dec", "typ", "urb", "pred", "res"])
+            + ["w26", "w23", "dec", "typ", "urb", "pred", "res", "decp", "typ2"])
 
 
 def cargar(path):
@@ -151,7 +151,8 @@ def filas_provincia(secs, der):
                      + ([p["c"], p["v"], p["n"], p["b"]] + [pg[g] for g in G] if cmp_ else [None] * (4 + len(G)))
                      + [ganador(gg) if s["v"] - s["n"] > 0 else None, ganador(pg) if cmp_ else None,
                         None if d.get("dec") is None else d["dec"] + 1, d.get("typ"), d.get("urb"),
-                        r1(d.get("pred"), 1), r1(d.get("res"), 1)])
+                        r1(d.get("pred"), 1), r1(d.get("res"), 1),
+                        None if d.get("decp") is None else d["decp"] + 1, d.get("typ2")])
     return filas, munis, barrios
 
 

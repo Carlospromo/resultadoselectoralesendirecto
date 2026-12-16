@@ -56,18 +56,20 @@ def secciones(prov):
 
 
 # Tipología de barrios del análisis (tools/informe/analisis_secciones.py)
-TIPOS = {"rural_env": "Rural envejecido", "rural": "Rural y pueblos", "acomodado": "Urbano acomodado",
+TIPOS = {"rural_env": "Rural envejecido", "rural": "Rural y pueblos", "muy_acomodado": "Urbano muy acomodado",
+         "acomodado": "Urbano acomodado",
          "medio_alto": "Urbano medio-alto", "joven": "Barrio joven y familiar", "medio": "Urbano medio",
          "inmigracion": "Barrio de inmigración", "popular": "Periferia popular"}
 
 
 @functools.lru_cache(maxsize=64)
 def por_seccion(prov):
-    """{cusec: {"typ", "dec", "pred", "res"}} del análisis público: tipo de barrio, decil de renta, % PP
+    """{cusec: {"typ", "typ2", "dec", "decp", "pred", "res"}} del análisis público: tipo de barrio (y tipo
+    alternativo si la sección está en la frontera entre dos), decil de renta nacional y provincial, % PP
     esperado por el perfil de la sección (modelo con efectos de provincia) y desvío (real − esperado)."""
     out = {}
     for r in filas(prov):
-        d = {k: r.get(k) for k in ("typ", "dec", "pred", "res")}
+        d = {k: r.get(k) for k in ("typ", "typ2", "dec", "decp", "pred", "res")}
         if any(v is not None for v in d.values()):
             out[r["id"]] = d
     return out

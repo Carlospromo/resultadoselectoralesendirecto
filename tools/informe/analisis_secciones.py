@@ -263,20 +263,40 @@ def main(src, dst):
         R["change"]["r_" + key] = {x: pearson([s[key] for s in ch], [s["d" + x] for s in ch]) for x in ("PP", "PSOE", "VOX", "SUMAR")}
 
     # ── 6 · Tipología de secciones ──
-    TYPES = [("rural_env", "Rural envejecido"), ("rural", "Rural y pueblos"), ("acomodado", "Urbano acomodado"),
-             ("medio_alto", "Urbano medio-alto"), ("joven", "Barrio joven y familiar"), ("medio", "Urbano medio"),
-             ("inmigracion", "Barrio de inmigración"), ("popular", "Periferia popular")]
+    # Nueve tipos. Renta en deciles nacionales (comparables entre provincias), salvo en la provincia de
+    # Madrid, que usa los suyos: es la provincia grande con más desigualdad interna (p90/p10 de la renta
+    # urbana 2,47 frente a 2,01 en España) y con deciles nacionales el 41 % de su censo sería «acomodado».
+    # Cada sección guarda además su decil dentro de la provincia («decp») y, si está en la frontera entre
+    # dos tipos, el tipo alternativo («typ2»): el que tendría con una renta un 3 % mayor o menor, 1,5 puntos
+    # más o menos de población española, o un año / un punto más o menos de edad media / menores de 18.
+    TYPES = [("rural_env", "Rural envejecido"), ("rural", "Rural y pueblos"), ("muy_acomodado", "Urbano muy acomodado"),
+             ("acomodado", "Urbano acomodado"), ("medio_alto", "Urbano medio-alto"), ("joven", "Barrio joven y familiar"),
+             ("medio", "Urbano medio"), ("inmigracion", "Barrio de inmigración"), ("popular", "Periferia popular")]
+    DECILES_PROVINCIALES = {"28"}
+    renta_prov = {}
+    for s in withI:
+        renta_prov.setdefault(s["prov"], []).append(s)
+    cuts_prov = {p: wquant([ind(s, "renta_persona") for s in rows], [s["c"] for s in rows], [i / 10 for i in range(1, 10)])
+                 for p, rows in renta_prov.items()}
+    R["renta_cuts_prov"] = {p: cuts_prov[p] for p in sorted(DECILES_PROVINCIALES) if p in cuts_prov}
+    for s in withI:
+        s["decp"] = bucket(s["i24"]["renta_persona"], cuts_prov[s["prov"]])
 
-    def typ(s):
+    def tipo_de(s, renta=1.0, d_esp=0.0, d_edad=0.0, d_men=0.0):
         i = s.get("i24") or {}
         rent, edad, esp, men = i.get("renta_persona"), i.get("edad_media"), i.get("pct_espanola"), i.get("pct_menores18")
         if rent is None:
             return None
+        edad = None if edad is None else edad + d_edad
         if s["urb"] in ("rural", "semi"):
             return "rural_env" if (edad or 0) >= 48 else "rural"
-        d = s["dec"]
+        esp = None if esp is None else esp + d_esp
+        men = None if men is None else men + d_men
+        d = bucket(rent * renta, cuts_prov[s["prov"]] if s["prov"] in DECILES_PROVINCIALES else cuts)
         if esp is not None and esp < 78 and d <= 6:
             return "inmigracion"
+        if d >= 9:
+            return "muy_acomodado"
         if d >= 8:
             return "acomodado"
         if men is not None and men >= 21 and (edad or 99) < 41 and d >= 3:
@@ -286,6 +306,15 @@ def main(src, dst):
         if d >= 3:
             return "medio"
         return "popular"
+
+    PERTURBACIONES = ({"renta": 0.97}, {"renta": 1.03}, {"d_esp": -1.5}, {"d_esp": 1.5},
+                      {"d_edad": -1.0}, {"d_edad": 1.0}, {"d_men": -1.0}, {"d_men": 1.0})
+
+    def typ(s):
+        t = tipo_de(s)
+        alt = [x for x in (tipo_de(s, **k) for k in PERTURBACIONES) if x and x != t]
+        s["typ2"] = max(set(alt), key=alt.count) if alt else None
+        return t
     tt = {}
     for s in withI:
         s["typ"] = typ(s)
@@ -479,7 +508,8 @@ def main(src, dst):
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(R, fh, ensure_ascii=False, separators=(",", ":"))
     # atributos derivados de cada sección (para transferencias y la lista priorizada)
-    der = {s["id"]: {"dec": s.get("dec"), "typ": s.get("typ"), "urb": s["urb"], "pred": s.get("pred"), "res": s.get("res")} for s in S}
+    der = {s["id"]: {"dec": s.get("dec"), "decp": s.get("decp"), "typ": s.get("typ"), "typ2": s.get("typ2"), "urb": s["urb"],
+                     "pred": s.get("pred"), "res": s.get("res")} for s in S}
     with open(dst.replace(".json", "_secciones.json"), "w", encoding="utf-8") as fh:
         json.dump(der, fh, separators=(",", ":"))
     print("ok", len(R["capitals"]), "capitales · R² modelo PP", round(PP["model"]["r2"], 3), "· solo provincia", round(PP["model"]["r2_prov_only"], 3))

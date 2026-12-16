@@ -160,7 +160,8 @@
             winner: w.i, winnerName: w.i != null ? st.data.parties[w.i].siglas : null,
             margin: w.i != null ? pctOf(w.first - w.second, valid) : null,
             ine: s.ine || {},
-            typ: s.an ? s.an.typ : null, pred: s.an ? s.an.pred : null, res: s.an ? s.an.res : null,
+            typ: s.an ? s.an.typ : null, typ2: s.an ? s.an.typ2 : null, pred: s.an ? s.an.pred : null, res: s.an ? s.an.res : null,
+            dec: s.an ? s.an.dec : null, decp: s.an ? s.an.decp : null,
         };
         IND_KEYS.forEach(function (k) { r[k] = s.ine ? s.ine[k] : null; });
         st.top.forEach(function (p) { r["p" + p.i] = pctOf(s.votes[p.i] || 0, valid); });
@@ -318,7 +319,9 @@
                 html: function (r) { return td(r[k] == null ? "—" : indFmt(r[k], k)); } });
         });
         cols.push({ id: "typ", label: "Tipo de barrio", left: true, title: "Tipología del análisis: renta, edad, origen y tamaño del municipio",
-            html: function (r) { return td(r.typ ? esc((d.tipos || {})[r.typ] || r.typ) : "—", "text-align:left;white-space:nowrap"); } });
+            html: function (r) { return td(r.typ ? tipoTxt(r) : "—", "text-align:left;white-space:nowrap"); } });
+        cols.push({ id: "decp", label: "Decil prov.", title: "Decil de renta por persona dentro de la provincia (1 = 10 % de secciones más pobre)",
+            html: function (r) { return td(r.decp == null ? "—" : String(r.decp)); } });
         cols.push({ id: "pred", label: "PP esperado", title: "% de voto al PP esperado por el perfil de la sección (modelo con efectos de provincia)",
             html: function (r) { return td(r.pred == null ? "—" : num(r.pred, 1)); } });
         cols.push({ id: "res", label: "Desvío PP", title: "% PP real menos el esperado (puntos)",
@@ -556,7 +559,8 @@
         if (["winner", "participation", "flip", "typ", "pred", "res"].indexOf(st.metric) < 0) {
             lines.push("<strong>" + esc(metricLabel()) + ": " + metricFmt(metricValue(r, st.metric), st.metric) + "</strong>");
         }
-        if (r.typ) lines.push("Tipo de barrio: " + esc((d.tipos || {})[r.typ] || r.typ));
+        if (r.typ) lines.push("Tipo de barrio: " + tipoTxt(r) + (r.typ2 ? " · en la frontera con «" + esc((d.tipos || {})[r.typ2] || r.typ2) + "»" : ""));
+        if (r.dec != null) lines.push("Renta: " + decilTxt(r));
         if (r.pred != null) lines.push("PP esperado por el perfil: " + num(r.pred, 1) + " % · desvío " + (r.res > 0 ? "+" : "") + num(r.res, 1) + " pts");
         if (r.renta_persona != null && st.metric.indexOf("renta") !== 0) lines.push("Renta/persona: " + indFmt(r.renta_persona, "renta_persona") + " € · Edad media: " + num(r.edad_media, 1));
         return lines.join("<br>");
@@ -566,9 +570,17 @@
         ADELANTE: "Adelante Andalucía", SALF: "SALF", PODEMOS: "Podemos", OTROS: "Otros" };
     var GROUP_COLORS = { PP: "#1F6FB2", PSOE: "#E3001B", VOX: "#5AB52B", SUMAR: "#C2185B", ERC: "#F5A623", JUNTS: "#00B3A4", BILDU: "#00A19A", PNV: "#2E8B57",
         BNG: "#7EC8E3", CC: "#F2C200", ADELANTE: "#3BA55C", SALF: "#6D4C41", PODEMOS: "#7B3FA0", OTROS: "#9AA5B1" };
-    var TIPO_COLORS = { rural_env: "#8C6D46", rural: "#C9A66B", acomodado: "#1F5F8B", medio_alto: "#5AA7C9", joven: "#4AC16D",
+    var TIPO_COLORS = { rural_env: "#8C6D46", rural: "#C9A66B", muy_acomodado: "#123E63", acomodado: "#2F79B0", medio_alto: "#7FBEDB", joven: "#4AC16D",
         medio: "#B5C2CF", inmigracion: "#E07B67", popular: "#B2182B" };
-    var TIPO_ORDEN = ["acomodado", "medio_alto", "medio", "joven", "popular", "inmigracion", "rural", "rural_env"];
+    var TIPO_ORDEN = ["muy_acomodado", "acomodado", "medio_alto", "medio", "joven", "popular", "inmigracion", "rural", "rural_env"];
+    function tipoTxt(r) {
+        var T = st.data.tipos || {};
+        return esc(T[r.typ] || r.typ) + (r.typ2 ? ' <span class="sc-nc" title="Sección en la frontera: con un pequeño cambio en renta, edad o nacionalidad sería «' + esc(T[r.typ2] || r.typ2) + '»">≈</span>' : "");
+    }
+    function decilTxt(r) {
+        if (r.dec == null) return "—";
+        return st.prov === "28" ? "decil " + r.decp + " de la provincia de Madrid (" + r.dec + " de España)" : "decil " + r.dec + " de España (" + r.decp + " de la provincia)";
+    }
     function groupLabel(p) { return GROUP_NAMES[p.group] || p.siglas; }
 
     function metricLabel() {
@@ -661,10 +673,13 @@
         } else if (st.metric === "typ") {
             var tc = {}, sinTipo = 0;
             rows.forEach(function (r) { if (r.typ) tc[r.typ] = (tc[r.typ] || 0) + 1; else sinTipo++; });
-            html = '<div class="sc-leg-title">Tipo de barrio <small>según renta, edad, origen y tamaño del municipio (INE)</small></div><div class="sc-leg-rows">' +
+            var dudosos = rows.filter(function (r) { return r.typ2; }).length;
+            html = '<div class="sc-leg-title">Tipo de barrio <small>describe el perfil (renta, edad, nacionalidad y tamaño del municipio); ' +
+                (st.prov === "28" ? "deciles de renta de la provincia de Madrid" : "deciles de renta de España") + "</small></div><div class=\"sc-leg-rows\">" +
                 TIPO_ORDEN.filter(function (k) { return tc[k]; }).map(function (k) {
                     return legendRow(TIPO_COLORS[k], esc((d.tipos || {})[k] || k), tc[k], rows.length, 0.85);
-                }).join("") + (sinTipo ? legendRow(NODATA, "Sin datos del INE", sinTipo, rows.length, 0.6) : "") + "</div>";
+                }).join("") + (sinTipo ? legendRow(NODATA, "Sin datos del INE", sinTipo, rows.length, 0.6) : "") + "</div>" +
+                (dudosos ? '<div class="sc-leg-range">≈ ' + fmt(dudosos) + " secciones en la frontera entre dos tipos (ver tabla)</div>" : "");
         } else if (!st.scale) {
             html = '<div class="sc-leg-title">' + esc(metricLabel()) + "</div><p class=\"sc-leg-empty\">Sin datos para esta magnitud en las secciones visibles.</p>";
         } else {

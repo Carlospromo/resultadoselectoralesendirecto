@@ -169,7 +169,7 @@ def write_xlsx(out, path):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
-    TYPL = {"rural_env": "Rural envejecido", "rural": "Rural y pueblos", "acomodado": "Urbano acomodado", "medio_alto": "Urbano medio-alto",
+    TYPL = {"rural_env": "Rural envejecido", "rural": "Rural y pueblos", "muy_acomodado": "Urbano muy acomodado", "acomodado": "Urbano acomodado", "medio_alto": "Urbano medio-alto",
             "joven": "Barrio joven y familiar", "medio": "Urbano medio", "inmigracion": "Barrio de inmigración", "popular": "Periferia popular"}
     wb = Workbook()
     ws = wb.active

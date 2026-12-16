@@ -739,7 +739,7 @@ function chTransfer() {
 
   // por renta, tipo y tamaño
   const G = TR.groups;
-  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
+  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", muy_acomodado: "Urbano muy acomodado", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
   const UL = { rural: "< 2.000 hab.", semi: "2.000-10.000", urb_peq: "10.000-50.000", urb_med: "50.000-250.000", urb_gr: "> 250.000" };
   page({ anchor: "transferencias-perfil", region: "12 · Transferencias", kicker: "Transferencias según el perfil del barrio", title: "Los flujos cambian con la renta y el tipo de barrio",
     lead: "Porcentaje de los electores de cada opción de 2023 que van a cada destino, en los barrios de cada grupo. Por ejemplo, «PSOE→PP» es el % de votantes del PSOE de 2023 que votan al PP en 2026.",
@@ -755,7 +755,7 @@ function chTransfer() {
     ${list([
       `<b>El trasvase PSOE → PP es de clase media y alta:</b> ${pct(f("PSOE", "PP", G.dec["10"]), 1)} en el decil más rico frente a ${pct(f("PSOE", "PP", G.dec["1"]), 1)} en el más pobre; el PSOE → VOX va del ${pct(f("PSOE", "VOX", G.dec["1"]), 1)} en D1 al ${pct(f("PSOE", "VOX", G.dec["10"]), 1)} en D10.`,
       `<b>La abstención de los barrios pobres despierta hacia VOX:</b> ${pct(f("ABST", "VOX", G.dec["1"]), 1)} en D1 frente a ${pct(f("ABST", "VOX", G.dec["10"]), 1)} en D10.`,
-      (() => { const TYN = { rural_env: "el rural envejecido", rural: "el rural y los pueblos", acomodado: "los barrios acomodados", medio_alto: "el urbano medio-alto", joven: "los barrios jóvenes", medio: "el urbano medio", inmigracion: "los barrios de inmigración", popular: "la periferia popular" };
+      (() => { const TYN = { rural_env: "el rural envejecido", rural: "el rural y los pueblos", muy_acomodado: "los barrios muy acomodados", acomodado: "los barrios acomodados", medio_alto: "el urbano medio-alto", joven: "los barrios jóvenes", medio: "el urbano medio", inmigracion: "los barrios de inmigración", popular: "la periferia popular" };
         const a = Object.keys(TYN).filter(k => G.typ[k]).map(k => [k, f("PP", "VOX", G.typ[k])]).sort((x, y) => y[1] - x[1]), l = a[a.length - 1];
         return `<b>Las fugas del PP a VOX son mayores en ${TYN[a[0][0]]}</b> (${pct(a[0][1], 1)}) y en ${TYN[a[1][0]]} (${pct(a[1][1], 1)}); las menores, en ${TYN[l[0]]} (${pct(l[1], 1)}).`; })()])}` });
 
@@ -786,7 +786,7 @@ function chTransfer() {
 function chPriority() {
   if (!PRI) return;
   const T = PRI.totals, A = PRI.actions, rows = PRI.rows;
-  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
+  const TL = { rural_env: "Rural envejecido", rural: "Rural y pueblos", muy_acomodado: "Urbano muy acomodado", acomodado: "Urbano acomodado", medio_alto: "Urbano medio-alto", joven: "Barrio joven y familiar", medio: "Urbano medio", inmigracion: "Barrio de inmigración", popular: "Periferia popular" };
   const AC = { recuperar_vox: GC.VOX, movilizar: C.teal, disputar_psoe: GC.PSOE, ampliar: GC.PP, defender: C.navy };
   const AS = { recuperar_vox: "Recuperar", movilizar: "Movilizar", disputar_psoe: "Disputar al PSOE", ampliar: "Ampliar", defender: "Defender" };
   const tag = a => `<span class="st" style="color:${AC[a]}">${AS[a]}</span>`;
@@ -1611,7 +1611,7 @@ function method() {
     <h3>Candidaturas</h3><p>PP incluye UPN (2023) y UPN-PP (2026); PSOE, sus federaciones (PSC, PSdeG, PSE-EE…); Sumar / FA agrupa Sumar y sus confluencias en 2023 y Frente Amplio y las suyas en 2026 (incluido Compromís). «Nacionalistas» suma ERC, Junts, EH Bildu, PNV, BNG, CC y Adelante Andalucía.</p>
     <h3>Indicadores del INE</h3><p>Atlas de Distribución de Renta de los Hogares por sección censal: 2024 para el análisis de 2026 y 2022 para el de 2023, los años más próximos publicados. El INE acota los valores extremos de renta por sección (5.828 € y 40.089 € por persona en 2024): las secciones por debajo o por encima figuran con ese límite, por lo que en los barrios más ricos la renta real puede ser mayor. Deciles, quintiles y tercios se calculan con el mismo número de electores en cada grupo.</p>
     <h3>Tamaño del municipio</h3><p>Padrón municipal a 1 de enero de 2025. Rural: menos de 10.000 habitantes en las comparaciones por comunidad.</p>
-    <h3>Tipología</h3><p>Rural envejecido: municipio de menos de 10.000 habitantes y edad media de 48 años o más; rural y pueblos: el resto de municipios de menos de 10.000. En municipios mayores: barrio de inmigración (menos del 78 % de población española y renta hasta el decil 7), urbano acomodado (deciles 9-10), barrio joven y familiar (21 % o más de menores y edad media menor de 41, decil 4 o superior), urbano medio-alto (deciles 7-8), urbano medio (deciles 4-6) y periferia popular (deciles 1-3).</p>
+    <h3>Tipología</h3><p>Rural envejecido: municipio de menos de 10.000 habitantes y edad media de 48 años o más; rural y pueblos: el resto de municipios de menos de 10.000. En municipios mayores (con deciles de renta nacionales, salvo en la provincia de Madrid, que usa los suyos): barrio de inmigración (menos del 78 % de población española y renta hasta el decil 7), urbano muy acomodado (decil 10), urbano acomodado (decil 9), barrio joven y familiar (21 % o más de menores y edad media menor de 41, decil 4 o superior), urbano medio-alto (deciles 7-8), urbano medio (deciles 4-6) y periferia popular (deciles 1-3).</p>
     <h3>Modelo del voto al PP</h3><p>Mínimos cuadrados ponderados por el censo con los seis indicadores (estandarizados), el tamaño del municipio y efectos fijos de provincia. El «esperado» de cada sección es la predicción del modelo; el desvío, la diferencia con el voto real.</p></div>` });
   page({ anchor: "metodo2", region: "Metodología", kicker: "Metodología y fuentes (cont.)", title: "Cómo se ha hecho este informe (cont.)", body: `<div class="txt">
     <h3>Transferencias de voto</h3><p>Inferencia ecológica con el método lphom (Romero y Pavía): en cada provincia, programación lineal que busca la matriz de transferencias que mejor reproduce, sección a sección, el resultado de 2026 a partir del de 2023, con filas que suman 1 y minimizando el error absoluto; después, ajuste proporcional iterativo de esa matriz a los totales de cada sección para poder agregarla por renta, tipo de barrio o territorio. «Nuevos electores» y «bajas» recogen la variación del censo de cada sección. La precisión se resume más abajo.</p>
